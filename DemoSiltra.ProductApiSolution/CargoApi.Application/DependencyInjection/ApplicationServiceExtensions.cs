@@ -18,8 +18,15 @@ namespace CargoApi.Application.DependencyInjection
             // Servicios de aplicación  
             services.AddScoped<IUserService, UserService>();
 
+            // Servicio de DriverDocument
+            services.AddScoped<IDriverDocumentService, DriverDocumentService>();
+
+
             services.AddAutoMapper(Assembly.GetExecutingAssembly());
+
+
             
+
             //linea
 
             /* services.AddScoped<IDriverService, DriverService>();

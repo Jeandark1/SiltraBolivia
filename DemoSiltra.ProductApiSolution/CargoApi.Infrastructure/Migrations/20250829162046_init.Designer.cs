@@ -876,14 +876,13 @@ namespace CargoApi.Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("UserDeletion")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("UserId")
                         .HasColumnType("int");
 
                     b.Property<string>("UserModification")
-                        .IsRequired()
+                        
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UserRegistry")
@@ -950,7 +949,7 @@ namespace CargoApi.Infrastructure.Migrations
                         .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("MimeType")
-                        .IsRequired()
+                        
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -965,11 +964,11 @@ namespace CargoApi.Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("UserDeletion")
-                        .IsRequired()
+                        
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UserModification")
-                        .IsRequired()
+                        
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UserRegistry")

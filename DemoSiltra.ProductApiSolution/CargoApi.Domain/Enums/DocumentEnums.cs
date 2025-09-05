@@ -12,8 +12,8 @@ namespace CargoApi.Domain.Enums
 
         public enum DocumentTypeCompany
         {
-            CertificadoOperadorTransportePublico, PoderLegal,SEPREC, PoderGeneral, Ci, FacturaSB,
-            Documentacion,DocFinanciera, DeclaracionJurada, ExtractoBancario, DeclaracionJurImp,
+            CertificadoOperadorTransportePublico, PoderLegal, SEPREC, PoderGeneral, Ci, FacturaSB,
+            Documentacion, DocFinanciera, DeclaracionJurada, ExtractoBancario, DeclaracionJurImp,
             MatriculaComercio, NIT, ExtratoBancario
         }
 
@@ -22,7 +22,9 @@ namespace CargoApi.Domain.Enums
             CI, LicenciaConducir, CurriculumVitae, Formulario, FotografiaPerfil, Otro
         }
 
-        public enum MimeType { pdf, word, excel,txt, jpg, png, otro }
+        public enum MimeType { pdf, word, excel, txt, jpg, png, otro }
+        
+        public enum DocumentStatus { Activo, Inactivo, Expirado, PorVencer, Eliminado }
 
     }
 

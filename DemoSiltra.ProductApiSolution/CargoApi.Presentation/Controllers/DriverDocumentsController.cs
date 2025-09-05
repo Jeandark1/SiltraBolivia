@@ -1,0 +1,127 @@
+using Microsoft.AspNetCore.Mvc;
+using CargoApi.Application.Interfaces;
+using CargoApi.Application.DTOs;
+using CargoApi.Domain.Enums;
+using CargoApi.Application.Common;
+using System.ComponentModel.DataAnnotations;
+using CargoApi.Application.Interfaces.Services;
+using static CargoApi.Domain.Enums.UserEnums;
+
+namespace CargoApi.Presentation.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+
+    public class DriverDocumentsController : ControllerBase
+    {
+        private readonly IDriverDocumentService _service;
+        private readonly ILogger<DriverDocumentsController> _logger;
+        public DriverDocumentsController(IDriverDocumentService service, ILogger<DriverDocumentsController> logger)
+        {
+            _service = service;
+            _logger = logger;
+        }
+
+        [HttpGet("{id}")]
+        public async Task<ActionResult<ApiResponse<DriverDocumentResponseDto>>> GetById(int id)
+        {
+            try
+            {
+                var doc = await _service.GetByIdAsync(id);
+                return Ok(ApiResponse<DriverDocumentResponseDto>.SuccessResponse("Documento obtenido correctamente", doc));
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Documento con ID {Id} no encontrado", id);
+                return NotFound(ApiResponse<DriverDocumentResponseDto>.ErrorResponse(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al obtener documento con ID {Id}", id);
+                return StatusCode(500, ApiResponse<DriverDocumentResponseDto>.ErrorResponse("Error interno del servidor"));
+            }
+        }
+
+        [HttpGet]
+        public async Task<ActionResult<ApiResponse<IEnumerable<DriverDocumentResponseDto>>>> GetAll()
+        {
+            var docs = await _service.GetAllAsync();
+            return Ok(ApiResponse<IEnumerable<DriverDocumentResponseDto>>.SuccessResponse("Documentos obtenidos correctamente", docs));
+        }
+
+        [HttpGet("driver/{driverId}")]
+        public async Task<ActionResult<ApiResponse<IEnumerable<DriverDocumentResponseDto>>>> GetByDriverId(int driverId)
+        {
+            var docs = await _service.GetByDriverIdAsync(driverId);
+            return Ok(ApiResponse<IEnumerable<DriverDocumentResponseDto>>.SuccessResponse("Documentos del conductor obtenidos correctamente", docs));
+        }
+
+        [HttpPost]
+        public async Task<ActionResult<ApiResponse<DriverDocumentResponseDto>>> Create([FromBody] CreateDriverDocumentRequestDto dto)
+        {
+            var doc = await _service.CreateAsync(dto);
+            return CreatedAtAction(nameof(GetById), new { id = doc.Id }, ApiResponse<DriverDocumentResponseDto>.SuccessResponse("Documento creado correctamente", doc));
+        }
+
+        [HttpPut("{id}")]
+        public async Task<ActionResult<ApiResponse>> Update(int id, [FromBody] UpdateDriverDocumentRequestDto dto)
+        {
+            try
+            {
+                await _service.UpdateAsync(id, dto);
+                return Ok(ApiResponse.SuccessResponse("Documento actualizado correctamente"));
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Documento con ID {Id} no encontrado", id);
+                return NotFound(ApiResponse.ErrorResponse(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al actualizar documento con ID {Id}", id);
+                return StatusCode(500, ApiResponse.ErrorResponse("Error interno del servidor"));
+            }
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<ActionResult<ApiResponse>> Delete(int id)
+        {
+            try
+            {
+                await _service.DeleteAsync(id);
+                return Ok(ApiResponse.SuccessResponse("Documento eliminado correctamente"));
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Documento con ID {Id} no encontrado", id);
+                return NotFound(ApiResponse.ErrorResponse(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al eliminar documento con ID {Id}", id);
+                return StatusCode(500, ApiResponse.ErrorResponse("Error interno del servidor"));
+            }
+        }
+
+        [HttpPatch("{id}/soft-delete")]
+        public async Task<ActionResult<ApiResponse>> SoftDelete(int id )
+        {
+            try
+            {
+                await _service.SoftDeleteAsync(id);
+                return Ok(ApiResponse.SuccessResponse("Documento eliminado lógicamente"));
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Documento con ID {Id} no encontrado", id);
+                return NotFound(ApiResponse.ErrorResponse(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al eliminar lógicamente documento con ID {Id}", id);
+                return StatusCode(500, ApiResponse.ErrorResponse("Error interno del servidor"));
+            }
+        }
+
+    }
+}

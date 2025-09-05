@@ -170,6 +170,7 @@ namespace CargoApi.Application.Services
 
             // Setear información de auditoría
             var currentUserId = _currentUserService.GetCurrentUserId();
+            user.UserRegistry = "system";
             user.UserModification = currentUserId;
             user.UpdatedAt = DateTime.UtcNow;
 
@@ -213,6 +214,7 @@ namespace CargoApi.Application.Services
                 PoliticsAccepted = registrationDto.PoliticsAccepted,
                 TermsAcceptedDate = DateTime.UtcNow,
                 VerificationStatus = VerificationStatus.Pendiente,
+                UserRegistry = "system",
                 IsActive = true
             };
         }

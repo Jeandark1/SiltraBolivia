@@ -11,6 +11,7 @@ namespace CargoApi.Application.Mapping
             CreateMap<CreateDriverDocumentRequestDto, DriverDocument>();
             CreateMap<UpdateDriverDocumentRequestDto, DriverDocument>();
             CreateMap<DriverDocument, DriverDocumentResponseDto>()
+                .ForMember(dest => dest.DocumentType, opt => opt.MapFrom(src => src.DocumentType.ToString()))
                 .ForMember(dest => dest.VerificationStatus, opt => opt.MapFrom(src => src.VerificationStatus.ToString()));
         }
     }

@@ -10,6 +10,9 @@ namespace CargoApi.Application.DTOs
         public int DriverId { get; set; }
 
         [Required]
+        public string DocumentType { get; set; }
+
+        [Required]
         public string DocumentName { get; set; }
 
         public string? DocumentDescription { get; set; }
@@ -47,6 +50,8 @@ namespace CargoApi.Application.DTOs
         public int DriverId { get; set; }
 
         public string DocumentName { get; set; }
+
+        public string DocumentType { get; set; }
 
         public string? DocumentDescription { get; set; }
 

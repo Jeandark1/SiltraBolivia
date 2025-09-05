@@ -104,11 +104,11 @@ namespace CargoApi.Presentation.Controllers
         }
 
         [HttpPatch("{id}/soft-delete")]
-        public async Task<ActionResult<ApiResponse>> SoftDelete(int id, [FromBody] string reason)
+        public async Task<ActionResult<ApiResponse>> SoftDelete(int id )
         {
             try
             {
-                await _service.SoftDeleteAsync(id, reason);
+                await _service.SoftDeleteAsync(id);
                 return Ok(ApiResponse.SuccessResponse("Documento eliminado lógicamente"));
             }
             catch (KeyNotFoundException ex)

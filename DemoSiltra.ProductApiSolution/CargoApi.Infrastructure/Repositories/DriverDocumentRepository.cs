@@ -1,7 +1,7 @@
 using CargoApi.Domain.Entities;
 using CargoApi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using static CargoApi.Domain.Enums.UserEnums;
+using static CargoApi.Domain.Enums.DocumentEnums;
 using CargoApi.Application.Interfaces.Repositories;
 
 namespace CargoApi.Infrastructure.Repositories
@@ -37,12 +37,12 @@ namespace CargoApi.Infrastructure.Repositories
                 .FirstOrDefaultAsync(d => d.Id == id);
         }
 
-        public async Task<bool> SoftDeleteAsync(int id, string reason)
+        public async Task<bool> SoftDeleteAsync(int id)
         {
             var doc = await _dbSet.FindAsync(id);
-            if (doc == null) return false;
-            doc.VerificationStatus = CargoApi.Domain.Enums.UserEnums.VerificationStatus.Rechazado;
-            doc.RejectionReason = reason;
+            if (doc == null) return false; 
+            doc.UserDeletion = "system"; // Aquí deberías obtener el usuario actual
+            doc.DateDeletionAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
             return true;
         }

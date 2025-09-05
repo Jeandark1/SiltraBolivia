@@ -10,6 +10,6 @@ namespace CargoApi.Application.Interfaces.Services
         Task<DriverDocumentResponseDto> CreateAsync(CreateDriverDocumentRequestDto dto);
         Task UpdateAsync(int id, UpdateDriverDocumentRequestDto dto);
         Task DeleteAsync(int id);
-        Task SoftDeleteAsync(int id, string reason);
+        Task SoftDeleteAsync(int id);
     }
 }

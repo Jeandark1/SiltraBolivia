@@ -20,7 +20,7 @@ namespace CargoApi.Infrastructure.Data
 
         // DBSET ENTIENDADES
         public DbSet<DataUser> DataUsers { get; set; }
-        public DbSet<BankAccount> BankAccountss { get; set; }
+        public DbSet<BankAccount> BankAccounts { get; set; }
         public DbSet<DataClient> DataClients { get; set; }
         public DbSet<DataCompany> DataCompanies { get; set; }
         public DbSet<CompanyDocument> CompanyDocuments { get; set; }

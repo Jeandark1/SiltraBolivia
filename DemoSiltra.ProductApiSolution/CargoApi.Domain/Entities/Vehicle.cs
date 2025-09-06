@@ -34,14 +34,14 @@ namespace CargoApi.Domain.Entities
         [MaxLength(30)]
         public string? Color { get; set; }
 
-        [Required]
+        
         [MaxLength(20)]
-        public string LicensePlate { get; set; }
+        public string? LicensePlate { get; set; }
 
         [MaxLength(50)]
         public string? ChassisNumber { get; set; }
 
-        public int PassengerCapacity { get; set; }
+        public int? PassengerCapacity { get; set; }
 
         public decimal? CargoCapacity { get; set; }
 

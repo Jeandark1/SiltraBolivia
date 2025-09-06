@@ -12,7 +12,7 @@ namespace CargoApi.Domain.Entities
         public int VehicleId { get; set; }
 
         [Required]
-        public int LoadId { get; set; }
+        public int? LoadId { get; set; }
 
         public int? UserId { get; set; }
 

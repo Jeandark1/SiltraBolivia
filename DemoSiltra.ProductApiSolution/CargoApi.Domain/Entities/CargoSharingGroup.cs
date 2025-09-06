@@ -5,8 +5,8 @@ namespace CargoApi.Domain.Entities
 {
     public class CargoSharingGroup : BaseEntity
     {
-        public string GroupCode { get; set; }
-        public string RouteDescription { get; set; }
+        public string? GroupCode { get; set; }
+        public string? RouteDescription { get; set; }
 
         // tiempo de apertura
         public DateTime? DepartureDatetime { get; set; }
@@ -16,7 +16,7 @@ namespace CargoApi.Domain.Entities
         public int? MaxVehicles { get; set; }
 
         // cant de vehiculos actuales
-        public int CurrentVehicles { get; set; }
+        public int? CurrentVehicles { get; set; }
         public decimal? TotalDistance { get; set; }
         public decimal? EstimatedDuration { get; set; }
         public decimal? CostPerVehicle { get; set; }

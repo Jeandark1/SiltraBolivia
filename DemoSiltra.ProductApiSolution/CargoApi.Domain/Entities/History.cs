@@ -12,11 +12,11 @@ namespace CargoApi.Domain.Entities
 
         [Required]
         [MaxLength(100)]
-        public string Action { get; set; }
+        public string? Action { get; set; }
 
         [Required]
         [MaxLength(100)]
-        public string EntityType { get; set; }
+        public string? EntityType { get; set; }
 
         [Required]
         public int EntityId { get; set; }

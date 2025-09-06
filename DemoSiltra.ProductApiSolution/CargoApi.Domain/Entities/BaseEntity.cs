@@ -9,7 +9,7 @@ namespace CargoApi.Domain.Entities
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }
         public DateTime? DateDeletionAt { get; set; }
-        public string UserRegistry { get; set; }
+        public string? UserRegistry { get; set; }
         public string? UserModification { get; set; }
         public string? UserDeletion { get; set; }
        

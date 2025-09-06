@@ -67,13 +67,13 @@ namespace CargoApi.Domain.Entities
         public decimal? CargoValue { get; set; }
 
         // Fecha de levantado
-        public DateTime PickupDate { get; set; }
+        public DateTime? PickupDate { get; set; }
 
         // Fecha de inicio
         public DateTime? DateInit { get; set; }
 
         // Fecha de entrega
-        public DateTime DeliveryDate { get; set; }
+        public DateTime? DeliveryDate { get; set; }
 
         // Fecha final de proceso
         public DateTime? DateFinal { get; set; }

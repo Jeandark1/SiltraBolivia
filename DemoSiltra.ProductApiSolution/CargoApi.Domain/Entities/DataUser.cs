@@ -33,7 +33,7 @@ namespace CargoApi.Domain.Entities
 
         [Required]
         [MaxLength(20)]
-        public string Phone { get; set; }
+        public string? Phone { get; set; }
 
         [MaxLength(500)]
         public string? Address { get; set; }

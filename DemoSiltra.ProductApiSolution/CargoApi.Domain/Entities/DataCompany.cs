@@ -19,37 +19,37 @@ namespace CargoApi.Domain.Entities
         public string CompanyName { get; set; }
 
         [MaxLength(200)]
-        public string ComercialName { get; set; }
+        public string? ComercialName { get; set; }
 
         [Required]
         [MaxLength(50)]
-        public string NitId { get; set; }
+        public string? NitId { get; set; }
 
         [MaxLength(50)]
-        public string SeprecRegistration { get; set; }
+        public string? SeprecRegistration { get; set; }
 
         [MaxLength(100)]
         public string CompanyType { get; set; }
 
         [MaxLength(200)]
-        public string MainActivity { get; set; }
+        public string? MainActivity { get; set; }
 
         [Required]
         [MaxLength(500)]
-        public string LegalAddress { get; set; }
+        public string? LegalAddress { get; set; }
 
         [MaxLength(300)]
-        public string OperatingCities { get; set; }
+        public string? OperatingCities { get; set; }
 
         [MaxLength(20)]
-        public string OfficePhone { get; set; }
+        public string? OfficePhone { get; set; }
 
         [EmailAddress]
         [MaxLength(255)]
-        public string CorporateEmail { get; set; }
+        public string? CorporateEmail { get; set; }
 
         [MaxLength(255)]
-        public string Website { get; set; }
+        public string? Website { get; set; }
         public VerificationStatus VerificationStatus { get; set; } = VerificationStatus.Pendiente;
 
         // USER ID verificado por 

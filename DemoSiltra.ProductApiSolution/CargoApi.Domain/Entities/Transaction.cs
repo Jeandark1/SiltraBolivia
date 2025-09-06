@@ -29,7 +29,7 @@ namespace CargoApi.Domain.Entities
         public string TransactionCode { get; set; }
 
         // Tipo de Transacción (carga compartida, carga completa)
-        public int TransactionType { get; set; }
+        public String TransactionType { get; set; }
 
         public decimal Amount { get; set; }
 

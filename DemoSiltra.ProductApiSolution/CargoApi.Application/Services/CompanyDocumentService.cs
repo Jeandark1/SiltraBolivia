@@ -54,6 +54,7 @@ namespace CargoApi.Application.Services
                 DocumentType = ParseDocumentType(dto.DocumentType),
                 DocumentName = dto.DocumentName,
                 DocumentDescription = dto.DocumentDescription,
+                UserRegistry = "system",
                 FilePath = dto.FilePath,
                 MimeType = dto.MimeType,
                 ExpiryDate = dto.ExpiryDate,

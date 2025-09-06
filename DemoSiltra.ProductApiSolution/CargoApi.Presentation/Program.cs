@@ -31,7 +31,7 @@ builder.Services.AddSwaggerGen(c =>
     {
         Title = "Cargo Management API",
         Version = "v1",
-        Description = "API para la gestión de transporte de carga de SILTRABOLIVIA SRL",
+        Description = "API para la gestiï¿½n de transporte de carga de SILTRABOLIVIA SRL",
         Contact = new OpenApiContact
         {
             Name = "SILTRABOLIVIA SRL",

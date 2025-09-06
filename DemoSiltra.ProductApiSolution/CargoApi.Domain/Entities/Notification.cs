@@ -16,11 +16,11 @@ namespace CargoApi.Domain.Entities
 
         [Required]
         [MaxLength(200)]
-        public string Title { get; set; }
+        public string? Title { get; set; }
 
         [Required]
         [MaxLength(1000)]
-        public string Message { get; set; }
+        public string? Message { get; set; }
 
         [MaxLength(2000)]
         public string? Data { get; set; }

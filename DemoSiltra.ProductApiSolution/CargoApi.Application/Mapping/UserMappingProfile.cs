@@ -18,7 +18,7 @@ namespace CargoApi.Application.Mapping
                 .ForMember(dest => dest.DriverInfo, opt => opt.MapFrom(src => src.Driver));
             // linea
             CreateMap<DataUser, CreateUserRequestDto>().ReverseMap();
-            /*
+            
             // Mapeos para DataClient
             CreateMap<DataClient, ClientInfoDto>();
 
@@ -26,7 +26,7 @@ namespace CargoApi.Application.Mapping
             CreateMap<DataCompany, CompanyInfoDto>();
 
             // Mapeos para Driver
-            CreateMap<Driver, DriverInfoDto>();   */
+            CreateMap<Driver, DriverInfoDto>();   
 
             /*
             // Mapeos para otras entidades (agregar según sea necesario)

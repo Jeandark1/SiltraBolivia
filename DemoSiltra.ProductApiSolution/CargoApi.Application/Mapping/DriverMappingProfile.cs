@@ -9,10 +9,10 @@ namespace CargoApi.Application.Mapping
     {
         public DriverMappingProfile()
         {
-            /* CreateMap<Driver, DriverResponseDto>();
+            CreateMap<Driver, DriverResponseDto>();
              CreateMap<CreateDriverRequestDto, Driver>();
              CreateMap<UpdateDriverRequestDto, Driver>();
-             CreateMap<DriverDocument, DriverDocumentDto>();*/
+             CreateMap<DriverDocument, DriverDocumentDto>();
         }
     }
 }

@@ -74,6 +74,7 @@ namespace CargoApi.Application.Services
                 throw new ArgumentException("El número de chasis ya está en uso.");
 
             var vehicle = _mapper.Map<Vehicle>(dto);
+            vehicle.UserRegistry = "system"; // O obtener del contexto actual
             var createdVehicle = await _vehicleRepository.AddAsync(vehicle);
             return _mapper.Map<VehicleResponseDto>(createdVehicle);
         }

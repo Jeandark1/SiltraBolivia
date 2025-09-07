@@ -18,6 +18,8 @@ namespace CargoApi.Application.DTOs
 
         [Required]
         public string Brand { get; set; }
+        [Required]
+        public string Model { get; set; }
 
         [Required]
         public int Year { get; set; }

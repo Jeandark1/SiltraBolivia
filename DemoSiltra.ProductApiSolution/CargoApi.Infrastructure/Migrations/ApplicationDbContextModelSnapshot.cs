@@ -1989,7 +1989,6 @@ namespace CargoApi.Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("LicensePlate")
-                        .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
@@ -2010,7 +2009,7 @@ namespace CargoApi.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("PassengerCapacity")
+                    b.Property<int?>("PassengerCapacity")
                         .HasColumnType("int");
 
                     b.Property<decimal?>("RentalRatePerHour")
@@ -2055,7 +2054,8 @@ namespace CargoApi.Infrastructure.Migrations
                     b.HasIndex("DriverId");
 
                     b.HasIndex("LicensePlate")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[LicensePlate] IS NOT NULL");
 
                     b.ToTable("Vehicles");
                 });

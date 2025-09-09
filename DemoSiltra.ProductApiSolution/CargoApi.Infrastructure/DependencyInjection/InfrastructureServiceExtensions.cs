@@ -45,12 +45,13 @@ namespace CargoApi.Infrastructure.DependencyInjection
             // Services
             services.AddScoped<ICurrentUserService, CurrentUserService>();
 
-            
+
             // Repositories
             services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IDriverDocumentRepository, DriverDocumentRepository>();
             services.AddScoped<ICompanyDocumentRepository, CompanyDocumentRepository>();
+            services.AddScoped<IBankAccountRepository, BankAccountRepository>();
 
             /*
             services.AddScoped<IDriverRepository, DriverRepository>();

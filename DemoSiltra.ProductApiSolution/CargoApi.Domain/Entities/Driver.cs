@@ -8,16 +8,11 @@ namespace CargoApi.Domain.Entities
 {
 
     [Table("Drivers")]
-    [Index(nameof(IdentityNumber), IsUnique = true)]
     [Index(nameof(LicenseNumber), IsUnique = true)]
     public class Driver : BaseEntity
     {
         [Required]
         public int UserId { get; set; }
-
-        [Required]
-        [MaxLength(50)]
-        public string IdentityNumber { get; set; }
 
         [Required]
         [MaxLength(50)]
@@ -43,7 +38,7 @@ namespace CargoApi.Domain.Entities
         // Verificado por usuario
         //public int? VerifiedById { get; set; }
 
-        public bool IsActive { get; set; } = true;
+        public bool IsActive { get; set; } = false;
 
         [MaxLength(100)]
         public string? EmergencyContactName { get; set; }
@@ -53,7 +48,7 @@ namespace CargoApi.Domain.Entities
 
         public decimal? SalaryPerKm { get; set; }
 
-        public bool IsAvailableForSharing { get; set; }
+        public bool IsAvailableForSharing { get; set; } = true;
 
         public decimal Rating { get; set; } = 0;
 

@@ -6,7 +6,7 @@ using CargoApi.Application.Interfaces.Repositories;
 
 namespace CargoApi.Infrastructure.Repositories
 {
-    public class UserRepository : Repository<DataUser>, IUserRepository 
+    public class UserRepository : Repository<DataUser>, IUserRepository
     {
         private readonly ApplicationDbContext _context;
         public UserRepository(ApplicationDbContext context) : base(context)
@@ -14,7 +14,7 @@ namespace CargoApi.Infrastructure.Repositories
             _context = context;
         }
 
-        public async Task<DataUser> GetByExternalIdAsync(string externalId)
+        public async Task<DataUser> GetByExternalIdAsync(int externalId)
         {
             return await _context.DataUsers
                 .FirstOrDefaultAsync(u => u.ExternalUserId == externalId);
@@ -42,7 +42,7 @@ namespace CargoApi.Infrastructure.Repositories
                 .Include(u => u.Driver)
                 .FirstOrDefaultAsync(u => u.Id == id);
         }
-          
+
         public async Task<bool> SoftDeleteAsync(int id, string userDeletion)
         {
             var user = await GetByIdAsync(id);
@@ -55,5 +55,35 @@ namespace CargoApi.Infrastructure.Repositories
             await UpdateAsync(user);
             return true;
         }
+
+        // Nuevos métodos implementados        
+        public async Task<IEnumerable<DataUser>> GetAllUsersWithDetailsAsync()
+        {
+            return await _context.DataUsers
+                .Include(u => u.DataClient)
+                .Include(u => u.DataCompany)
+                .Include(u => u.Driver)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<DataUser>> GetUsersByStatusWithDetailsAsync(UserStatus status)
+        {
+            return await _context.DataUsers
+                .Include(u => u.DataClient)
+                .Include(u => u.DataCompany)
+                .Include(u => u.Driver)
+                .Where(u => u.GeneralStatus == status)
+                .ToListAsync();
+        }
+
+        public async Task<DataUser> GetByExternalIdWithDetailsAsync(int externalId)
+        {
+            return await _context.DataUsers
+                .Include(u => u.DataClient)
+                .Include(u => u.DataCompany)
+                .Include(u => u.Driver)
+                .FirstOrDefaultAsync(u => u.ExternalUserId == externalId);
+        }
+
     }
 }

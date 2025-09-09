@@ -6,6 +6,7 @@ using CargoApi.Application.Common;
 using System.ComponentModel.DataAnnotations;
 using CargoApi.Application.Interfaces.Services;
 using static CargoApi.Domain.Enums.UserEnums;
+using Microsoft.IdentityModel.Tokens;
 
 namespace CargoApi.Presentation.Controllers
 {
@@ -46,29 +47,6 @@ namespace CargoApi.Presentation.Controllers
         }
 
         /// <summary>
-        /// Obtiene un usuario por su External ID
-        /// </summary>
-        [HttpGet("external/{externalId}")]
-        public async Task<ActionResult<ApiResponse<UserResponseDto>>> GetUserByExternalId(string externalId)
-        {
-            try
-            {
-                var user = await _userService.GetUserByExternalIdAsync(externalId);
-                return Ok(ApiResponse<UserResponseDto>.SuccessResponse("Usuario obtenido correctamente", user));
-            }
-            catch (KeyNotFoundException ex)
-            {
-                _logger.LogWarning(ex, "Usuario con External ID {ExternalId} no encontrado", externalId);
-                return NotFound(ApiResponse<UserResponseDto>.ErrorResponse(ex.Message));
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error al obtener usuario con External ID {ExternalId}", externalId);
-                return StatusCode(500, ApiResponse<UserResponseDto>.ErrorResponse("Error interno del servidor"));
-            }
-        }
-
-        /// <summary>
         /// Obtiene un usuario por su email
         /// </summary>
         [HttpGet("email/{email}")]
@@ -92,14 +70,18 @@ namespace CargoApi.Presentation.Controllers
         }
 
         /// <summary>
-        /// Obtiene todos los usuarios
+        /// Obtiene todos los usuarios con detalles
         /// </summary>
         [HttpGet]
         public async Task<ActionResult<ApiResponse<IEnumerable<UserResponseDto>>>> GetAllUsers()
         {
             try
             { 
-                var users = await _userService.GetAllUsersAsync();
+                var users = await _userService.GetAllUsersWithDetailsAsync();
+                if (users == null || !users.Any())
+                {
+                    return Ok(ApiResponse<IEnumerable<UserResponseDto>>.SuccessResponse("No se encontraron usuarios", users));
+                }
                 return Ok(ApiResponse<IEnumerable<UserResponseDto>>.SuccessResponse("Usuarios obtenidos correctamente", users));
             }
             catch (Exception ex)
@@ -109,6 +91,32 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
+        
+
+          /// <summary>
+        /// Obtiene un usuario por su External ID
+        /// </summary>
+        [HttpGet("external/{externalId}")]
+        public async Task<ActionResult<ApiResponse<UserResponseDto>>> GetUserByExternalWithDetailsIdAsync(int externalId)
+        {
+            try
+            {
+                var user = await _userService.GetUserByExternalWithDetailsIdAsync(externalId);
+                return Ok(ApiResponse<UserResponseDto>.SuccessResponse("Usuario obtenido correctamente", user));
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Usuario con External ID {ExternalId} no encontrado", externalId);
+                return NotFound(ApiResponse<UserResponseDto>.ErrorResponse(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al obtener usuario con External ID {ExternalId}", externalId);
+                return StatusCode(500, ApiResponse<UserResponseDto>.ErrorResponse("Error interno del servidor"));
+            }
+        }
+
+
         /// <summary>
         /// Obtiene usuarios por estado
         /// </summary>
@@ -117,7 +125,7 @@ namespace CargoApi.Presentation.Controllers
         {
             try
             {
-                var users = await _userService.GetUsersByStatusAsync(status);
+                var users = await _userService.GetUsersByStatusWithDetailsAsync(status);
                 return Ok(ApiResponse<IEnumerable<UserResponseDto>>.SuccessResponse("Usuarios obtenidos correctamente", users));
             }
             catch (Exception ex)

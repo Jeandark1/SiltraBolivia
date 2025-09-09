@@ -13,23 +13,24 @@ namespace CargoApi.Domain.Entities
 
         [Required]
         public int UserId { get; set; }
-
+      
         [Required]
         [MaxLength(200)]
-        public string CompanyName { get; set; }
+        public string? CompanyName { get; set; }
 
         [MaxLength(200)]
         public string? ComercialName { get; set; }
 
-        [Required]
+        
         [MaxLength(50)]
         public string? NitId { get; set; }
 
         [MaxLength(50)]
         public string? SeprecRegistration { get; set; }
 
+        [Required]
         [MaxLength(100)]
-        public string CompanyType { get; set; }
+        public string? CompanyType { get; set; }  = "Empresa sin definir";
 
         [MaxLength(200)]
         public string? MainActivity { get; set; }
@@ -56,7 +57,14 @@ namespace CargoApi.Domain.Entities
         //public int? VerifiedById { get; set; }
         //public DateTime? VerifiedAt { get; set; }
 
-        public bool IsActive { get; set; } = true;
+        public bool IsActive { get; set; } = false;
+
+          // Políticas y términos 
+        public bool TermsAccepted { get; set; }
+
+        public bool PoliticsAccepted { get; set; }
+
+        public DateTime? TermsAcceptedDate { get; set; }
 
         // Relaciones
 

@@ -27,6 +27,7 @@ namespace CargoApi.Application.Services
         public async Task<UserResponseDto> GetUserByIdAsync(int id)
         {
             var user = await _userRepository.GetUserWithDetailsAsync(id);
+
             if (user == null)
                 throw new KeyNotFoundException($"Usuario con ID {id} no encontrado");
 
@@ -34,9 +35,10 @@ namespace CargoApi.Application.Services
         }
 
         // Obtener usuario por External ID
-        public async Task<UserResponseDto> GetUserByExternalIdAsync(string externalId)
+        public async Task<UserResponseDto> GetUserByExternalIdAsync(int externalId)
         {
             var user = await _userRepository.GetByExternalIdAsync(externalId);
+           
             if (user == null)
                 throw new KeyNotFoundException($"Usuario con External ID {externalId} no encontrado");
 
@@ -66,6 +68,31 @@ namespace CargoApi.Application.Services
             var users = await _userRepository.GetUsersByStatusAsync(status);
             return _mapper.Map<IEnumerable<UserResponseDto>>(users);
         }
+        
+        // Obtener usuario por External ID con detalles 
+        public async Task<UserResponseDto> GetUserByExternalWithDetailsIdAsync(int externalId)
+        {
+            var user = await _userRepository.GetByExternalIdWithDetailsAsync(externalId);
+            if (user == null)
+                throw new KeyNotFoundException($"Usuario con External ID {externalId} no encontrado");
+
+            return _mapper.Map<UserResponseDto>(user);
+        }
+
+        // Obtener todos los usuarios con detalles
+        public async Task<IEnumerable<UserResponseDto>> GetAllUsersWithDetailsAsync()
+        {
+            var users = await _userRepository.GetAllUsersWithDetailsAsync();
+            return _mapper.Map<IEnumerable<UserResponseDto>>(users);
+        }
+
+         // Obtener usuarios por estado con detalles
+        public async Task<IEnumerable<UserResponseDto>> GetUsersByStatusWithDetailsAsync(UserStatus status)
+        {
+            var users = await _userRepository.GetUsersByStatusWithDetailsAsync(status);
+            return _mapper.Map<IEnumerable<UserResponseDto>>(users);
+        }
+
 
         // Crear nuevo usuario
         public async Task<UserResponseDto> CreateUserAsync(CreateUserRequestDto userDto)
@@ -153,13 +180,13 @@ namespace CargoApi.Application.Services
             // Lógica específica según el tipo de usuario
             switch (userType.ToLower())
             {
-                case "client":
+                case "cliente":
                     CompleteClientRegistration(user, registrationDto);
                     break;
-                case "company":
+                case "empresa":
                     CompleteCompanyRegistration(user, registrationDto);
                     break;
-                case "driver":
+                case "chofer":
                     CompleteDriverRegistration(user, registrationDto);
                     break;
                 default:
@@ -171,8 +198,6 @@ namespace CargoApi.Application.Services
             // Setear información de auditoría
             var currentUserId = _currentUserService.GetCurrentUserId();
             user.UserRegistry = "system";
-            user.UserModification = currentUserId;
-            user.UpdatedAt = DateTime.UtcNow;
 
             await _userRepository.UpdateAsync(user);
         }
@@ -195,10 +220,22 @@ namespace CargoApi.Application.Services
             {
                 UserId = user.Id,
                 CompanyName = registrationDto.CompanyName,
+                ComercialName = registrationDto.ComercialName,
                 NitId = registrationDto.NitId,
+                SeprecRegistration = registrationDto.SeprecRegistration,
+                CompanyType = registrationDto.CompanyType,
+                MainActivity = registrationDto.MainActivity,
                 LegalAddress = registrationDto.LegalAddress,
+                OperatingCities = registrationDto.OperatingCities,
+                OfficePhone = registrationDto.OfficePhone,
+                CorporateEmail = registrationDto.CorporateEmail,
+                Website = registrationDto.Website,
+                // Terminos
+                TermsAccepted = registrationDto.TermsAccepted,
+                PoliticsAccepted = registrationDto.PoliticsAccepted,
+                TermsAcceptedDate = DateTime.UtcNow,
                 VerificationStatus = VerificationStatus.Pendiente,
-                IsActive = true
+                IsActive = false
             };
         }
 
@@ -207,15 +244,16 @@ namespace CargoApi.Application.Services
             user.Driver = new Driver
             {
                 UserId = user.Id,
-                IdentityNumber = registrationDto.IdentityNumber,
                 LicenseNumber = registrationDto.LicenseNumber,
                 LicenseCategory = registrationDto.LicenseCategory,
+                LicenseExpiry = registrationDto.LicenseExpiry,
+                EmergencyContactName = registrationDto.EmergencyContactName,
+                EmergencyContactPhone = registrationDto.EmergencyContactPhone,
                 TermsAccepted = registrationDto.TermsAccepted,
                 PoliticsAccepted = registrationDto.PoliticsAccepted,
                 TermsAcceptedDate = DateTime.UtcNow,
                 VerificationStatus = VerificationStatus.Pendiente,
-                UserRegistry = "system",
-                IsActive = true
+                IsActive = false
             };
         }
     }

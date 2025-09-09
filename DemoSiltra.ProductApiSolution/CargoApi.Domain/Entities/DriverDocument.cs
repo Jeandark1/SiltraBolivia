@@ -45,6 +45,7 @@ namespace CargoApi.Domain.Entities
         // Razón de rechazo
         [MaxLength(500)]
         public string? RejectionReason { get; set; }
+        public bool IsVerified { get; set; } = false;
 
         // Navegación
         [ForeignKey("DriverId")]

@@ -40,6 +40,7 @@ namespace CargoApi.Application.DTOs
         public DateTime? ExpiryDate { get; set; }
 
         public string RejectionReason { get; set; }
+        public bool IsVerified { get; set; }
 
     }
 

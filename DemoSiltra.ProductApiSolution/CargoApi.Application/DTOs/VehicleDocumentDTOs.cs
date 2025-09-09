@@ -36,6 +36,7 @@ namespace CargoApi.Application.DTOs
         public string FilePath { get; set; }
 
         public string MimeType { get; set; }
+        public bool IsVerified { get; set; }
 
         public DateTime? ExpiryDate { get; set; }
 

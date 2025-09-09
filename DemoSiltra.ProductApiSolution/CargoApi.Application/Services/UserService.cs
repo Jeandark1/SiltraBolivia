@@ -153,13 +153,13 @@ namespace CargoApi.Application.Services
             // Lógica específica según el tipo de usuario
             switch (userType.ToLower())
             {
-                case "client":
+                case "cliente":
                     CompleteClientRegistration(user, registrationDto);
                     break;
-                case "company":
+                case "empresa":
                     CompleteCompanyRegistration(user, registrationDto);
                     break;
-                case "driver":
+                case "chofer":
                     CompleteDriverRegistration(user, registrationDto);
                     break;
                 default:
@@ -195,6 +195,9 @@ namespace CargoApi.Application.Services
             {
                 UserId = user.Id,
                 CompanyName = registrationDto.CompanyName,
+                ComercialName = "Temporal Kev",// Esto deberia venir en el DTO
+                CompanyType = "Temporal Kev",// Esto deberia venir en el DTO
+                CorporateEmail = "Temporal Kev",// Esto deberia venir en el DTO
                 NitId = registrationDto.NitId,
                 LegalAddress = registrationDto.LegalAddress,
                 VerificationStatus = VerificationStatus.Pendiente,

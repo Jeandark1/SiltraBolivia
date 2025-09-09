@@ -45,7 +45,7 @@ namespace CargoApi.Domain.Entities
         public string? RejectionReason { get; set; }
 
         public bool IsActive { get; set; }
-
+        public bool IsVerified { get; set; } = false;
         // Navegación
         [ForeignKey("VehicleId")]
         public virtual Vehicle Vehicle { get; set; }

@@ -30,6 +30,9 @@ namespace CargoApi.Application.DependencyInjection
             // Servicio de VehicleDocument
             services.AddScoped<IVehicleDocumentService, VehicleDocumentService>();
 
+            // Servicio de CompanyLegalRepresentative
+            services.AddScoped<ICompanyLegalRepresentativeService, CompanyLegalRepresentativeService>();
+
 
             services.AddAutoMapper(Assembly.GetExecutingAssembly());
 

@@ -65,7 +65,6 @@ namespace CargoApi.Presentation.Controllers
         ///<sumary>
         /// Obtiene un documento de vehiculo por su ID.
         ///</sumary>
-        
         [HttpGet("vehicle/{vehicleId}")]
         public async Task<ActionResult<IEnumerable<VehicleDocumentResponseDto>>> GetByVehicleId(int vehicleId)
         {
@@ -106,7 +105,6 @@ namespace CargoApi.Presentation.Controllers
         ///<sumary>
         /// Actualiza un documento de vehiculo existente.
         ///</sumary>
-
         [HttpPut("{id}")]
         public async Task<ActionResult> Update(int id, [FromBody] UpdateVehicleDocumentRequestDto dto)
         {
@@ -130,7 +128,6 @@ namespace CargoApi.Presentation.Controllers
         ///<sumary>
         /// Elimina un documento de vehiculo existente.
         ///</sumary>
-
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(int id)
         {
@@ -154,7 +151,6 @@ namespace CargoApi.Presentation.Controllers
         ///<sumary>
         /// Elimina logicamente un documento de vehiculo existente.
         ///</sumary>
-        
         [HttpPatch("{id}/soft-delete")]
         public async Task<ActionResult> SoftDelete(int id)
         {

@@ -5,6 +5,7 @@ using CargoApi.Application.Interfaces.Services;
 using CargoApi.Application.Services;
 using System.Reflection;
 using AutoMapper;
+using CargoApi.Application.Mapping;
 
 
 namespace CargoApi.Application.DependencyInjection
@@ -26,12 +27,23 @@ namespace CargoApi.Application.DependencyInjection
 
             // Servicio de CompanyDocument
             services.AddScoped<ICompanyDocumentService, CompanyDocumentService>();
+            services.AddScoped<IBankAccountService, BankAccountService>();
+
+            // Servicio de Vehicle
+            services.AddScoped<IVehicleService, VehicleService>();
+
+            // Servicio de VehicleDocument
+            services.AddScoped<IVehicleDocumentService, VehicleDocumentService>();
+
+            // Servicio de CompanyLegalRepresentative
+            services.AddScoped<ICompanyLegalRepresentativeService, CompanyLegalRepresentativeService>();
 
 
             services.AddAutoMapper(Assembly.GetExecutingAssembly());
+            services.AddAutoMapper(typeof(BankAccountMappingProfile));
 
 
-            
+
 
             //linea
 

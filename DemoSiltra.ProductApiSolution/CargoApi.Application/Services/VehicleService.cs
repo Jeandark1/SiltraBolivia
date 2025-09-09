@@ -1,0 +1,133 @@
+using AutoMapper;
+using CargoApi.Application.DTOs;
+using CargoApi.Application.Interfaces.Repositories;
+using CargoApi.Application.Interfaces.Services;
+using CargoApi.Domain.Entities;
+using CargoApi.Domain.Interfaces;
+using CargoApi.Domain.Interfaces.Services;
+using static CargoApi.Domain.Enums.VehicleEnums;
+
+namespace CargoApi.Application.Services
+{
+    public class VehicleService : IVehicleService
+    {
+        private readonly IVehicleRepository _vehicleRepository;
+        
+        private readonly IMapper _mapper;
+
+        // Constructor
+        public VehicleService(IVehicleRepository vehicleRepository, IMapper mapper)
+        {
+            _vehicleRepository = vehicleRepository;
+            
+            _mapper = mapper;
+        }
+
+        // Metodos CRUD y otros
+        // Obtener vehiculos por id con detalles
+        public async Task<VehicleResponseDto> GetByIdAsync(int id)
+        {
+            var vehicle = await GetWithDetailsAsync(id);
+            return _mapper.Map<VehicleResponseDto>(vehicle);
+        }
+
+        public async Task<Vehicle> GetWithDetailsAsync(int id)
+        {
+            var vehicle = await _vehicleRepository.GetWithDetailsAsync(id);
+            if (vehicle == null)
+                throw new KeyNotFoundException($"Vehículo con ID {id} no encontrado.");
+
+            return vehicle;
+        }
+
+        // Obtener todos los vehiculos
+        public async Task<IEnumerable<VehicleResponseDto>> GetAllAsync()
+        {
+            var vehicles = await _vehicleRepository.GetAllAsync();
+            return _mapper.Map<IEnumerable<VehicleResponseDto>>(vehicles);
+        }
+
+        // Obtener vehiculos por id del conductor
+        public async Task<IEnumerable<VehicleResponseDto>> GetByDriverIdAsync(int driverId)
+        {
+            var vehicles = await _vehicleRepository.GetByDriverIdAsync(driverId);
+            return _mapper.Map<IEnumerable<VehicleResponseDto>>(vehicles);
+        }
+
+        // Obtener vehiculos por estado operacional
+        public async Task<IEnumerable<VehicleResponseDto>> GetByOperationalStatusAsync(OperationalStatus status)
+        {
+            var vehicles = await _vehicleRepository.GetByOperationalStatusAsync(status);
+            return _mapper.Map<IEnumerable<VehicleResponseDto>>(vehicles);
+        }
+
+        // Crear nuevo vehiculo
+        public async Task<VehicleResponseDto> CreateAsync(CreateVehicleRequestDto dto)
+        {
+
+            // Validar placa única
+            if (await _vehicleRepository.LicensePlateExistsAsync(dto.LicensePlate))
+                throw new ArgumentException("La placa ya está en uso.");
+
+            // Validar número de chasis único (si se proporciona)
+            if (!string.IsNullOrEmpty(dto.ChassisNumber) && await _vehicleRepository.ChassisNumberExistsAsync(dto.ChassisNumber))
+                throw new ArgumentException("El número de chasis ya está en uso.");
+
+            var vehicle = _mapper.Map<Vehicle>(dto);
+            vehicle.UserRegistry = "system"; // O obtener del contexto actual
+            var createdVehicle = await _vehicleRepository.AddAsync(vehicle);
+            return _mapper.Map<VehicleResponseDto>(createdVehicle);
+        }
+
+        // Actualizar vehiculo
+        public async Task<VehicleResponseDto> UpdateAsync(int id, UpdateVehicleRequestDto dto)
+        {
+            var vehicle = await _vehicleRepository.GetByIdAsync(id);
+            if (vehicle == null)
+                throw new KeyNotFoundException($"Vehículo con ID {id} no encontrado.");
+
+            // Validar placa única (excluyendo el vehículo actual)
+            if (dto.LicensePlate != null && await _vehicleRepository.LicensePlateExistsAsync(dto.LicensePlate, id))
+                throw new ArgumentException("La placa ya está en uso.");
+
+            // Validar número de chasis único (excluyendo el vehículo actual)
+            if (dto.ChassisNumber != null && await _vehicleRepository.ChassisNumberExistsAsync(dto.ChassisNumber, id))
+                throw new ArgumentException("El número de chasis ya está en uso.");
+
+            _mapper.Map(dto, vehicle);
+            await _vehicleRepository.UpdateAsync(vehicle);
+            return _mapper.Map<VehicleResponseDto>(vehicle);
+        }
+
+        // Eliminar vehiculo
+        public async Task DeleteAsync(int id)
+        {
+            var vehicle = await _vehicleRepository.GetByIdAsync(id);
+            if (vehicle == null)
+                throw new KeyNotFoundException($"Vehículo con ID {id} no encontrado.");
+
+            await _vehicleRepository.DeleteAsync(vehicle);
+        }
+
+        // Obtener vehiculo por placa
+        public async Task<VehicleResponseDto> GetByLicensePlateAsync(string licensePlate)
+        {
+            var vehicle = await _vehicleRepository.GetByLicensePlateAsync(licensePlate);
+            if (vehicle == null)
+                throw new KeyNotFoundException($"Vehículo con placa {licensePlate} no encontrado.");
+
+            return _mapper.Map<VehicleResponseDto>(vehicle);
+        }
+
+        // Obtener vehiculo por numero de chasis
+        public async Task<VehicleResponseDto> GetByChassisNumberAsync(string chassisNumber)
+        {
+            var vehicle = await _vehicleRepository.GetByChassisNumberAsync(chassisNumber);
+            if (vehicle == null)
+                throw new KeyNotFoundException($"Vehículo con número de chasis {chassisNumber} no encontrado.");
+
+            return _mapper.Map<VehicleResponseDto>(vehicle);
+        }
+
+    }
+}

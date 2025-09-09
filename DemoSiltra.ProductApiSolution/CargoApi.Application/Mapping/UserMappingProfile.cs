@@ -28,11 +28,11 @@ namespace CargoApi.Application.Mapping
             // Mapeos para Driver
             CreateMap<Driver, DriverInfoDto>();   
 
-            /*
+            
             // Mapeos para otras entidades (agregar según sea necesario)
             CreateMap<Vehicle, VehicleResponseDto>();
             CreateMap<CreateVehicleRequestDto, Vehicle>();
-            CreateMap<UpdateVehicleRequestDto, Vehicle>();  */
+            CreateMap<UpdateVehicleRequestDto, Vehicle>();  
         }
     }
 }

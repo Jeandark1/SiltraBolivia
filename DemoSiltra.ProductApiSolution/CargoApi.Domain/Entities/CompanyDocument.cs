@@ -35,6 +35,7 @@ namespace CargoApi.Domain.Entities
         public VerificationStatus VerificationStatus { get; set; } = VerificationStatus.Pendiente;
 
         public bool IsActive { get; set; } = true;
+        public bool IsVerified { get; set; } = false;
 
         [MaxLength(500)]
         public string? RejectionReason { get; set; }

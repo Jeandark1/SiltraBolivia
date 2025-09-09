@@ -26,6 +26,15 @@ namespace CargoApi.Application.DependencyInjection
             services.AddScoped<ICompanyDocumentService, CompanyDocumentService>();
             services.AddScoped<IBankAccountService, BankAccountService>();
 
+            // Servicio de Vehicle
+            services.AddScoped<IVehicleService, VehicleService>();
+
+            // Servicio de VehicleDocument
+            services.AddScoped<IVehicleDocumentService, VehicleDocumentService>();
+
+            // Servicio de CompanyLegalRepresentative
+            services.AddScoped<ICompanyLegalRepresentativeService, CompanyLegalRepresentativeService>();
+
 
             services.AddAutoMapper(Assembly.GetExecutingAssembly());
             services.AddAutoMapper(typeof(BankAccountMappingProfile));

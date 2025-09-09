@@ -52,12 +52,15 @@ namespace CargoApi.Infrastructure.DependencyInjection
             services.AddScoped<IDriverDocumentRepository, DriverDocumentRepository>();
             services.AddScoped<ICompanyDocumentRepository, CompanyDocumentRepository>();
             services.AddScoped<IBankAccountRepository, BankAccountRepository>();
+            services.AddScoped<IVehicleRepository, VehicleRepository>();
+            services.AddScoped<IVehicleDocumentRepository, VehicleDocumentRepository>();
+            services.AddScoped<ICompanyLegalRepresentativeRepository, CompanyLegalRepresentativeRepository>();
 
             /*
             services.AddScoped<IDriverRepository, DriverRepository>();
             services.AddScoped<ICompanyRepository, CompanyRepository>();
-            services.AddScoped<IClientRepository, ClientRepository>();
-            services.AddScoped<IVehicleRepository, VehicleRepository>();*/
+            services.AddScoped<IClientRepository, ClientRepository>();*/
+            
 
             // e.g., services.AddTransient<IMyService, MyService>();
 

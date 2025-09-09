@@ -38,6 +38,8 @@ namespace CargoApi.Application.DTOs
         public DateTime? ExpiryDate { get; set; }
 
         public bool IsActive { get; set; }
+
+        public bool IsVerified { get; set; }
     }
 
     // DTO para la respuesta del documento de la empresa

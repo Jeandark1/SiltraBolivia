@@ -1,0 +1,19 @@
+using CargoApi.Domain.Entities;
+using static CargoApi.Domain.Enums.VehicleEnums;
+
+namespace CargoApi.Application.Interfaces.Repositories
+{
+    public interface IVehicleRepository : IRepository<Vehicle>
+    {
+        Task<Vehicle> GetWithDetailsAsync(int id);
+        Task<IEnumerable<Vehicle>> GetByDriverIdAsync(int driverId);
+        Task<IEnumerable<Vehicle>> GetByOperationalStatusAsync(OperationalStatus status);
+        Task<Vehicle> GetByLicensePlateAsync(string licensePlate);
+        Task<Vehicle> GetByChassisNumberAsync(string chassisNumber);
+        Task<bool> LicensePlateExistsAsync(string licensePlate);
+        Task<bool> LicensePlateExistsAsync(string licensePlate, int excludeVehicleId);
+        Task<bool> ChassisNumberExistsAsync(string chassisNumber);
+        Task<bool> ChassisNumberExistsAsync(string chassisNumber, int excludeVehicleId);
+
+    }
+}

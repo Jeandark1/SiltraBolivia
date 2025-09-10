@@ -12,14 +12,14 @@ namespace CargoApi.Application.Services
     public class VehicleService : IVehicleService
     {
         private readonly IVehicleRepository _vehicleRepository;
-        
+
         private readonly IMapper _mapper;
 
         // Constructor
         public VehicleService(IVehicleRepository vehicleRepository, IMapper mapper)
         {
             _vehicleRepository = vehicleRepository;
-            
+
             _mapper = mapper;
         }
 
@@ -125,6 +125,32 @@ namespace CargoApi.Application.Services
             var vehicle = await _vehicleRepository.GetByChassisNumberAsync(chassisNumber);
             if (vehicle == null)
                 throw new KeyNotFoundException($"Vehículo con número de chasis {chassisNumber} no encontrado.");
+
+            return _mapper.Map<VehicleResponseDto>(vehicle);
+        }
+
+        public async Task<VehicleResponseDto> GetByPassengerCapacityAsync(int passengerCapacity)
+        {
+            var vehicle = await _vehicleRepository.GetByPassengerCapacityAsync(passengerCapacity);
+            if (vehicle == null)
+                throw new KeyNotFoundException($"Vehículo con capacidad para {passengerCapacity} pasajeros no encontrado.");
+
+            return _mapper.Map<VehicleResponseDto>(vehicle);
+        }
+
+        public async Task<VehicleResponseDto> UpdateOperationalStatusAsync(int id, OperationalStatus status)
+        {
+            var vehicle = await _vehicleRepository.GetByIdAsync(id);
+            if (vehicle == null)
+                throw new KeyNotFoundException($"Vehículo con ID {id} no encontrado.");
+
+            //Validar que el nuevo estado sea diferente al actual
+
+            if (!Enum.IsDefined(typeof(OperationalStatus), status))
+                throw new ArgumentException($"Estado operacional {status} no válido");
+
+            vehicle.OperationalStatus = status;
+            await _vehicleRepository.UpdateAsync(vehicle);
 
             return _mapper.Map<VehicleResponseDto>(vehicle);
         }

@@ -22,9 +22,9 @@ namespace CargoApi.Presentation.Controllers
             _logger = logger;
         }
 
-        ///<sumary>
-        /// Obtiene un documento de vehiculo por su ID.
-        ///</sumary>
+        /// <summary>
+        /// Obtiene un documento de vehiculo por su ID
+        /// </summary>
         [HttpGet("{id}")]
         public async Task<ActionResult<VehicleDocumentResponseDto>> GetById(int id)
         {
@@ -44,9 +44,10 @@ namespace CargoApi.Presentation.Controllers
                 return StatusCode(500, "Error interno del servidor");
             }
         }
-        ///<sumary>
-        /// Obtiene todos los documentos de vehiculos registrados.
-        ///</sumary>
+
+        /// <summary>
+        /// Obtiene todos los documentos de vehiculos registrados
+        /// </summary>
         [HttpGet]
         public async Task<ActionResult<IEnumerable<VehicleDocumentResponseDto>>> GetAll()
         {
@@ -62,9 +63,9 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
-        ///<sumary>
-        /// Obtiene un documento de vehiculo por su ID.
-        ///</sumary>
+        /// <summary>
+        /// Obtiene un documento de vehiculo por su ID
+        /// </summary>
         [HttpGet("vehicle/{vehicleId}")]
         public async Task<ActionResult<IEnumerable<VehicleDocumentResponseDto>>> GetByVehicleId(int vehicleId)
         {
@@ -80,9 +81,9 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
-        ///<sumary>
-        /// Crea un nuevo documento de vehiculo.
-        ///</sumary>
+        /// <summary>
+        /// Crea un nuevo documento de vehiculo
+        /// </summary>
         [HttpPost]
         public async Task<ActionResult<VehicleDocumentResponseDto>> Create([FromBody] CreateVehicleDocumentRequestDto dto)
         {
@@ -102,9 +103,10 @@ namespace CargoApi.Presentation.Controllers
                 return StatusCode(500, "Error interno del servidor");
             }
         }
-        ///<sumary>
-        /// Actualiza un documento de vehiculo existente.
-        ///</sumary>
+
+        /// <summary>
+        /// Actualiza un documento de vehiculo existente
+        /// </summary>
         [HttpPut("{id}")]
         public async Task<ActionResult> Update(int id, [FromBody] UpdateVehicleDocumentRequestDto dto)
         {
@@ -125,9 +127,9 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
-        ///<sumary>
-        /// Elimina un documento de vehiculo existente.
-        ///</sumary>
+        /// <summary>
+        /// Elimina un documento de vehiculo existente
+        /// </summary>
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(int id)
         {
@@ -148,9 +150,9 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
-        ///<sumary>
-        /// Elimina logicamente un documento de vehiculo existente.
-        ///</sumary>
+        /// <summary>
+        /// Elimina logicamente un documento de vehiculo existente
+        /// </summary>
         [HttpPatch("{id}/soft-delete")]
         public async Task<ActionResult> SoftDelete(int id)
         {

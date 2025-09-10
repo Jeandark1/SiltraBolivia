@@ -75,6 +75,13 @@ namespace CargoApi.Application.DTOs
         public DateTime? LastMaintenanceDate { get; set; }
         public string OwnerType { get; set; }
     }
+
+    public class UpdateOperationalStatusVehicleRequestDto
+    {
+        [Required]
+        public string OperationalStatus { get; set; }
+    }
+
     public class VehicleResponseDto
     {
         public int Id { get; set; }

@@ -167,21 +167,222 @@ namespace CargoApi.Infrastructure.Data
                 .WithOne(d => d.User)
                 .HasForeignKey<Driver>(d => d.UserId);
 
-            // esto es para propiedades decimales
+            //*******************************//
+            // Configuracion de propiedades decimales
+            //*******************************//
 
             // Configurar precisión para propiedades decimales
             modelBuilder.Entity<VehicleRental>()
                 .Property(v => v.SecurityDeposit)
-                .HasPrecision(18, 2); // 18 dígitos totales, 2 decimales
+                .HasPrecision(18, 2); // 18 dígitos totales, 2 decimales para depósitos de seguridad
 
-            // Si tienes otras propiedades decimales, configúralas también
             modelBuilder.Entity<Driver>()
                 .Property(d => d.SalaryPerKm)
-                .HasPrecision(18, 2);
+                .HasPrecision(10, 2); // 10 dígitos totales, 2 decimales para salarios
 
             modelBuilder.Entity<Driver>()
                 .Property(d => d.Rating)
-                .HasPrecision(3, 1); // Ejemplo para rating: 9.9
+                .HasPrecision(3, 1); // 3 dígitos totales, 1 decimal para ratings (máximo 9.9)
+
+            // Configurar precision para propiedad Latitude
+            modelBuilder.Entity<GpsTracking>()
+                .Property(g => g.Latitude)
+                .HasPrecision(9, 6); // 9 dígitos totales, 6 decimales para coordenadas (precisión estándar GPS)
+
+            // Configurar precision para propiedad Longitude
+            modelBuilder.Entity<GpsTracking>()
+                .Property(g => g.Longitude)
+                .HasPrecision(9, 6); // 9 dígitos totales, 6 decimales para coordenadas
+
+            // Configurar precision para propiedad Altitude
+            modelBuilder.Entity<GpsTracking>()
+                .Property(g => g.Altitude)
+                .HasPrecision(12, 6); // 12 dígitos totales, 6 decimales para altitud
+
+            // Configurar precision para propiedad Distance
+            modelBuilder.Entity<GpsTracking>()
+                .Property(g => g.Distance)
+                .HasPrecision(10, 2); // 10 dígitos totales, 2 decimales para distancias en km
+
+            // Configurar precision para propiedad Accuracy
+            modelBuilder.Entity<GpsTracking>()
+                .Property(g => g.Accuracy)
+                .HasPrecision(8, 2); // 8 dígitos totales, 2 decimales para precisión en metros
+
+            // Configurar precision para la propiedad Subtotal
+            modelBuilder.Entity<Invoice>()
+                .Property(i => i.Subtotal)
+                .HasPrecision(18, 2); // 18 dígitos totales, 2 decimales para montos financieros
+
+            // Configurar precision para la propiedad TaxAmount
+            modelBuilder.Entity<Invoice>()
+                .Property(i => i.TaxAmount)
+                .HasPrecision(18, 2); // 18 dígitos totales, 2 decimales para impuestos
+
+            // Configurar precision para la propiedad DiscountAmount
+            modelBuilder.Entity<Invoice>()
+                .Property(i => i.DiscountAmount)
+                .HasPrecision(18, 2); // 18 dígitos totales, 2 decimales para descuentos
+
+            // Configurar precision para la propiedad TotalAmount
+            modelBuilder.Entity<Invoice>()
+                .Property(i => i.TotalAmount)
+                .HasPrecision(18, 2); // 18 dígitos totales, 2 decimales para montos totales
+
+            // Configurar precision para la propiedad OriginLatitude
+            modelBuilder.Entity<PackageLoad>()
+                .Property(pl => pl.OriginLatitude)
+                .HasPrecision(9, 6); // 9 dígitos totales, 6 decimales para coordenadas
+
+            // Configurar precision para la propiedad OriginLongitude
+            modelBuilder.Entity<PackageLoad>()
+                .Property(pl => pl.OriginLongitude)
+                .HasPrecision(9, 6); // 9 dígitos totales, 6 decimales para coordenadas
+
+            // Configurar precision para la propiedad DestinationLatitudeSuggested
+            modelBuilder.Entity<PackageLoad>()
+                .Property(pl => pl.DestinationLatitudeSuggested)
+                .HasPrecision(9, 6); // 9 dígitos totales, 6 decimales para coordenadas
+
+            // Configurar precision para la propiedad DestinationLongitudeSuggested
+            modelBuilder.Entity<PackageLoad>()
+                .Property(pl => pl.DestinationLongitudeSuggested)
+                .HasPrecision(9, 6); // 9 dígitos totales, 6 decimales para coordenadas
+
+            // Configurar precision para la propiedad Distance
+            modelBuilder.Entity<PackageLoad>()
+                .Property(pl => pl.Distance)
+                .HasPrecision(10, 2); // 10 dígitos totales, 2 decimales para distancias en km
+
+            // Configurar precision para la propiedad DistanceFinal
+            modelBuilder.Entity<PackageLoad>()
+                .Property(pl => pl.DistanceFinal)
+                .HasPrecision(10, 2); // 10 dígitos totales, 2 decimales para distancias finales
+
+            // Configurar precision para la propiedad TotalPrice
+            modelBuilder.Entity<PackageLoad>()
+                .Property(pl => pl.TotalPrice)
+                .HasPrecision(18, 2); // 18 dígitos totales, 2 decimales para precios
+
+            // Configurar precision para la propiedad PricePerKm
+            modelBuilder.Entity<PackageLoad>()
+                .Property(pl => pl.PricePerKm)
+                .HasPrecision(10, 2); // 10 dígitos totales, 2 decimales para precios por km
+
+            // Configurar precision para la propiedad CargoWeight
+            modelBuilder.Entity<PackageLoad>()
+                .Property(pl => pl.CargoWeight)
+                .HasPrecision(10, 2); // 10 dígitos totales, 2 decimales para peso en kg
+
+            // Configurar precision para la propiedad CargoVolume
+            modelBuilder.Entity<PackageLoad>()
+                .Property(pl => pl.CargoVolume)
+                .HasPrecision(10, 3); // 10 dígitos totales, 3 decimales para volumen en m³
+
+            // Configurar precision para la propiedad CargoValue
+            modelBuilder.Entity<PackageLoad>()
+                .Property(pl => pl.CargoValue)
+                .HasPrecision(18, 2); // 18 dígitos totales, 2 decimales para valor monetario
+
+            // Configurar precision para la propiedad TotalDistance
+            modelBuilder.Entity<RouteOptimization>()
+                .Property(pl => pl.TotalDistance)
+                .HasPrecision(10, 2); // 10 dígitos totales, 2 decimales para distancias
+
+            // Configurar precision para la propiedad FuelCostEstimate
+            modelBuilder.Entity<RouteOptimization>()
+                .Property(pl => pl.FuelCostEstimate)
+                .HasPrecision(10, 2); // 10 dígitos totales, 2 decimales para costos de combustible
+
+            // Configurar precision para la propiedad FuelCostTotal
+            modelBuilder.Entity<RouteOptimization>()
+                .Property(pl => pl.FuelCostTotal)
+                .HasPrecision(10, 2); // 10 dígitos totales, 2 decimales para costos totales de combustible
+
+            // Configurar precision para la propiedad MonthlyFee
+            modelBuilder.Entity<ServiceAgreement>()
+                .Property(pl => pl.MonthlyFee)
+                .HasPrecision(12, 2); // 12 dígitos totales, 2 decimales para cuotas mensuales
+
+            // Configurar precision para la propiedad DiscountPercentage
+            modelBuilder.Entity<ServiceAgreement>()
+                .Property(pl => pl.DiscountPercentage)
+                .HasPrecision(5, 2); // 5 dígitos totales, 2 decimales para porcentajes (máximo 999.99%)
+
+            // Configurar precision para la propiedad Amount
+            modelBuilder.Entity<Transaction>()
+                .Property(pl => pl.Amount)
+                .HasPrecision(18, 2); // 18 dígitos totales, 2 decimales para montos financieros
+
+            // Configurar precision para la propiedad CommissionAmount
+            modelBuilder.Entity<Transaction>()
+                .Property(pl => pl.CommissionAmount)
+                .HasPrecision(18, 2); // 18 dígitos totales, 2 decimales para comisiones
+
+            // Configurar precision para la propiedad NetAmount
+            modelBuilder.Entity<Transaction>()
+                .Property(pl => pl.NetAmount)
+                .HasPrecision(18, 2); // 18 dígitos totales, 2 decimales para montos netos
+
+            // Configurar precision para la propiedad CargoCapacity
+            modelBuilder.Entity<Vehicle>()
+                .Property(pl => pl.CargoCapacity)
+                .HasPrecision(10, 2); // 10 dígitos totales, 2 decimales para capacidad de carga en kg
+
+            // Configurar precision para la propiedad CargoVolume
+            modelBuilder.Entity<Vehicle>()
+                .Property(pl => pl.CargoVolume)
+                .HasPrecision(10, 3); // 10 dígitos totales, 3 decimales para volumen en m³
+
+            // Configurar precision para la propiedad CurrentLatitude
+            modelBuilder.Entity<Vehicle>()
+                .Property(pl => pl.CurrentLatitude)
+                .HasPrecision(9, 6); // 9 dígitos totales, 6 decimales para coordenadas
+
+            // Configurar precision para la propiedad CurrentLongitude
+            modelBuilder.Entity<Vehicle>()
+                .Property(pl => pl.CurrentLongitude)
+                .HasPrecision(9, 6); // 9 dígitos totales, 6 decimales para coordenadas
+
+            // Configurar precision para la propiedad RentalRatePerHour
+            modelBuilder.Entity<Vehicle>()
+                .Property(pl => pl.RentalRatePerHour)
+                .HasPrecision(10, 2); // 10 dígitos totales, 2 decimales para tarifas por hora
+
+            // Configurar precision para la propiedad RentalRatePerKm
+            modelBuilder.Entity<Vehicle>()
+                .Property(pl => pl.RentalRatePerKm)
+                .HasPrecision(10, 2); // 10 dígitos totales, 2 decimales para tarifas por km
+
+            // Configurar precision para la propiedad HourlyRate
+            modelBuilder.Entity<VehicleRental>()
+                .Property(pl => pl.HourlyRate)
+                .HasPrecision(10, 2); // 10 dígitos totales, 2 decimales para tarifas por hora
+
+            // Configurar precision para la propiedad KmRate
+            modelBuilder.Entity<VehicleRental>()
+                .Property(pl => pl.KmRate)
+                .HasPrecision(10, 2); // 10 dígitos totales, 2 decimales para tarifas por km
+
+            // Configurar precision para la propiedad EstimatedTotalCost
+            modelBuilder.Entity<VehicleRental>()
+                .Property(pl => pl.EstimatedTotalCost)
+                .HasPrecision(12, 2); // 12 dígitos totales, 2 decimales para costos estimados
+
+            // Configurar precision para la propiedad ActualTotalCost
+            modelBuilder.Entity<VehicleRental>()
+                .Property(pl => pl.ActualTotalCost)
+                .HasPrecision(12, 2); // 12 dígitos totales, 2 decimales para costos reales
+
+            // Configurar precision para la propiedad SecurityDeposit
+            modelBuilder.Entity<VehicleRental>()
+                .Property(pl => pl.SecurityDeposit)
+                .HasPrecision(12, 2); // 12 dígitos totales, 2 decimales para depósitos de seguridad
+
+            //*******************************//
+            // Fin de propiedades decimales
+            //*******************************//
+
 
             // Configurar relaciones de herencia si es necesario
             // modelBuilder.Entity<DataUser>().HasDiscriminator<string>("UserType");

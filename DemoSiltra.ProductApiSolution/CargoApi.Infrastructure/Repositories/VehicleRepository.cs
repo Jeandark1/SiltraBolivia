@@ -51,6 +51,12 @@ namespace CargoApi.Infrastructure.Repositories
                 .FirstOrDefaultAsync(v => v.ChassisNumber == chassisNumber);
         }
 
+        public async Task<Vehicle> GetByPassengerCapacityAsync(int passengerCapacity)
+        {
+            return await _context.Vehicles
+                .FirstOrDefaultAsync(v => v.PassengerCapacity == passengerCapacity);
+        }
+
         public async Task<bool> LicensePlateExistsAsync(string licensePlate)
         {
             return await _dbSet.AnyAsync(v => v.LicensePlate == licensePlate);

@@ -27,6 +27,8 @@ namespace CargoApi.Application.DependencyInjection
 
             // Servicio de CompanyDocument
             services.AddScoped<ICompanyDocumentService, CompanyDocumentService>();
+
+            // Servicio de BanckAccount
             services.AddScoped<IBankAccountService, BankAccountService>();
 
             // Servicio de Vehicle

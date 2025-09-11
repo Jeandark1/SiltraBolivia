@@ -3,6 +3,7 @@ using CargoApi.Application.DTOs;
 using CargoApi.Application.Interfaces.Repositories;
 using CargoApi.Application.Interfaces.Services;
 using CargoApi.Domain.Entities;
+using CargoApi.Domain.Enums;
 using CargoApi.Domain.Interfaces;
 using CargoApi.Domain.Interfaces.Services;
 using static CargoApi.Domain.Enums.UserEnums;
@@ -38,7 +39,7 @@ namespace CargoApi.Application.Services
         public async Task<UserResponseDto> GetUserByExternalIdAsync(int externalId)
         {
             var user = await _userRepository.GetByExternalIdAsync(externalId);
-           
+
             if (user == null)
                 throw new KeyNotFoundException($"Usuario con External ID {externalId} no encontrado");
 
@@ -68,7 +69,7 @@ namespace CargoApi.Application.Services
             var users = await _userRepository.GetUsersByStatusAsync(status);
             return _mapper.Map<IEnumerable<UserResponseDto>>(users);
         }
-        
+
         // Obtener usuario por External ID con detalles 
         public async Task<UserResponseDto> GetUserByExternalWithDetailsIdAsync(int externalId)
         {
@@ -86,7 +87,7 @@ namespace CargoApi.Application.Services
             return _mapper.Map<IEnumerable<UserResponseDto>>(users);
         }
 
-         // Obtener usuarios por estado con detalles
+        // Obtener usuarios por estado con detalles
         public async Task<IEnumerable<UserResponseDto>> GetUsersByStatusWithDetailsAsync(UserStatus status)
         {
             var users = await _userRepository.GetUsersByStatusWithDetailsAsync(status);
@@ -177,26 +178,35 @@ namespace CargoApi.Application.Services
             if (user == null)
                 throw new KeyNotFoundException($"Usuario con ID {userId} no encontrado");
 
-            // Lógica específica según el tipo de usuario
-            switch (userType.ToLower())
-            {
-                case "cliente":
-                    CompleteClientRegistration(user, registrationDto);
-                    break;
-                case "empresa":
-                    CompleteCompanyRegistration(user, registrationDto);
-                    break;
-                case "chofer":
-                    CompleteDriverRegistration(user, registrationDto);
-                    break;
-                default:
-                    throw new ArgumentException("Tipo de usuario inválido");
-            }
+            //Verificar si el usuario ya tiene un tipo de usuario asignado
+            if (user.UserType != UserType.Indefinido && user.UserType != GetUserTypeFromString(userType))
+                throw new KeyNotFoundException($"El usuario ya tiene un tipo de registro diferente: {user.UserType}");
 
+                // Lógica específica según el tipo de usuario
+                switch (userType.ToLower())
+                {
+                    case "cliente":
+                        CompleteClientRegistration(user, registrationDto);
+                        user.UserType = UserType.Cliente;
+                        break;
+                    case "empresa":
+                        CompleteCompanyRegistration(user, registrationDto);
+                        user.UserType = UserType.Empresa;
+                        break;
+                    case "chofer":
+                        CompleteDriverRegistration(user, registrationDto);
+                        user.UserType = UserType.Chofer;
+                        break;
+                    default:
+                        throw new ArgumentException("Tipo de usuario inválido");
+                }
+
+            user.UserType = GetUserTypeFromString(userType);
             user.GeneralStatus = UserStatus.Activo;
 
             // Setear información de auditoría
             var currentUserId = _currentUserService.GetCurrentUserId();
+            user.UserModification = currentUserId;
             user.UserRegistry = "system";
 
             await _userRepository.UpdateAsync(user);
@@ -205,55 +215,78 @@ namespace CargoApi.Application.Services
         // Métodos privados para completar registros específicos
         private void CompleteClientRegistration(DataUser user, CompleteRegistrationRequestDto registrationDto)
         {
-            user.DataClient = new DataClient
+            if (user.DataClient == null)
             {
-                UserId = user.Id,
-                TermsAccepted = registrationDto.TermsAccepted,
-                TermsAcceptedDate = DateTime.UtcNow,
-                IsActive = true
-            };
+                user.DataClient = new DataClient
+                {
+                    UserId = user.Id,
+                    TermsAccepted = registrationDto.TermsAccepted,
+                    TermsAcceptedDate = DateTime.UtcNow,
+                    IsActive = true
+                };
+            }
         }
 
         private void CompleteCompanyRegistration(DataUser user, CompleteRegistrationRequestDto registrationDto)
         {
-            user.DataCompany = new DataCompany
+            if (user.DataCompany == null)
             {
-                UserId = user.Id,
-                CompanyName = registrationDto.CompanyName,
-                ComercialName = registrationDto.ComercialName,
-                NitId = registrationDto.NitId,
-                SeprecRegistration = registrationDto.SeprecRegistration,
-                CompanyType = registrationDto.CompanyType,
-                MainActivity = registrationDto.MainActivity,
-                LegalAddress = registrationDto.LegalAddress,
-                OperatingCities = registrationDto.OperatingCities,
-                OfficePhone = registrationDto.OfficePhone,
-                CorporateEmail = registrationDto.CorporateEmail,
-                Website = registrationDto.Website,
-                // Terminos
-                TermsAccepted = registrationDto.TermsAccepted,
-                PoliticsAccepted = registrationDto.PoliticsAccepted,
-                TermsAcceptedDate = DateTime.UtcNow,
-                VerificationStatus = VerificationStatus.Pendiente,
-                IsActive = false
-            };
+                user.DataCompany = new DataCompany
+                {
+                    UserId = user.Id,
+                    CompanyName = registrationDto.CompanyName,
+                    ComercialName = registrationDto.ComercialName,
+                    NitId = registrationDto.NitId,
+                    SeprecRegistration = registrationDto.SeprecRegistration,
+                    CompanyType = registrationDto.CompanyType,
+                    MainActivity = registrationDto.MainActivity,
+                    LegalAddress = registrationDto.LegalAddress,
+                    OperatingCities = registrationDto.OperatingCities,
+                    OfficePhone = registrationDto.OfficePhone,
+                    CorporateEmail = registrationDto.CorporateEmail,
+                    Website = registrationDto.Website,
+                    // Terminos
+                    TermsAccepted = registrationDto.TermsAccepted,
+                    PoliticsAccepted = registrationDto.PoliticsAccepted,
+                    TermsAcceptedDate = DateTime.UtcNow,
+                    VerificationStatus = VerificationStatus.Pendiente,
+                    IsActive = false
+                };
+            }
+            
         }
 
         private void CompleteDriverRegistration(DataUser user, CompleteRegistrationRequestDto registrationDto)
         {
-            user.Driver = new Driver
+            if (user.Driver == null)
             {
-                UserId = user.Id,
-                LicenseNumber = registrationDto.LicenseNumber,
-                LicenseCategory = registrationDto.LicenseCategory,
-                LicenseExpiry = registrationDto.LicenseExpiry,
-                EmergencyContactName = registrationDto.EmergencyContactName,
-                EmergencyContactPhone = registrationDto.EmergencyContactPhone,
-                TermsAccepted = registrationDto.TermsAccepted,
-                PoliticsAccepted = registrationDto.PoliticsAccepted,
-                TermsAcceptedDate = DateTime.UtcNow,
-                VerificationStatus = VerificationStatus.Pendiente,
-                IsActive = false
+                user.Driver = new Driver
+                {
+                    UserId = user.Id,
+                    LicenseNumber = registrationDto.LicenseNumber,
+                    LicenseCategory = registrationDto.LicenseCategory,
+                    LicenseExpiry = registrationDto.LicenseExpiry,
+                    EmergencyContactName = registrationDto.EmergencyContactName,
+                    EmergencyContactPhone = registrationDto.EmergencyContactPhone,
+                    TermsAccepted = registrationDto.TermsAccepted,
+                    PoliticsAccepted = registrationDto.PoliticsAccepted,
+                    TermsAcceptedDate = DateTime.UtcNow,
+                    VerificationStatus = VerificationStatus.Pendiente,
+                    IsActive = false
+                };
+            }
+            
+        }
+        
+        // Método auxiliar para convertir string a UserType
+        private UserType GetUserTypeFromString(string userType)
+        {
+            return userType.ToLower() switch
+            {
+                "cliente" => UserType.Cliente,
+                "empresa" => UserType.Empresa,
+                "chofer" => UserType.Chofer,
+                _ => UserType.Indefinido
             };
         }
     }

@@ -13,13 +13,15 @@ namespace CargoApi.Application.Services
     {
         private readonly IVehicleRepository _vehicleRepository;
 
+        private readonly IUserRepository _userRepository;
+
         private readonly IMapper _mapper;
 
         // Constructor
-        public VehicleService(IVehicleRepository vehicleRepository, IMapper mapper)
+        public VehicleService(IVehicleRepository vehicleRepository, IUserRepository userRepository, IMapper mapper)
         {
             _vehicleRepository = vehicleRepository;
-
+            _userRepository = userRepository;
             _mapper = mapper;
         }
 
@@ -31,6 +33,7 @@ namespace CargoApi.Application.Services
             return _mapper.Map<VehicleResponseDto>(vehicle);
         }
 
+        // Metodo para obtener el vehiculo con detalles
         public async Task<Vehicle> GetWithDetailsAsync(int id)
         {
             var vehicle = await _vehicleRepository.GetWithDetailsAsync(id);
@@ -64,6 +67,8 @@ namespace CargoApi.Application.Services
         // Crear nuevo vehiculo
         public async Task<VehicleResponseDto> CreateAsync(CreateVehicleRequestDto dto)
         {
+            // Validar la existencia del conductor
+            await ValidateDriverAsync(dto.DriverId);
 
             // Validar placa única
             if (await _vehicleRepository.LicensePlateExistsAsync(dto.LicensePlate))
@@ -155,5 +160,22 @@ namespace CargoApi.Application.Services
             return _mapper.Map<VehicleResponseDto>(vehicle);
         }
 
+        // Metodo para validar la existencia del conductor atravez de su ID
+        private async Task ValidateDriverAsync(int? driverId) {
+            if (!driverId.HasValue || driverId.Value <= 0)
+                throw new ArgumentException("DriverId es requerido");
+
+            //Obtener el usuario con detalles para verificar si tiene perfil de conductor
+            var user = await _userRepository.GetByExternalIdWithDetailsAsync(driverId.Value);
+
+            if (user == null)
+                throw new KeyNotFoundException($"Usuarios con External ID {driverId} no encontrado");
+
+            if (user.Driver == null)
+                throw new InvalidOperationException($"El usuario con ID {driverId} no tiene perfil de conducto");
+
+            if (!user.Driver.IsActive)
+                throw new InvalidProgramException($"El conductor con ID {driverId} no esta activo");
+        }
     }
 }

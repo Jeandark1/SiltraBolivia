@@ -69,10 +69,13 @@ namespace CargoApi.Presentation.Controllers
         /// </summary>
         [HttpGet("driver/{driverId}")]
         public async Task<ActionResult<IEnumerable<VehicleResponseDto>>> GetByDriverId(int driverId)
-        {
+        {   
             try
             {
+                //Verificar si la lista de vehiculos esta vacia
                 var vehicles = await _vehicleService.GetByDriverIdAsync(driverId);
+                if (vehicles == null || !vehicles.Any())
+                    return NotFound("No se encontraron vehículos para el conductor o no se encontró al conductor");
                 return Ok(vehicles);
             }
             catch (Exception ex)
@@ -91,6 +94,8 @@ namespace CargoApi.Presentation.Controllers
             try
             {
                 var vehicles = await _vehicleService.GetByOperationalStatusAsync(status);
+                if (vehicles == null || !vehicles.Any())
+                    return NotFound($"No se encontraron vehiculos con el estado operativo {status}");
                 return Ok(vehicles);
             }
             catch (Exception ex)
@@ -113,7 +118,7 @@ namespace CargoApi.Presentation.Controllers
             }
             catch (KeyNotFoundException ex)
             {
-                _logger.LogWarning(ex, "Vehículo con placa {LicensePlate} no encontrado", licensePlate);
+                _logger.LogWarning(ex, "Vehículo con placa '{LicensePlate}' no encontrado", licensePlate);
                 return NotFound(ex.Message);
             }
             catch (Exception ex)
@@ -136,7 +141,7 @@ namespace CargoApi.Presentation.Controllers
             }
             catch (KeyNotFoundException ex)
             {
-                _logger.LogWarning(ex, "Vehículo con número de chasis {ChassisNumber} no encontrado", chassisNumber);
+                _logger.LogWarning(ex, "Vehículo con número de chasis '{ChassisNumber}' no encontrado", chassisNumber);
                 return NotFound(ex.Message);
             }
             catch (Exception ex)
@@ -159,7 +164,7 @@ namespace CargoApi.Presentation.Controllers
             }
             catch (KeyNotFoundException ex)
             {
-                _logger.LogWarning(ex, "Vehiculo con capacidad para {PassengerCapacity} pasajeros no encontrado", passengerCapacity);
+                _logger.LogWarning(ex, "Vehiculo con capacidad para '{PassengerCapacity}' pasajeros no encontrado", passengerCapacity);
                 return NotFound(ex.Message);
             }
             catch (Exception ex)

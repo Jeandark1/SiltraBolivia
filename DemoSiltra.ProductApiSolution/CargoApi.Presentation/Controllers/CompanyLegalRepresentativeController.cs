@@ -20,7 +20,9 @@ namespace CargoApi.Presentation.Controllers
             _service = service;
             _logger = logger;
         }
-
+        /// <summary>
+        /// Obtiene un representante legal por su ID.
+        /// </summary>
         [HttpGet("{id}")]
         public async Task<ActionResult<CompanyLegalRepresentativeResponseDto>> GetById(int id)
         {
@@ -40,7 +42,9 @@ namespace CargoApi.Presentation.Controllers
                 return StatusCode(500, "Error interno del servidor");
             }
         }
-
+        /// <summary>
+        /// Obtiene todos los representantes legales.
+        /// </summary>
         [HttpGet]
         public async Task<ActionResult<IEnumerable<CompanyLegalRepresentativeResponseDto>>> GetAll()
         {
@@ -55,7 +59,9 @@ namespace CargoApi.Presentation.Controllers
                 return StatusCode(500, "Error interno del servidor");
             }
         }
-
+        /// <summary>
+        /// Obtiene representantes legales por ID de empresa.
+        /// </summary>
         [HttpGet("company/{companyId}")]
         public async Task<ActionResult<IEnumerable<CompanyLegalRepresentativeResponseDto>>> GetByCompanyId(int companyId)
         {
@@ -70,7 +76,9 @@ namespace CargoApi.Presentation.Controllers
                 return StatusCode(500, "Error interno del servidor");
             }
         }
-
+        /// <summary>
+        /// Crea un nuevo representante legal.
+        /// </summary>
         [HttpPost]
         public async Task<ActionResult<CompanyLegalRepresentativeResponseDto>> Create([FromBody] CreateCompanyLegalRepresentativeRequestDto dto)
         {
@@ -90,7 +98,9 @@ namespace CargoApi.Presentation.Controllers
                 return StatusCode(500, "Error interno del servidor");
             }
         }
-
+        /// <summary>
+        /// Actualiza un representante legal existente.
+        /// </summary>
         [HttpPut("{id}")]
         public async Task<ActionResult<CompanyLegalRepresentativeResponseDto>> Update(int id, [FromBody] UpdateCompanyLegalRepresentativeRequestDto dto)
         {
@@ -115,7 +125,9 @@ namespace CargoApi.Presentation.Controllers
                 return StatusCode(500, "Error interno del servidor");
             }
         }
-
+        /// <summary>
+        /// Elimina un representante legal por su ID.
+        /// </summary>
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
@@ -135,6 +147,9 @@ namespace CargoApi.Presentation.Controllers
                 return StatusCode(500, "Error interno del servidor");
             }
         }
+        /// <summary>
+        /// Obtiene representantes legales activos por ID de empresa.
+        /// </summary>
         [HttpGet("company/{companyId}/active")]
         public async Task<ActionResult<IEnumerable<CompanyLegalRepresentativeResponseDto>>> GetActiveByCompanyId(int companyId)
         {
@@ -149,7 +164,9 @@ namespace CargoApi.Presentation.Controllers
                 return StatusCode(500, "Error interno del servidor");
             }
         }
-
+        /// <summary>
+        /// Obtiene el representante legal principal por ID de empresa.
+        /// </summary>
         [HttpGet("company/{companyId}/primary")]
         public async Task<ActionResult<CompanyLegalRepresentativeResponseDto>> GetPrimaryByCompanyId(int companyId)
         {

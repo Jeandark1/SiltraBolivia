@@ -38,8 +38,8 @@ namespace CargoApi.Application.DTOs
         public decimal? CurrentLongitude { get; set; }
         public DateTime? LastLocationUpdate { get; set; }
         public DateTime? EstimatedAvailabilityTime { get; set; }
-        public string CurrentRoute { get; set; }
-        public string ScheduledDestination { get; set; }
+        public string? CurrentRoute { get; set; }
+        public string? ScheduledDestination { get; set; }
         public decimal? RentalRatePerHour { get; set; }
         public decimal? RentalRatePerKm { get; set; }
         public bool IsAvailableForRental { get; set; } 

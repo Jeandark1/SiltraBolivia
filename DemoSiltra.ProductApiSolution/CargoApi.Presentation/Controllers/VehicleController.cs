@@ -14,7 +14,7 @@ namespace CargoApi.Presentation.Controllers
     public class VehiclesController : ControllerBase
     {
         private readonly IVehicleService _vehicleService;
-        
+
         private readonly ILogger<VehiclesController> _logger;
 
         public VehiclesController(IVehicleService vehicleService, ILogger<VehiclesController> logger)
@@ -176,13 +176,13 @@ namespace CargoApi.Presentation.Controllers
         [HttpPost]
         public async Task<ActionResult<VehicleResponseDto>> Create([FromBody] CreateVehicleRequestDto dto)
         {
-            
+
             try
             {
                 //  Validar que el conductor exista
 
                 // Validar que la placa y el numero de chasis sean unicos
-                
+
 
                 var vehicle = await _vehicleService.CreateAsync(dto);
                 return CreatedAtAction(nameof(GetById), new { id = vehicle.Id }, vehicle);
@@ -262,7 +262,7 @@ namespace CargoApi.Presentation.Controllers
                 {
                     OperationalStatus = dto.OperationalStatus
                 };
-                
+
                 var vehicle = await _vehicleService.UpdateAsync(id, statusDto);
                 return Ok(vehicle);
             }
@@ -277,5 +277,6 @@ namespace CargoApi.Presentation.Controllers
                 return StatusCode(500, "Error interno del servidor");
             }
         }
+        
     }
 }

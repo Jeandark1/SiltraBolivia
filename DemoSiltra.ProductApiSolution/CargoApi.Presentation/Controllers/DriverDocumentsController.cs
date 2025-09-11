@@ -21,7 +21,9 @@ namespace CargoApi.Presentation.Controllers
             _service = service;
             _logger = logger;
         }
-
+        /// <summary>
+        /// Obtiene un documento de conductor por su ID.
+        /// </summary>
         [HttpGet("{id}")]
         public async Task<ActionResult<ApiResponse<DriverDocumentResponseDto>>> GetById(int id)
         {
@@ -42,13 +44,18 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
+        /// <summary>
+        /// Obtiene todos los documentos de conductores.
+        /// </summary>
         [HttpGet]
         public async Task<ActionResult<ApiResponse<IEnumerable<DriverDocumentResponseDto>>>> GetAll()
         {
             var docs = await _service.GetAllAsync();
             return Ok(ApiResponse<IEnumerable<DriverDocumentResponseDto>>.SuccessResponse("Documentos obtenidos correctamente", docs));
         }
-
+        /// <summary>
+        /// Obtiene documentos de un conductor por su ID de conductor.
+        /// </summary>
         [HttpGet("driver/{driverId}")]
         public async Task<ActionResult<ApiResponse<IEnumerable<DriverDocumentResponseDto>>>> GetByDriverId(int driverId)
         {
@@ -56,6 +63,9 @@ namespace CargoApi.Presentation.Controllers
             return Ok(ApiResponse<IEnumerable<DriverDocumentResponseDto>>.SuccessResponse("Documentos del conductor obtenidos correctamente", docs));
         }
 
+        /// <summary>
+        /// Crea un nuevo documento de conductor.
+        /// </summary>
         [HttpPost]
         public async Task<ActionResult<ApiResponse<DriverDocumentResponseDto>>> Create([FromBody] CreateDriverDocumentRequestDto dto)
         {
@@ -63,6 +73,9 @@ namespace CargoApi.Presentation.Controllers
             return CreatedAtAction(nameof(GetById), new { id = doc.Id }, ApiResponse<DriverDocumentResponseDto>.SuccessResponse("Documento creado correctamente", doc));
         }
 
+        /// <summary>
+        /// Actualiza un documento de conductor existente.
+        /// </summary>
         [HttpPut("{id}")]
         public async Task<ActionResult<ApiResponse>> Update(int id, [FromBody] UpdateDriverDocumentRequestDto dto)
         {
@@ -83,6 +96,9 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
+        /// <summary>
+        /// Elimina un documento de conductor por su ID.
+        /// </summary>
         [HttpDelete("{id}")]
         public async Task<ActionResult<ApiResponse>> Delete(int id)
         {
@@ -103,6 +119,9 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
+        /// <summary>
+        /// Elimina logicamente un documento de conductor por su ID.
+        /// </summary>
         [HttpPatch("{id}/soft-delete")]
         public async Task<ActionResult<ApiResponse>> SoftDelete(int id )
         {

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using static CargoApi.Domain.Enums.UserEnums;
+using static CargoApi.Domain.Enums.GeneralEnums;
 
 namespace CargoApi.Domain.Entities
 {
@@ -16,11 +17,11 @@ namespace CargoApi.Domain.Entities
 
         [Required]
         [MaxLength(50)]
-        public string LicenseNumber { get; set; }
+        public string? LicenseNumber { get; set; }
 
         [Required]
         [MaxLength(10)]
-        public string LicenseCategory { get; set; }
+        public string? LicenseCategory { get; set; }
 
         public DateTime? LicenseExpiry { get; set; }
 
@@ -32,6 +33,8 @@ namespace CargoApi.Domain.Entities
         public DateTime? TermsAcceptedDate { get; set; }
 
         public VerificationStatus VerificationStatus { get; set; } = VerificationStatus.Pendiente;
+
+        public Drivertype DriverType { get; set; } = Drivertype.Independiente;
 
        // public DateTime? VerifiedAt { get; set; }
 

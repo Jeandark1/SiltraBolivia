@@ -800,6 +800,10 @@ namespace CargoApi.Infrastructure.Migrations
                     b.Property<DateTime?>("DateDeletionAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("DriverType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("EmergencyContactName")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");

@@ -3,9 +3,10 @@ using CargoApi.Application.DTOs;
 using CargoApi.Application.Interfaces.Repositories;
 using CargoApi.Application.Interfaces.Services;
 using CargoApi.Domain.Entities;
-using CargoApi.Domain.Interfaces;
 using CargoApi.Domain.Interfaces.Services;
 using static CargoApi.Domain.Enums.UserEnums;
+using static CargoApi.Domain.Enums.GeneralEnums;
+using CargoApi.Application.Common.Utils;
   
 namespace CargoApi.Application.Services
 {
@@ -38,7 +39,7 @@ namespace CargoApi.Application.Services
         public async Task<UserResponseDto> GetUserByExternalIdAsync(int externalId)
         {
             var user = await _userRepository.GetByExternalIdAsync(externalId);
-           
+
             if (user == null)
                 throw new KeyNotFoundException($"Usuario con External ID {externalId} no encontrado");
 
@@ -68,7 +69,7 @@ namespace CargoApi.Application.Services
             var users = await _userRepository.GetUsersByStatusAsync(status);
             return _mapper.Map<IEnumerable<UserResponseDto>>(users);
         }
-        
+
         // Obtener usuario por External ID con detalles 
         public async Task<UserResponseDto> GetUserByExternalWithDetailsIdAsync(int externalId)
         {
@@ -86,7 +87,7 @@ namespace CargoApi.Application.Services
             return _mapper.Map<IEnumerable<UserResponseDto>>(users);
         }
 
-         // Obtener usuarios por estado con detalles
+        // Obtener usuarios por estado con detalles
         public async Task<IEnumerable<UserResponseDto>> GetUsersByStatusWithDetailsAsync(UserStatus status)
         {
             var users = await _userRepository.GetUsersByStatusWithDetailsAsync(status);
@@ -244,6 +245,7 @@ namespace CargoApi.Application.Services
             user.Driver = new Driver
             {
                 UserId = user.Id,
+                DriverType = registrationDto.DriverType.ToEnum(Drivertype.Independiente),
                 LicenseNumber = registrationDto.LicenseNumber,
                 LicenseCategory = registrationDto.LicenseCategory,
                 LicenseExpiry = registrationDto.LicenseExpiry,
@@ -256,5 +258,7 @@ namespace CargoApi.Application.Services
                 IsActive = false
             };
         }
+        
+       
     }
 }

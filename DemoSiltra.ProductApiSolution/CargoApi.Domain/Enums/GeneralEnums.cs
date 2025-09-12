@@ -71,6 +71,8 @@ namespace CargoApi.Domain.Enums
             Alabanza
         }
 
+
+        // StatusFeed.cs    FeedBack
         public enum StatusFeed
         {
             Terminado,
@@ -84,6 +86,14 @@ namespace CargoApi.Domain.Enums
             Fallido,
             Completado,
             sinCerrar
+        }
+
+        // DriverType.cs
+        public enum Drivertype
+        {
+            Independiente,  // chofer independiente
+            EmpleadoSiltra, // chofer empleado de Siltra
+            Otro          // otro tipo de chofer
         }
 
         

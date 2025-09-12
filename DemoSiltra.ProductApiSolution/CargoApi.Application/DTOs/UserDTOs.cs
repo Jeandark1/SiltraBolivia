@@ -1,7 +1,9 @@
 ﻿
 
 using System.ComponentModel.DataAnnotations;
+using CargoApi.Domain.Entities;
 using static CargoApi.Domain.Enums.UserEnums;
+using static CargoApi.Domain.Enums.GeneralEnums;
 
 namespace CargoApi.Application.DTOs
 {
@@ -45,6 +47,8 @@ namespace CargoApi.Application.DTOs
         public string? Email { get; set; }
         public string? Phone { get; set; }
         public string? Address { get; set; }
+
+        required
         public string IdentityNumber { get; set; }
         public DateTime? DateBirth { get; set; }
         public string? Nationality { get; set; }
@@ -61,6 +65,8 @@ namespace CargoApi.Application.DTOs
         public string? Email { get; set; }
         public string? Phone { get; set; }
         public string? Address { get; set; }
+
+        required
         public string IdentityNumber { get; set; }
         public DateTime? DateBirth { get; set; }
         public string? Nationality { get; set; }
@@ -70,15 +76,17 @@ namespace CargoApi.Application.DTOs
         public DateTime? UpdatedAt { get; set; }
 
         // Información adicional según el tipo de usuario
-        public ClientInfoDto ClientInfo { get; set; }
-        public CompanyInfoDto CompanyInfo { get; set; }
-        public DriverInfoDto DriverInfo { get; set; }
+        public ClientInfoDto? ClientInfo { get; set; }
+        public CompanyInfoDto? CompanyInfo { get; set; }
+        public DriverInfoDto? DriverInfo { get; set; }
     }
 
     public class CompleteRegistrationRequestDto
     {
         required
         public string UserType { get; set; } // "Cliente", "Empresa", "Chofer"
+
+        public string? DriverType { get; set; } //  0 "Independiente",  1 "EmpleadoSiltra", 2 "Otro"
 
         // Campos comunes
         public bool TermsAccepted { get; set; }
@@ -151,6 +159,7 @@ namespace CargoApi.Application.DTOs
     {
         public string? LicenseNumber { get; set; }
         public string? LicenseCategory { get; set; }
+        public Drivertype DriverType { get; set; }
         public DateTime? LicenseExpiry { get; set; }
         public string? EmergencyContactName { get; set; }
         public string? EmergencyContactPhone { get; set; }

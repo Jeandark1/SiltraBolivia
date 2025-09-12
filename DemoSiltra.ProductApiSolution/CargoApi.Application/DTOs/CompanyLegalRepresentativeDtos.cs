@@ -28,6 +28,7 @@ namespace CargoApi.Application.DTOs
 
         public bool IsActive { get; set; }
     }
+    
     public class UpdateCompanyLegalRepresentativeRequestDto
     {
         [MaxLength(200)]

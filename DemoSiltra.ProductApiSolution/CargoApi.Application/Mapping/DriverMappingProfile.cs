@@ -12,7 +12,7 @@ namespace CargoApi.Application.Mapping
             CreateMap<Driver, DriverResponseDto>();
              CreateMap<CreateDriverRequestDto, Driver>();
              CreateMap<UpdateDriverRequestDto, Driver>();
-             CreateMap<DriverDocument, DriverDocumentDto>();
+             CreateMap<DriverDocument, DriverDocumentResponseDto>();
         }
     }
 }

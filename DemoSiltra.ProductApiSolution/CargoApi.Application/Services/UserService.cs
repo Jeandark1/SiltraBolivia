@@ -3,10 +3,10 @@ using CargoApi.Application.DTOs;
 using CargoApi.Application.Interfaces.Repositories;
 using CargoApi.Application.Interfaces.Services;
 using CargoApi.Domain.Entities;
-using CargoApi.Domain.Enums;
-using CargoApi.Domain.Interfaces;
 using CargoApi.Domain.Interfaces.Services;
 using static CargoApi.Domain.Enums.UserEnums;
+using static CargoApi.Domain.Enums.GeneralEnums;
+using CargoApi.Application.Common.Utils;
   
 namespace CargoApi.Application.Services
 {
@@ -258,36 +258,23 @@ namespace CargoApi.Application.Services
 
         private void CompleteDriverRegistration(DataUser user, CompleteRegistrationRequestDto registrationDto)
         {
-            if (user.Driver == null)
+            user.Driver = new Driver
             {
-                user.Driver = new Driver
-                {
-                    UserId = user.Id,
-                    LicenseNumber = registrationDto.LicenseNumber,
-                    LicenseCategory = registrationDto.LicenseCategory,
-                    LicenseExpiry = registrationDto.LicenseExpiry,
-                    EmergencyContactName = registrationDto.EmergencyContactName,
-                    EmergencyContactPhone = registrationDto.EmergencyContactPhone,
-                    TermsAccepted = registrationDto.TermsAccepted,
-                    PoliticsAccepted = registrationDto.PoliticsAccepted,
-                    TermsAcceptedDate = DateTime.UtcNow,
-                    VerificationStatus = VerificationStatus.Pendiente,
-                    IsActive = false
-                };
-            }
-            
-        }
-        
-        // Método auxiliar para convertir string a UserType
-        private UserType GetUserTypeFromString(string userType)
-        {
-            return userType.ToLower() switch
-            {
-                "cliente" => UserType.Cliente,
-                "empresa" => UserType.Empresa,
-                "chofer" => UserType.Chofer,
-                _ => UserType.Indefinido
+                UserId = user.Id,
+                DriverType = registrationDto.DriverType.ToEnum(Drivertype.Independiente),
+                LicenseNumber = registrationDto.LicenseNumber,
+                LicenseCategory = registrationDto.LicenseCategory,
+                LicenseExpiry = registrationDto.LicenseExpiry,
+                EmergencyContactName = registrationDto.EmergencyContactName,
+                EmergencyContactPhone = registrationDto.EmergencyContactPhone,
+                TermsAccepted = registrationDto.TermsAccepted,
+                PoliticsAccepted = registrationDto.PoliticsAccepted,
+                TermsAcceptedDate = DateTime.UtcNow,
+                VerificationStatus = VerificationStatus.Pendiente,
+                IsActive = false
             };
         }
+        
+       
     }
 }

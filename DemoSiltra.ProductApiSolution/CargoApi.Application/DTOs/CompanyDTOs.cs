@@ -84,16 +84,5 @@ namespace CargoApi.Application.DTOs
         public string? RejectionReason { get; set; }
     }
 
-    public class LegalRepresentativeDto
-    {
-        public int Id { get; set; }
-        public int CompanyId { get; set; }
-        public string FullName { get; set; }
-        public string IdentityNumber { get; set; }
-        public string Position { get; set; }
-        public string ContactPhone { get; set; }
-        public string? ContactEmail { get; set; }
-        public bool IsPrimary { get; set; }
-        public bool IsActive { get; set; }
-    }
+   
 }

@@ -175,6 +175,8 @@ namespace CargoApi.Application.Services
         public async Task CompleteRegistrationAsync(int userId, string userType, CompleteRegistrationRequestDto registrationDto)
         {
             var user = await _userRepository.GetByIdAsync(userId);
+
+            //Verificar la existencia del usuario
             if (user == null)
                 throw new KeyNotFoundException($"Usuario con ID {userId} no encontrado");
 
@@ -182,24 +184,25 @@ namespace CargoApi.Application.Services
             if (user.UserType != UserType.Indefinido && user.UserType != GetUserTypeFromString(userType))
                 throw new KeyNotFoundException($"El usuario ya tiene un tipo de registro diferente: {user.UserType}");
 
-                // Lógica específica según el tipo de usuario
-                switch (userType.ToLower())
-                {
-                    case "cliente":
-                        CompleteClientRegistration(user, registrationDto);
-                        user.UserType = UserType.Cliente;
-                        break;
-                    case "empresa":
-                        CompleteCompanyRegistration(user, registrationDto);
-                        user.UserType = UserType.Empresa;
-                        break;
-                    case "chofer":
-                        CompleteDriverRegistration(user, registrationDto);
-                        user.UserType = UserType.Chofer;
-                        break;
-                    default:
-                        throw new ArgumentException("Tipo de usuario inválido");
-                }
+
+            // Lógica específica según el tipo de usuario
+            switch (userType.ToLower())
+            {
+                case "cliente":
+                    CompleteClientRegistration(user, registrationDto);
+                    user.UserType = UserType.Cliente;
+                    break;
+                case "empresa":
+                    CompleteCompanyRegistration(user, registrationDto);
+                    user.UserType = UserType.Empresa;
+                    break;
+                case "chofer":
+                    CompleteDriverRegistration(user, registrationDto);
+                    user.UserType = UserType.Chofer;
+                    break;
+                default:
+                    throw new ArgumentException("Tipo de usuario inválido");
+            }
 
             user.UserType = GetUserTypeFromString(userType);
             user.GeneralStatus = UserStatus.Activo;
@@ -253,7 +256,7 @@ namespace CargoApi.Application.Services
                     IsActive = false
                 };
             }
-            
+
         }
 
         private void CompleteDriverRegistration(DataUser user, CompleteRegistrationRequestDto registrationDto)
@@ -274,7 +277,17 @@ namespace CargoApi.Application.Services
                 IsActive = false
             };
         }
-        
-       
+
+        // Metodo auxiliar para convertir string a UserType
+        private UserType GetUserTypeFromString(string userType)
+        {
+            return userType.ToLower() switch
+            {
+                "cliente" => UserType.Cliente,
+                "empresa" => UserType.Empresa,
+                "chofer" => UserType.Chofer,
+                _ => UserType.Indefinido
+            };
+        }
     }
 }

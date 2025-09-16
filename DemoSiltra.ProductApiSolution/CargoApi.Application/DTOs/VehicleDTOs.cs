@@ -74,6 +74,7 @@ namespace CargoApi.Application.DTOs
         public string? MaintenanceNotes { get; set; }
         public DateTime? LastMaintenanceDate { get; set; }
         public string OwnerType { get; set; }
+        public string? DriverAssingnment { get; set; }
     }
 
     public class UpdateOperationalStatusVehicleRequestDto
@@ -109,5 +110,6 @@ namespace CargoApi.Application.DTOs
         public bool IsAvailableForRental { get; set; }
         public string? MaintenanceNotes { get; set; }
         public DateTime? LastMaintenanceDate { get; set; }
+        public string? DriverAssingnment { get; set; }
     }
 }

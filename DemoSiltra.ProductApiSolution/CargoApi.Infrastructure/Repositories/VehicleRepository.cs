@@ -75,5 +75,24 @@ namespace CargoApi.Infrastructure.Repositories
         {
             return await _dbSet.AnyAsync(v => v.ChassisNumber == chassisNumber && v.Id != excludeVehicleId);
         }
+
+        //Metodos para DriverAssignment
+        public async Task<bool> AssignDriverToVehicleAsync(int vehicleId, int driverId)
+        {
+            var vehicle = await _context.Vehicles.FindAsync(vehicleId);
+            if (vehicle == null) return false;
+
+            vehicle.DriverAssingnment = driverId;
+            _context.Vehicles.Update(vehicle);
+            return await _context.SaveChangesAsync() > 0;
+        }
+        public async Task<IEnumerable<Vehicle>> GetVehiclesByAssignedDriverAsync(int driverId)
+        {
+            return await _context.Vehicles
+                .Where(v => v.DriverAssingnment == driverId)
+                .Include(v => v.Driver)
+                .ThenInclude(d => d.User)
+                .ToListAsync();
+        }
     }
 }

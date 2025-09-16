@@ -15,7 +15,10 @@ namespace CargoApi.Application.Interfaces.Repositories
         Task<bool> LicensePlateExistsAsync(string licensePlate, int excludeVehicleId);
         Task<bool> ChassisNumberExistsAsync(string chassisNumber);
         Task<bool> ChassisNumberExistsAsync(string chassisNumber, int excludeVehicleId);
-        
+
+        //Metodos para la informacion de DriverAssingnment
+        Task<bool> AssignDriverToVehicleAsync(int vehicleId, int driverId);
+        Task<IEnumerable<Vehicle>> GetVehiclesByAssignedDriverAsync(int driverId);
 
     }
 }

@@ -5,7 +5,8 @@ namespace CargoApi.Application.Interfaces.Repositories
 {
     public interface IDriverRepository : IRepository<Driver>
     {
-
+        //Obtenemos un conductor por su ID de Driver
+        Task<Driver> GetByIdAsync(int id);
         // Obtenemos un conductor por su ID de usuario
         Task<Driver> GetByUserIdAsync(int userId);
 

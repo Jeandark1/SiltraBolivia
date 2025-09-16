@@ -81,6 +81,9 @@ namespace CargoApi.Domain.Entities
         // Tipo de Dueño
         public OwnerType OwnerType { get; set; }
 
+        // Asignacion de chofer temporal
+        public int? DriverAssingnment { get; set; }
+
         // Es Activo
         public bool IsActive { get; set; } = true;
 

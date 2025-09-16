@@ -69,7 +69,7 @@ namespace CargoApi.Presentation.Controllers
         /// </summary>
         [HttpGet("driver/{driverId}")]
         public async Task<ActionResult<IEnumerable<VehicleResponseDto>>> GetByDriverId(int driverId)
-        {   
+        {
             try
             {
                 //Verificar si la lista de vehiculos esta vacia
@@ -282,6 +282,48 @@ namespace CargoApi.Presentation.Controllers
                 return StatusCode(500, "Error interno del servidor");
             }
         }
-        
+
+        /// <summary>
+        /// Asigna un conductor temporal a un vehículo
+        /// </summary>
+        [HttpPost("{id}/assign-driver/{driverId}")]
+        public async Task<ActionResult<VehicleResponseDto>> AssignDriverToVehicle(int id, int driverId)
+        {
+            try
+            {
+                var vehicle = await _vehicleService.AssignDriverToVehicleAsync(id, driverId);
+                return Ok(vehicle);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Vehículo o conductor no encontrado");
+                return NotFound(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al asignar conductor al vehículo");
+                return StatusCode(500, "Error interno del servidor");
+            }
+        }
+        /// <summary>
+        /// Obtiene los vehículos asignados a un conductor específico
+        /// </summary>
+        [HttpGet("assigned-to-driver/{driverId}")]
+        public async Task<ActionResult<IEnumerable<VehicleResponseDto>>> GetVehiclesByAssignedDriver(int driverId)
+        {
+            try
+            {
+                var vehicles = await _vehicleService.GetVehiclesByAssignedDriverAsync(driverId);
+                if (vehicles == null || !vehicles.Any())
+                    return NotFound($"No se encontraron vehículos asignados al conductor con ID {driverId}");
+                
+                return Ok(vehicles);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al obtener vehículos asignados al conductor {DriverId}", driverId);
+                return StatusCode(500, "Error interno del servidor");
+            }
+        }
     }
 }

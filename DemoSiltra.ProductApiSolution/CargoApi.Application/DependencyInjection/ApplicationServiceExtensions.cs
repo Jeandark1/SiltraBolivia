@@ -6,6 +6,7 @@ using CargoApi.Application.Services;
 using System.Reflection;
 using AutoMapper;
 using CargoApi.Application.Mapping;
+using CargoApi.Application.Interfaces.Repositories;
 
 
 namespace CargoApi.Application.DependencyInjection
@@ -19,8 +20,8 @@ namespace CargoApi.Application.DependencyInjection
             // Servicios de aplicación  
             services.AddScoped<IUserService, UserService>();
 
-
-            
+            // Servicio de Driver
+            services.AddScoped<IDriverService, DriverService>();
 
             // Servicio de DriverDocument
             services.AddScoped<IDriverDocumentService, DriverDocumentService>();

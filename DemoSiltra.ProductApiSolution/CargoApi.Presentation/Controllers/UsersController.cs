@@ -118,7 +118,7 @@ namespace CargoApi.Presentation.Controllers
 
 
         /// <summary>
-        /// Obtiene usuarios por estado
+        /// Obtiene usuarios por su estado general
         /// </summary>
         [HttpGet("status/{status}")]
         public async Task<ActionResult<ApiResponse<IEnumerable<UserResponseDto>>>> GetUsersByStatus(UserStatus status)
@@ -255,12 +255,14 @@ namespace CargoApi.Presentation.Controllers
         /// Completa el registro de un usuario según su tipo
         /// </summary>
         [HttpPost("{id}/complete-registration")]
+        
         public async Task<ActionResult<ApiResponse>> CompleteRegistration(int id, [FromBody] CompleteRegistrationRequestDto registrationDto)
         {
             try
             {
                 await _userService.CompleteRegistrationAsync(id, registrationDto.UserType, registrationDto);
                 return Ok(ApiResponse.SuccessResponse("Registro completado correctamente"));
+                
             }
             catch (KeyNotFoundException ex)
             {

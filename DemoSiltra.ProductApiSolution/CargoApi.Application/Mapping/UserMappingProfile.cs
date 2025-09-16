@@ -22,12 +22,30 @@ namespace CargoApi.Application.Mapping
             // Mapeos para DataClient
             CreateMap<DataClient, ClientInfoDto>();
 
+            CreateMap<CreateClientRequestDto, DataClient>();
+            CreateMap<UpdateClientRequestDto, DataClient>();
+            CreateMap<DataClient, ClientResponseDto>()
+                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User != null ? $"{src.User.Name} {src.User.FSurname} {src.User.MSurname}" : ""))
+                .ForMember(dest => dest.UserEmail, opt => opt.MapFrom(src => src.User != null ? src.User.Email : ""))
+                .ForMember(dest => dest.UserPhone, opt => opt.MapFrom(src => src.User != null ? src.User.Phone : ""));
+
             // Mapeos para DataCompany
             CreateMap<DataCompany, CompanyInfoDto>();
+            CreateMap<CreateCompanyRequestDto, DataCompany>();
+            CreateMap<UpdateCompanyRequestDto, DataCompany>();
+            CreateMap<DataCompany, CompanyResponseDto>()
+                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User != null ? $"{src.User.Name} {src.User.FSurname} {src.User.MSurname}" : ""))
+                .ForMember(dest => dest.UserEmail, opt => opt.MapFrom(src => src.User != null ? src.User.Email : ""))
+                .ForMember(dest => dest.UserPhone, opt => opt.MapFrom(src => src.User != null ? src.User.Phone : ""));
 
             // Mapeos para Driver
             CreateMap<Driver, DriverInfoDto>();   
-
+            CreateMap<CreateDriverRequestDto, Driver>();
+            CreateMap<UpdateDriverRequestDto, Driver>();
+            CreateMap<Driver, DriverResponseDto>()
+                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User != null ? $"{src.User.Name} {src.User.FSurname} {src.User.MSurname}" : ""))
+                .ForMember(dest => dest.UserEmail, opt => opt.MapFrom(src => src.User != null ? src.User.Email : ""))
+                .ForMember(dest => dest.UserPhone, opt => opt.MapFrom(src => src.User != null ? src.User.Phone : ""));
             
             // Mapeos para otras entidades (agregar según sea necesario)
             CreateMap<Vehicle, VehicleResponseDto>();

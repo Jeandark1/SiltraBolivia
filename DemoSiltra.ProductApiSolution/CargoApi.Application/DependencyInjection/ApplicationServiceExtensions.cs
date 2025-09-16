@@ -18,7 +18,9 @@ namespace CargoApi.Application.DependencyInjection
 
             // Servicios de aplicación  
             services.AddScoped<IUserService, UserService>();
-
+            services.AddScoped<IDriverService, DriverService>();
+            services.AddScoped<ICompanyService, CompanyService>();
+            services.AddScoped<IClientService, ClientService>();    
 
             
 

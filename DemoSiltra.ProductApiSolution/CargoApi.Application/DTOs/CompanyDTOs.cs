@@ -65,24 +65,10 @@ namespace CargoApi.Application.DTOs
         public bool IsActive { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
+
+        // Información del usuario asociado
+        public string? UserName { get; set; }
+        public string? UserEmail { get; set; }
+        public string? UserPhone { get; set; }
     } 
-
-    public class CompanyDocumentDto
-    {
-        public int Id { get; set; }
-        public int CompanyId { get; set; }
-        public string DocumentType { get; set; }
-        public string DocumentName { get; set; }
-        public string? DocumentDescription { get; set; }
-        public string? FilePath { get; set; }
-        public string? MimeType { get; set; }
-        public DateTime UploadDate { get; set; }
-        public DateTime? ExpiryDate { get; set; }
-        public DateTime? VerifiedAt { get; set; }
-        public string VerificationStatus { get; set; }
-        public bool IsActive { get; set; }
-        public string? RejectionReason { get; set; }
-    }
-
-   
 }

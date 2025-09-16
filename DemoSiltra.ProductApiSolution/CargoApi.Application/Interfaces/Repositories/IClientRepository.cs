@@ -6,8 +6,14 @@ namespace CargoApi.Application.Interfaces.Repositories
     {
         // obtener usuario cliente por userId
         Task<DataClient> GetByUserIdAsync(int userId);
+
+        // obtener todos los clientes activos
         Task<IEnumerable<DataClient>> GetActiveClientsAsync();
+
+        // obtener todos los clientes con detalles
         Task<IEnumerable<DataClient>> GetAllWithUserDetailsAsync();
+
+        // obtener cliente por id con detalles
         Task<DataClient> GetWithUserDetailsAsync(int id);
     }
 }

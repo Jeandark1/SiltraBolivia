@@ -30,7 +30,7 @@ namespace CargoApi.Domain.Entities
 
         [Required]
         [MaxLength(100)]
-        public string? CompanyType { get; set; }  = "Empresa sin definir";
+        public string? CompanyType { get; set; } = "Empresa sin definir";
 
         [MaxLength(200)]
         public string? MainActivity { get; set; }

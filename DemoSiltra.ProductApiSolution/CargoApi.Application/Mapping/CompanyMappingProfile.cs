@@ -11,8 +11,9 @@ namespace CargoApi.Application.Mapping
            CreateMap<DataCompany, CompanyResponseDto>();
             CreateMap<CreateCompanyRequestDto, DataCompany>();
             CreateMap<UpdateCompanyRequestDto, DataCompany>();
-            CreateMap<CompanyDocument, CompanyDocumentDto>();
-            CreateMap<CompanyLegalRepresentative, CompanyLegalRepresentativeResponseDto>();
+            /*
+             CreateMap<CompanyDocument, CompanyDocumentDto>();
+            CreateMap<CompanyLegalRepresentative, CompanyLegalRepresentativeResponseDto>();*/
         }
     }
 }

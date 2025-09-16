@@ -20,7 +20,7 @@ namespace CargoApi.Application.Common.Utils
             return Enum.TryParse(value, true, out T result) ? result : defaultValue;
         }
 
-        
+
 
         /// <summary>
         /// Obtiene todos los valores de un enum como lista
@@ -32,6 +32,7 @@ namespace CargoApi.Application.Common.Utils
             return Enum.GetValues(typeof(T)).Cast<T>();
         }
     }
+    
     
     
 

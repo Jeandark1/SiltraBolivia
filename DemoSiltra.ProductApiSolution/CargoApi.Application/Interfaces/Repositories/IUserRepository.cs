@@ -26,5 +26,8 @@ namespace CargoApi.Application.Interfaces.Repositories
         // obtener usuario por externalId con detalles
         Task<DataUser> GetByExternalIdWithDetailsAsync(int externalId);
 
+        // cambiar usertype de un usuario
+        Task<bool> UpdateUserType(int userId, UserType newUserType);
+
     }
 }

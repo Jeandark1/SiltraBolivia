@@ -23,5 +23,8 @@ namespace CargoApi.Application.Interfaces.Services
         Task<UserResponseDto> GetUserByExternalWithDetailsIdAsync(int id);
         Task<IEnumerable<UserResponseDto>> GetAllUsersWithDetailsAsync();
         Task<IEnumerable<UserResponseDto>> GetUsersByStatusWithDetailsAsync(UserStatus status);
+
+       // Nuevos métodos para actualizar el tipo de usuario
+        Task<bool> UpdateUserType(int id, UserType userType);
     }
 }

@@ -191,10 +191,10 @@ namespace CargoApi.Application.Services
                     CompleteDriverRegistration(user, registrationDto);
                     break;
                 default:
-                    throw new ArgumentException("Tipo de usuario inválido");
+                    throw new ArgumentException("Tipo de usuario inválido avisar a los de sistemas");
             }
 
-            user.GeneralStatus = UserStatus.Activo;
+            //user.GeneralStatus = UserStatus.Pendiente;
 
             // Setear información de auditoría
             var currentUserId = _currentUserService.GetCurrentUserId();
@@ -210,6 +210,7 @@ namespace CargoApi.Application.Services
             {
                 UserId = user.Id,
                 TermsAccepted = registrationDto.TermsAccepted,
+                PoliticsAccepted = registrationDto.PoliticsAccepted,
                 TermsAcceptedDate = DateTime.UtcNow,
                 IsActive = true
             };
@@ -235,6 +236,7 @@ namespace CargoApi.Application.Services
                 TermsAccepted = registrationDto.TermsAccepted,
                 PoliticsAccepted = registrationDto.PoliticsAccepted,
                 TermsAcceptedDate = DateTime.UtcNow,
+                // estado de verificacion
                 VerificationStatus = VerificationStatus.Pendiente,
                 IsActive = false
             };
@@ -251,12 +253,28 @@ namespace CargoApi.Application.Services
                 LicenseExpiry = registrationDto.LicenseExpiry,
                 EmergencyContactName = registrationDto.EmergencyContactName,
                 EmergencyContactPhone = registrationDto.EmergencyContactPhone,
+
+                // Terminos
                 TermsAccepted = registrationDto.TermsAccepted,
                 PoliticsAccepted = registrationDto.PoliticsAccepted,
                 TermsAcceptedDate = DateTime.UtcNow,
+                // estado de verificacion
                 VerificationStatus = VerificationStatus.Pendiente,
                 IsActive = false
             };
+        }
+
+        public async Task<bool> UpdateUserType(int id, UserType userType)
+        {
+            var user = await _userRepository.GetByIdAsync(id);
+            if (user == null)
+                throw new KeyNotFoundException($"Usuario con ID {id} no encontrado");
+
+            user.UserType = userType;
+            // Setear información de auditoría
+            user.UpdatedAt = DateTime.UtcNow;
+
+            return await _userRepository.UpdateUserType(id, userType);
         }
         
        

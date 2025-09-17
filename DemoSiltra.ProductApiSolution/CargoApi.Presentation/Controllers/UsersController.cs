@@ -76,7 +76,7 @@ namespace CargoApi.Presentation.Controllers
         public async Task<ActionResult<ApiResponse<IEnumerable<UserResponseDto>>>> GetAllUsers()
         {
             try
-            { 
+            {
                 var users = await _userService.GetAllUsersWithDetailsAsync();
                 if (users == null || !users.Any())
                 {
@@ -91,9 +91,9 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
-        
 
-          /// <summary>
+
+        /// <summary>
         /// Obtiene un usuario por su External ID
         /// </summary>
         [HttpGet("external/{externalId}")]
@@ -231,7 +231,7 @@ namespace CargoApi.Presentation.Controllers
         /// <summary>
         /// Cambia el estado de un usuario
         /// </summary>
-        [HttpPatch("{id}/status")]  
+        [HttpPatch("{id}/status")]
         public async Task<ActionResult<ApiResponse>> ChangeUserStatus(int id, [FromBody] UserStatus status)
         {
             try
@@ -275,6 +275,30 @@ namespace CargoApi.Presentation.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al completar registro de usuario con ID {UserId}", id);
+                return StatusCode(500, ApiResponse.ErrorResponse("Error interno del servidor"));
+            }
+        }
+        
+
+        /// <summary>
+        /// Cambia el estado de un usuario
+        /// </summary>
+        [HttpPatch("{id}/usertype")]  
+        public async Task<ActionResult<ApiResponse>> updateUserType(int id, [FromBody] UserType userType)
+        {
+            try
+            {
+                await _userService.UpdateUserType(id, userType);
+                return Ok(ApiResponse.SuccessResponse("Estado de usuario cambiado correctamente"));
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Usuario con ID {UserId} no encontrado para cambiar estado", id);
+                return NotFound(ApiResponse.ErrorResponse(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al cambiar estado de usuario con ID {UserId}", id);
                 return StatusCode(500, ApiResponse.ErrorResponse("Error interno del servidor"));
             }
         }

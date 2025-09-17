@@ -85,40 +85,29 @@ namespace CargoApi.Application.DTOs
     {
         required
         public string UserType { get; set; } // "Cliente", "Empresa", "Chofer"
-
         public string? DriverType { get; set; } //  0 "Independiente",  1 "EmpleadoSiltra", 2 "Otro"
 
         // Campos comunes
         public bool TermsAccepted { get; set; }
-
         public bool PoliticsAccepted { get; set; }
 
         // Campos específicos para empresas
         public string? CompanyName { get; set; }
-
         public string? ComercialName { get; set; }
         public string? NitId { get; set; }
         public string? SeprecRegistration { get; set; }
-
         public string? CompanyType { get; set; }
-
         public string? MainActivity { get; set; }
-
         public string? LegalAddress { get; set; }
-
         public string? OperatingCities { get; set; }
-
         public string? OfficePhone { get; set; }
-
         public string? CorporateEmail { get; set; }
-
         public string? Website { get; set; }
 
 
         // Campos específicos para conductores
         public string? LicenseNumber { get; set; }
         public string? LicenseCategory { get; set; }
-
         public DateTime? LicenseExpiry { get; set; }
         public string? EmergencyContactName { get; set; }
         public string? EmergencyContactPhone { get; set; }
@@ -127,6 +116,7 @@ namespace CargoApi.Application.DTOs
     public class ClientInfoDto
     {
             public bool TermsAccepted { get; set; }
+            public bool PoliticsAccepted { get; set; }
             public DateTime TermsAcceptedDate { get; set; }
             public bool IsActive { get; set; } 
     }

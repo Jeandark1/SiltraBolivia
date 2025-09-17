@@ -10,10 +10,15 @@ namespace CargoApi.Application.Interfaces.Repositories
         Task<IEnumerable<Vehicle>> GetByOperationalStatusAsync(OperationalStatus status);
         Task<Vehicle> GetByLicensePlateAsync(string licensePlate);
         Task<Vehicle> GetByChassisNumberAsync(string chassisNumber);
+        Task<Vehicle> GetByPassengerCapacityAsync(int passengerCapacity);
         Task<bool> LicensePlateExistsAsync(string licensePlate);
         Task<bool> LicensePlateExistsAsync(string licensePlate, int excludeVehicleId);
         Task<bool> ChassisNumberExistsAsync(string chassisNumber);
         Task<bool> ChassisNumberExistsAsync(string chassisNumber, int excludeVehicleId);
+
+        //Metodos para la informacion de DriverAssingnment
+        Task<bool> AssignDriverToVehicleAsync(int vehicleId, int driverId);
+        Task<IEnumerable<Vehicle>> GetVehiclesByAssignedDriverAsync(int driverId);
 
     }
 }

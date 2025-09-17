@@ -14,6 +14,7 @@ namespace CargoApi.Presentation.Controllers
     public class VehiclesController : ControllerBase
     {
         private readonly IVehicleService _vehicleService;
+
         private readonly ILogger<VehiclesController> _logger;
 
         public VehiclesController(IVehicleService vehicleService, ILogger<VehiclesController> logger)
@@ -22,6 +23,9 @@ namespace CargoApi.Presentation.Controllers
             _logger = logger;
         }
 
+        /// <summary>
+        /// Obtiene un vehiculo por su ID
+        /// </summary>
         [HttpGet("{id}")]
         public async Task<ActionResult<VehicleResponseDto>> GetById(int id)
         {
@@ -42,6 +46,9 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
+        /// <summary>
+        /// Obtiene todos los vehiculos registrados
+        /// </summary>
         [HttpGet]
         public async Task<ActionResult<IEnumerable<VehicleResponseDto>>> GetAll()
         {
@@ -57,12 +64,18 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
+        /// <summary>
+        /// Obtiene un vehiculo por su ID de conductor
+        /// </summary>
         [HttpGet("driver/{driverId}")]
         public async Task<ActionResult<IEnumerable<VehicleResponseDto>>> GetByDriverId(int driverId)
         {
             try
             {
+                //Verificar si la lista de vehiculos esta vacia
                 var vehicles = await _vehicleService.GetByDriverIdAsync(driverId);
+                if (vehicles == null || !vehicles.Any())
+                    return NotFound("No se encontraron vehículos para el conductor o no se encontró al conductor");
                 return Ok(vehicles);
             }
             catch (Exception ex)
@@ -72,12 +85,17 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
+        /// <summary>
+        /// Obtiene vehiculos por su estado operativo
+        /// </summary>
         [HttpGet("status/{status}")]
         public async Task<ActionResult<IEnumerable<VehicleResponseDto>>> GetByOperationalStatus(OperationalStatus status)
         {
             try
             {
                 var vehicles = await _vehicleService.GetByOperationalStatusAsync(status);
+                if (vehicles == null || !vehicles.Any())
+                    return NotFound($"No se encontraron vehiculos con el estado operativo {status}");
                 return Ok(vehicles);
             }
             catch (Exception ex)
@@ -87,6 +105,9 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
+        /// <summary>
+        /// Obtiene un vehiculo por su placa
+        /// </summary>
         [HttpGet("license-plate/{licensePlate}")]
         public async Task<ActionResult<VehicleResponseDto>> GetByLicensePlate(string licensePlate)
         {
@@ -97,7 +118,7 @@ namespace CargoApi.Presentation.Controllers
             }
             catch (KeyNotFoundException ex)
             {
-                _logger.LogWarning(ex, "Vehículo con placa {LicensePlate} no encontrado", licensePlate);
+                _logger.LogWarning(ex, "Vehículo con placa '{LicensePlate}' no encontrado", licensePlate);
                 return NotFound(ex.Message);
             }
             catch (Exception ex)
@@ -107,6 +128,9 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
+        /// <summary>
+        /// Obtiene un vehiculo por su numero de chasis
+        /// </summary>
         [HttpGet("chassis-number/{chassisNumber}")]
         public async Task<ActionResult<VehicleResponseDto>> GetByChassisNumber(string chassisNumber)
         {
@@ -117,7 +141,7 @@ namespace CargoApi.Presentation.Controllers
             }
             catch (KeyNotFoundException ex)
             {
-                _logger.LogWarning(ex, "Vehículo con número de chasis {ChassisNumber} no encontrado", chassisNumber);
+                _logger.LogWarning(ex, "Vehículo con número de chasis '{ChassisNumber}' no encontrado", chassisNumber);
                 return NotFound(ex.Message);
             }
             catch (Exception ex)
@@ -127,11 +151,44 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
-        [HttpPost]
-        public async Task<ActionResult<VehicleResponseDto>> Create([FromBody] CreateVehicleRequestDto dto)
+        /// <summary>
+        /// Obtiene un vehiculo por su capacidad de pasajeros
+        /// </summary>
+        [HttpGet("passenger-capacity/{passengerCapacity}")]
+        public async Task<ActionResult<VehicleResponseDto>> GetByPassengerCapacity(int passengerCapacity)
         {
             try
             {
+                var vehicle = await _vehicleService.GetByPassengerCapacityAsync(passengerCapacity);
+                return Ok(vehicle);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Vehiculo con capacidad para '{PassengerCapacity}' pasajeros no encontrado", passengerCapacity);
+                return NotFound(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al obtener vehículo con capacidad para {PassengerCapacity} pasajeros", passengerCapacity);
+                return StatusCode(500, "Error interno del servidor");
+            }
+        }
+
+
+        /// <summary>
+        /// Crea un nuevo vehiculo
+        /// </summary>
+        [HttpPost]
+        public async Task<ActionResult<VehicleResponseDto>> Create([FromBody] CreateVehicleRequestDto dto)
+        {
+
+            try
+            {
+                //  Validar que el conductor exista
+
+                // Validar que la placa y el numero de chasis sean unicos
+
+
                 var vehicle = await _vehicleService.CreateAsync(dto);
                 return CreatedAtAction(nameof(GetById), new { id = vehicle.Id }, vehicle);
             }
@@ -147,6 +204,9 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
+        /// <summary>
+        /// Actualiza un vehiculo existente
+        /// </summary>
         [HttpPut("{id}")]
         public async Task<ActionResult<VehicleResponseDto>> Update(int id, [FromBody] UpdateVehicleRequestDto dto)
         {
@@ -172,6 +232,9 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
+        /// <summary>
+        /// Elimina un vehiculo existente
+        /// </summary>
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
@@ -188,6 +251,77 @@ namespace CargoApi.Presentation.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al eliminar vehículo con ID {Id}", id);
+                return StatusCode(500, "Error interno del servidor");
+            }
+        }
+
+        /// <summary>
+        /// Actualiza el estado operacional de un vehículo 
+        /// </summary>
+        [HttpPatch("{id}/operational-status")]
+        public async Task<ActionResult<VehicleResponseDto>> UpdateOperationalStatus(int id, [FromBody] UpdateOperationalStatusVehicleRequestDto dto)
+        {
+            try
+            {
+                var statusDto = new UpdateVehicleRequestDto
+                {
+                    OperationalStatus = dto.OperationalStatus
+                };
+
+                var vehicle = await _vehicleService.UpdateAsync(id, statusDto);
+                return Ok(vehicle);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Vehículo con ID {Id} no encontrado", id);
+                return NotFound(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al actualizar vehículo con ID {Id}", id);
+                return StatusCode(500, "Error interno del servidor");
+            }
+        }
+
+        /// <summary>
+        /// Asigna un conductor temporal a un vehículo
+        /// </summary>
+        [HttpPost("{id}/assign-driver/{driverId}")]
+        public async Task<ActionResult<VehicleResponseDto>> AssignDriverToVehicle(int id, int driverId)
+        {
+            try
+            {
+                var vehicle = await _vehicleService.AssignDriverToVehicleAsync(id, driverId);
+                return Ok(vehicle);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Vehículo o conductor no encontrado");
+                return NotFound(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al asignar conductor al vehículo");
+                return StatusCode(500, "Error interno del servidor");
+            }
+        }
+        /// <summary>
+        /// Obtiene los vehículos asignados a un conductor específico
+        /// </summary>
+        [HttpGet("assigned-to-driver/{driverId}")]
+        public async Task<ActionResult<IEnumerable<VehicleResponseDto>>> GetVehiclesByAssignedDriver(int driverId)
+        {
+            try
+            {
+                var vehicles = await _vehicleService.GetVehiclesByAssignedDriverAsync(driverId);
+                if (vehicles == null || !vehicles.Any())
+                    return NotFound($"No se encontraron vehículos asignados al conductor con ID {driverId}");
+                
+                return Ok(vehicles);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al obtener vehículos asignados al conductor {DriverId}", driverId);
                 return StatusCode(500, "Error interno del servidor");
             }
         }

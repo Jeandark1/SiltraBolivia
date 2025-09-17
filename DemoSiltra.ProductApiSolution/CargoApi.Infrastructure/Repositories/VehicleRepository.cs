@@ -51,6 +51,12 @@ namespace CargoApi.Infrastructure.Repositories
                 .FirstOrDefaultAsync(v => v.ChassisNumber == chassisNumber);
         }
 
+        public async Task<Vehicle> GetByPassengerCapacityAsync(int passengerCapacity)
+        {
+            return await _context.Vehicles
+                .FirstOrDefaultAsync(v => v.PassengerCapacity == passengerCapacity);
+        }
+
         public async Task<bool> LicensePlateExistsAsync(string licensePlate)
         {
             return await _dbSet.AnyAsync(v => v.LicensePlate == licensePlate);
@@ -68,6 +74,25 @@ namespace CargoApi.Infrastructure.Repositories
         public async Task<bool> ChassisNumberExistsAsync(string chassisNumber, int excludeVehicleId)
         {
             return await _dbSet.AnyAsync(v => v.ChassisNumber == chassisNumber && v.Id != excludeVehicleId);
+        }
+
+        //Metodos para DriverAssignment
+        public async Task<bool> AssignDriverToVehicleAsync(int vehicleId, int driverId)
+        {
+            var vehicle = await _context.Vehicles.FindAsync(vehicleId);
+            if (vehicle == null) return false;
+
+            vehicle.DriverAssingnment = driverId;
+            _context.Vehicles.Update(vehicle);
+            return await _context.SaveChangesAsync() > 0;
+        }
+        public async Task<IEnumerable<Vehicle>> GetVehiclesByAssignedDriverAsync(int driverId)
+        {
+            return await _context.Vehicles
+                .Where(v => v.DriverAssingnment == driverId)
+                .Include(v => v.Driver)
+                .ThenInclude(d => d.User)
+                .ToListAsync();
         }
     }
 }

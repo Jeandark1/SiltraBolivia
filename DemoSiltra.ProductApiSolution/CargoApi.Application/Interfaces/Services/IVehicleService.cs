@@ -11,10 +11,16 @@ namespace CargoApi.Application.Interfaces.Services
         Task<IEnumerable<VehicleResponseDto>> GetAllAsync();
         Task<IEnumerable<VehicleResponseDto>> GetByDriverIdAsync(int driverId);
         Task<IEnumerable<VehicleResponseDto>> GetByOperationalStatusAsync(OperationalStatus status);
+        Task<VehicleResponseDto> UpdateOperationalStatusAsync(int id, OperationalStatus status);
         Task<VehicleResponseDto> CreateAsync(CreateVehicleRequestDto dto);
         Task<VehicleResponseDto> UpdateAsync(int id, UpdateVehicleRequestDto dto);
         Task DeleteAsync(int id);
         Task<VehicleResponseDto> GetByLicensePlateAsync(string licensePlate);
         Task<VehicleResponseDto> GetByChassisNumberAsync(string chassisNumber);
+        Task<VehicleResponseDto> GetByPassengerCapacityAsync(int passengerCapacity);
+
+        //Metodos para DriverAssignment
+        Task<VehicleResponseDto> AssignDriverToVehicleAsync(int vehicleId, int driverId);
+        Task<IEnumerable<VehicleResponseDto>> GetVehiclesByAssignedDriverAsync(int driverId);
     }
 }

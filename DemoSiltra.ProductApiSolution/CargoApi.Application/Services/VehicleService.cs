@@ -12,14 +12,16 @@ namespace CargoApi.Application.Services
     public class VehicleService : IVehicleService
     {
         private readonly IVehicleRepository _vehicleRepository;
-        
+
+        private readonly IDriverRepository _driverRepository;
+
         private readonly IMapper _mapper;
 
         // Constructor
-        public VehicleService(IVehicleRepository vehicleRepository, IMapper mapper)
+        public VehicleService(IVehicleRepository vehicleRepository, IDriverRepository driverRepository, IMapper mapper)
         {
             _vehicleRepository = vehicleRepository;
-            
+            _driverRepository = driverRepository;
             _mapper = mapper;
         }
 
@@ -31,6 +33,7 @@ namespace CargoApi.Application.Services
             return _mapper.Map<VehicleResponseDto>(vehicle);
         }
 
+        // Metodo para obtener el vehiculo con detalles
         public async Task<Vehicle> GetWithDetailsAsync(int id)
         {
             var vehicle = await _vehicleRepository.GetWithDetailsAsync(id);
@@ -64,6 +67,8 @@ namespace CargoApi.Application.Services
         // Crear nuevo vehiculo
         public async Task<VehicleResponseDto> CreateAsync(CreateVehicleRequestDto dto)
         {
+            // Validar la existencia del conductor
+            await ValidateDriverAsync(dto.DriverId);
 
             // Validar placa única
             if (await _vehicleRepository.LicensePlateExistsAsync(dto.LicensePlate))
@@ -129,5 +134,74 @@ namespace CargoApi.Application.Services
             return _mapper.Map<VehicleResponseDto>(vehicle);
         }
 
+        public async Task<VehicleResponseDto> GetByPassengerCapacityAsync(int passengerCapacity)
+        {
+            var vehicle = await _vehicleRepository.GetByPassengerCapacityAsync(passengerCapacity);
+            if (vehicle == null)
+                throw new KeyNotFoundException($"Vehículo con capacidad para {passengerCapacity} pasajeros no encontrado.");
+
+            return _mapper.Map<VehicleResponseDto>(vehicle);
+        }
+
+        public async Task<VehicleResponseDto> UpdateOperationalStatusAsync(int id, OperationalStatus status)
+        {
+            var vehicle = await _vehicleRepository.GetByIdAsync(id);
+            if (vehicle == null)
+                throw new KeyNotFoundException($"Vehículo con ID {id} no encontrado.");
+
+            //Validar que el nuevo estado sea diferente al actual
+
+            if (!Enum.IsDefined(typeof(OperationalStatus), status))
+                throw new ArgumentException($"Estado operacional {status} no válido");
+
+            vehicle.OperationalStatus = status;
+            await _vehicleRepository.UpdateAsync(vehicle);
+
+            return _mapper.Map<VehicleResponseDto>(vehicle);
+        }
+        
+        public async Task<VehicleResponseDto> AssignDriverToVehicleAsync(int vehicleId, int driverId)
+        {
+            // Obtener el vehículo para verificar el dueño original
+            var vehicle = await _vehicleRepository.GetByIdAsync(vehicleId);
+            if (vehicle == null)
+                throw new KeyNotFoundException($"Vehículo con ID {vehicleId} no encontrado.");
+
+            // Validar que el conductor a asignar no sea el dueño original del vehículo
+            if (vehicle.DriverId == driverId)
+            {
+                throw new ArgumentException("No se puede asignar el vehículo temporalmente al mismo dueño del vehículo.");
+            }
+            
+            // Validar que el conductor existe
+            await ValidateDriverAsync(driverId);
+            
+            var success = await _vehicleRepository.AssignDriverToVehicleAsync(vehicleId, driverId);
+            if (!success)
+                throw new Exception("No se pudo asignar el conductor al vehículo");
+            
+            return _mapper.Map<VehicleResponseDto>(vehicle);
+        }
+
+        public async Task<IEnumerable<VehicleResponseDto>> GetVehiclesByAssignedDriverAsync(int driverId)
+        {
+            var vehicles = await _vehicleRepository.GetVehiclesByAssignedDriverAsync(driverId);
+            return _mapper.Map<IEnumerable<VehicleResponseDto>>(vehicles);
+        }
+
+        // Metodo para validar la existencia del conductor atravez de su ID
+        private async Task ValidateDriverAsync(int? driverId)
+        {
+            if (!driverId.HasValue || driverId.Value <= 0)
+                throw new ArgumentException("DriverId es requerido");
+
+            var driver = await _driverRepository.GetByIdAsync(driverId.Value);
+
+            if (driver == null)
+                throw new KeyNotFoundException($"Conductor con ID {driverId} no encontrado");
+
+            //if (!driver.IsActive)
+            //throw new KeyNotFoundException($"El conductor con ID {driverId} no está activo");
+        }
     }
 }

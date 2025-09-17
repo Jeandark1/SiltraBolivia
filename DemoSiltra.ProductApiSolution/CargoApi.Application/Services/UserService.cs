@@ -175,29 +175,40 @@ namespace CargoApi.Application.Services
         public async Task CompleteRegistrationAsync(int userId, string userType, CompleteRegistrationRequestDto registrationDto)
         {
             var user = await _userRepository.GetByIdAsync(userId);
+
+            //Verificar la existencia del usuario
             if (user == null)
                 throw new KeyNotFoundException($"Usuario con ID {userId} no encontrado");
+
+            //Verificar si el usuario ya tiene un tipo de usuario asignado
+            if (user.UserType != UserType.Indefinido && user.UserType != GetUserTypeFromString(userType))
+                throw new KeyNotFoundException($"El usuario ya tiene un tipo de registro diferente: {user.UserType}");
+
 
             // Lógica específica según el tipo de usuario
             switch (userType.ToLower())
             {
                 case "cliente":
                     CompleteClientRegistration(user, registrationDto);
+                    user.UserType = UserType.Cliente;
                     break;
                 case "empresa":
                     CompleteCompanyRegistration(user, registrationDto);
+                    user.UserType = UserType.Empresa;
                     break;
                 case "chofer":
                     CompleteDriverRegistration(user, registrationDto);
+                    user.UserType = UserType.Chofer;
                     break;
                 default:
                     throw new ArgumentException("Tipo de usuario inválido avisar a los de sistemas");
             }
 
-            //user.GeneralStatus = UserStatus.Pendiente;
 
+            //user.GeneralStatus = UserStatus.Pendiente;
             // Setear información de auditoría
             var currentUserId = _currentUserService.GetCurrentUserId();
+            user.UserModification = currentUserId;
             user.UserRegistry = "system";
 
             await _userRepository.UpdateAsync(user);
@@ -206,7 +217,7 @@ namespace CargoApi.Application.Services
         // Métodos privados para completar registros específicos
         private void CompleteClientRegistration(DataUser user, CompleteRegistrationRequestDto registrationDto)
         {
-            user.DataClient = new DataClient
+            if (user.DataClient == null)
             {
                 UserId = user.Id,
                 TermsAccepted = registrationDto.TermsAccepted,
@@ -218,7 +229,7 @@ namespace CargoApi.Application.Services
 
         private void CompleteCompanyRegistration(DataUser user, CompleteRegistrationRequestDto registrationDto)
         {
-            user.DataCompany = new DataCompany
+            if (user.DataCompany == null)
             {
                 UserId = user.Id,
                 CompanyName = registrationDto.CompanyName,
@@ -264,6 +275,17 @@ namespace CargoApi.Application.Services
             };
         }
 
+        private UserType GetUserTypeFromString(string userType)
+        {
+            return userType.ToLower() switch
+            {
+                "cliente" => UserType.Cliente,
+                "empresa" => UserType.Empresa,
+                "chofer" => UserType.Chofer,
+                _ => UserType.Indefinido
+            };
+        }
+
         public async Task<bool> UpdateUserType(int id, UserType userType)
         {
             var user = await _userRepository.GetByIdAsync(id);
@@ -276,7 +298,5 @@ namespace CargoApi.Application.Services
 
             return await _userRepository.UpdateUserType(id, userType);
         }
-        
-       
     }
 }

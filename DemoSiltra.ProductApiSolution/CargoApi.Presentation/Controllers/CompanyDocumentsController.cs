@@ -19,7 +19,9 @@ namespace CargoApi.Presentation.Controllers
             _service = service;
             _logger = logger;
         }
-
+        /// <summary>
+        /// Obtiene un documento de empresa por su ID.
+        /// </summary>
         [HttpGet("{id}")]
         public async Task<ActionResult<ApiResponse<CompanyDocumentResponseDto>>> GetById(int id)
         {
@@ -39,21 +41,27 @@ namespace CargoApi.Presentation.Controllers
                 return StatusCode(500, ApiResponse<CompanyDocumentResponseDto>.ErrorResponse("Error interno del servidor"));
             }
         }
-
+        /// <summary>
+        /// Obtiene todos los documentos de empresas.
+        /// </summary>
         [HttpGet]
         public async Task<ActionResult<ApiResponse<IEnumerable<CompanyDocumentResponseDto>>>> GetAll()
         {
             var docs = await _service.GetAllAsync();
             return Ok(ApiResponse<IEnumerable<CompanyDocumentResponseDto>>.SuccessResponse("Documentos obtenidos correctamente", docs));
         }
-
+        /// <summary>
+        /// Obtiene documentos de una empresa por su ID de empresa.
+        /// </summary>
         [HttpGet("company/{companyId}")]
         public async Task<ActionResult<ApiResponse<IEnumerable<CompanyDocumentResponseDto>>>> GetByCompanyId(int companyId)
         {
             var docs = await _service.GetByCompanyIdAsync(companyId);
             return Ok(ApiResponse<IEnumerable<CompanyDocumentResponseDto>>.SuccessResponse("Documentos de la empresa obtenidos correctamente", docs));
         }
-
+        /// <summary>
+        /// Crea un nuevo documento de empresa.
+        /// </summary>
         [HttpPost]
         public async Task<ActionResult<ApiResponse<CompanyDocumentResponseDto>>> Create([FromBody] CreateCompanyDocumentRequestDto dto)
         {
@@ -68,7 +76,9 @@ namespace CargoApi.Presentation.Controllers
                 return StatusCode(500, ApiResponse<CompanyDocumentResponseDto>.ErrorResponse("Error interno del servidor"));
             }
         }
-
+        /// <summary>
+        /// Actualiza un documento de empresa existente.
+        /// </summary>
         [HttpPut("{id}")]
         public async Task<ActionResult<ApiResponse>> Update(int id, [FromBody] UpdateCompanyDocumentRequestDto dto)
         {
@@ -88,7 +98,9 @@ namespace CargoApi.Presentation.Controllers
                 return StatusCode(500, ApiResponse.ErrorResponse("Error interno del servidor"));
             }
         }
-
+        /// <summary>
+        /// Elimina un documento de empresa por su ID.
+        /// </summary>
         [HttpDelete("{id}")]
         public async Task<ActionResult<ApiResponse>> Delete(int id)
         {
@@ -108,7 +120,5 @@ namespace CargoApi.Presentation.Controllers
                 return StatusCode(500, ApiResponse.ErrorResponse("Error interno del servidor"));
             }
         }
-
-        
     }
 }

@@ -10,11 +10,14 @@ public interface IDriverService
         Task<DriverResponseDto> GetDriverByUserIdAsync(int userId);
         Task<DriverResponseDto> GetDriverByLicenseAsync(string licenseNumber);
         Task<IEnumerable<DriverResponseDto>> GetAllDriversAsync();
-        Task<IEnumerable<DriverResponseDto>> GetDriversByStatusAsync(VerificationStatus status);
         Task<IEnumerable<DriverResponseDto>> GetAvailableDriversAsync();
+        Task<IEnumerable<DriverResponseDto>> GetDriversByStatusAsync(VerificationStatus status);
         Task<DriverResponseDto> CreateDriverAsync(CreateDriverRequestDto driverDto);
         Task UpdateDriverAsync(int id, UpdateDriverRequestDto driverDto);
         Task DeleteDriverAsync(int id);
+        Task ChangeDriverStatusAsync(int id, bool isActive);
        // Task UpdateVerificationStatusAsync(int id, VerificationStatus status, string rejectionReason = null);
+        Task ChangeVerificationStatusAsync(int id, VerificationStatus status);
         Task ToggleAvailabilityAsync(int id, bool isAvailable);
 }
+

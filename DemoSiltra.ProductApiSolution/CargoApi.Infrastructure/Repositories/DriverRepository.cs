@@ -1,3 +1,4 @@
+
 using CargoApi.Application.Interfaces.Repositories;
 using CargoApi.Domain.Entities;
 using CargoApi.Infrastructure.Data;
@@ -45,6 +46,7 @@ namespace CargoApi.Infrastructure.Repositories
         public async Task<IEnumerable<Driver>> GetAvailableDriversAsync()
         {
             return await _context.Drivers
+
                 .Where(d => d.IsActive && d.IsAvailableForSharing && d.VerificationStatus == VerificationStatus.Aprobado)
                 .ToListAsync();
         }
@@ -66,6 +68,7 @@ namespace CargoApi.Infrastructure.Repositories
                 throw new KeyNotFoundException($"No se encontró un conductor con el ID {id}");
 
             return driver;
+
         }
     }
 }

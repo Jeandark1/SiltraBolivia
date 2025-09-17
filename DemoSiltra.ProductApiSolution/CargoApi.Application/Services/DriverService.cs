@@ -3,11 +3,11 @@ using CargoApi.Application.DTOs;
 using CargoApi.Application.Interfaces.Repositories;
 using CargoApi.Application.Interfaces.Services;
 using CargoApi.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using CargoApi.Domain.Interfaces.Services;
 using static CargoApi.Domain.Enums.UserEnums;
+using static CargoApi.Domain.Enums.GeneralEnums;
+using CargoApi.Application.Common.Utils;
+
 
 namespace CargoApi.Application.Services
 {
@@ -26,7 +26,9 @@ namespace CargoApi.Application.Services
 
         public async Task<DriverResponseDto> GetDriverByIdAsync(int id)
         {
+
             var driver = await _driverRepository.GetWithUserDetailsAsync(id);
+
             if (driver == null)
                 throw new KeyNotFoundException($"Conductor con ID {id} no encontrado");
 
@@ -38,7 +40,7 @@ namespace CargoApi.Application.Services
             var driver = await _driverRepository.GetByUserIdAsync(userId);
             if (driver == null)
                 throw new KeyNotFoundException($"Conductor con UserId {userId} no encontrado");
-
+                
             driver = await _driverRepository.GetWithUserDetailsAsync(driver.Id);
             return _mapper.Map<DriverResponseDto>(driver);
         }
@@ -48,7 +50,7 @@ namespace CargoApi.Application.Services
             var driver = await _driverRepository.GetByLicenseNumberAsync(licenseNumber);
             if (driver == null)
                 throw new KeyNotFoundException($"Conductor con licencia {licenseNumber} no encontrado");
-
+                
             driver = await _driverRepository.GetWithUserDetailsAsync(driver.Id);
             return _mapper.Map<DriverResponseDto>(driver);
         }
@@ -111,6 +113,7 @@ namespace CargoApi.Application.Services
 
             var createdDriver = await _driverRepository.AddAsync(driver);
             createdDriver = await _driverRepository.GetWithUserDetailsAsync(createdDriver.Id);
+
             return _mapper.Map<DriverResponseDto>(createdDriver);
         }
 
@@ -129,7 +132,6 @@ namespace CargoApi.Application.Services
             var driver = await _driverRepository.GetByIdAsync(id);
             if (driver == null)
                 throw new KeyNotFoundException($"Conductor con ID {id} no encontrado");
-
             var result = await _driverRepository.DeleteAsync(driver);
             if (!result)
                 throw new InvalidOperationException("No se pudo eliminar el conductor");
@@ -138,6 +140,7 @@ namespace CargoApi.Application.Services
 
         /*
         public async Task UpdateVerificationStatusAsync(int id, VerificationStatus status, string rejectionReason = null)
+
         {
             var driver = await _driverRepository.GetByIdAsync(id);
             if (driver == null)
@@ -154,12 +157,14 @@ namespace CargoApi.Application.Services
         }      */
 
         public async Task ToggleAvailabilityAsync(int id, bool isAvailable)
+
         {
             var driver = await _driverRepository.GetByIdAsync(id);
             if (driver == null)
                 throw new KeyNotFoundException($"Conductor con ID {id} no encontrado");
-
+            
             driver.IsAvailableForSharing = isAvailable;
+
             await _driverRepository.UpdateAsync(driver);
         }
     }

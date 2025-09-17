@@ -3,10 +3,9 @@ using CargoApi.Application.DTOs;
 using CargoApi.Application.Interfaces.Repositories;
 using CargoApi.Application.Interfaces.Services;
 using CargoApi.Domain.Entities;
-using CargoApi.Domain.Interfaces.Services;
+
 using static CargoApi.Domain.Enums.UserEnums;
-using static CargoApi.Domain.Enums.GeneralEnums;
-using CargoApi.Application.Common.Utils;
+
 
 
 namespace CargoApi.Application.Services
@@ -137,7 +136,34 @@ namespace CargoApi.Application.Services
                 throw new InvalidOperationException("No se pudo eliminar el conductor");
         }
 
+        
+        public async Task ChangeDriverStatusAsync(int id, bool isActive)
+        {
+            var driver = await _driverRepository.GetByIdAsync(id);
+            if (driver == null)
+                throw new KeyNotFoundException($"Conductor con ID {id} no encontrado");
 
+            driver.IsActive = isActive;
+            // Setear información de auditoría si es necesario
+            // var currentUserId = _currentUserService.GetCurrentUserId();
+            // driver.UserModification = currentUserId;
+
+            await _driverRepository.UpdateAsync(driver);
+        }
+
+        public async Task ChangeVerificationStatusAsync(int id, VerificationStatus status)
+        {
+            var driver = await _driverRepository.GetByIdAsync(id);
+            if (driver == null)
+                throw new KeyNotFoundException($"Conductor con ID {id} no encontrado");
+
+            driver.VerificationStatus = status;
+            // Setear información de auditoría si es necesario
+            //var currentUserId = "system";
+            // driver.UserModification = currentUserId;
+
+            await _driverRepository.UpdateAsync(driver);
+        }
         /*
         public async Task UpdateVerificationStatusAsync(int id, VerificationStatus status, string rejectionReason = null)
 
@@ -162,7 +188,7 @@ namespace CargoApi.Application.Services
             var driver = await _driverRepository.GetByIdAsync(id);
             if (driver == null)
                 throw new KeyNotFoundException($"Conductor con ID {id} no encontrado");
-            
+
             driver.IsAvailableForSharing = isAvailable;
 
             await _driverRepository.UpdateAsync(driver);

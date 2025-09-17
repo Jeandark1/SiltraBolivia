@@ -1,9 +1,6 @@
 using CargoApi.Application.DTOs;
 using CargoApi.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using static CargoApi.Domain.Enums.UserEnums;
 
 namespace CargoApi.Presentation.Controllers
@@ -211,14 +208,20 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
-        // activador de driver
+    public class UpdateVerificationStatusRequest
+    {
+        public VerificationStatus Status { get; set; }
+        public string RejectionReason { get; set; }
+    }
+    */
 
-        [HttpPatch("{id}/activate")]
-        public async Task<IActionResult> ActivateDriver(int id)
+        // activador de driver
+        [HttpPatch("{id}/activatestatus")]
+        public async Task<IActionResult> ActivateDriver(int id, [FromBody] bool isActive)
         {
             try
             {
-                await _driverService.UpdateVerificationStatusAsync(id, VerificationStatus.Verificado, null);
+                await _driverService.ChangeDriverStatusAsync(id, isActive);
                 return NoContent();
             }
             catch (KeyNotFoundException ex)
@@ -230,14 +233,25 @@ namespace CargoApi.Presentation.Controllers
                 return StatusCode(500, $"Error interno del servidor: {ex.Message}");
             }
         }
-    
 
-    public class UpdateVerificationStatusRequest
-    {
-        public VerificationStatus Status { get; set; }
-        public string RejectionReason { get; set; }
-    }
-    */
+        // verificacion de driver
+        [HttpPatch("{id}/changeverificationstatusdriver")]
+        public async Task<IActionResult> ChangeVerificationDriver(int id, [FromBody] VerificationStatus status)
+        {
+            try
+            {
+                await _driverService.ChangeVerificationStatusAsync(id, status);
+                return NoContent();
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Error interno del servidor: {ex.Message}");
+            }
+        }
 
     }
 }

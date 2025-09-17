@@ -217,7 +217,7 @@ namespace CargoApi.Application.Services
         // Métodos privados para completar registros específicos
         private void CompleteClientRegistration(DataUser user, CompleteRegistrationRequestDto registrationDto)
         {
-            if (user.DataClient == null)
+            user.DataClient = new DataClient
             {
                 UserId = user.Id,
                 TermsAccepted = registrationDto.TermsAccepted,
@@ -229,7 +229,7 @@ namespace CargoApi.Application.Services
 
         private void CompleteCompanyRegistration(DataUser user, CompleteRegistrationRequestDto registrationDto)
         {
-            if (user.DataCompany == null)
+            user.DataCompany = new DataCompany
             {
                 UserId = user.Id,
                 CompanyName = registrationDto.CompanyName,

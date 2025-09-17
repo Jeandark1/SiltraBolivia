@@ -16,31 +16,54 @@ namespace CargoApi.Infrastructure.Repositories
 
         public async Task<DataUser> GetByExternalIdAsync(int externalId)
         {
-            return await _context.DataUsers
+            var user = await _context.DataUsers
                 .FirstOrDefaultAsync(u => u.ExternalUserId == externalId);
+
+            if (user == null)
+                throw new KeyNotFoundException($"No se encontró un conductor con el ID {externalId}");
+
+            return user;
         }
 
         public async Task<DataUser> GetByEmailAsync(string email)
         {
-            return await _context.DataUsers
+            var user = await _context.DataUsers
                 .FirstOrDefaultAsync(u => u.Email == email);
+
+            if (user == null)
+                throw new KeyNotFoundException($"No se encontró un usuario con el email {email}");
+
+            return user;
         }
 
         public async Task<IEnumerable<DataUser>> GetUsersByStatusAsync(UserStatus status)
         {
-            return await _context.DataUsers
+            var users = await _context.DataUsers
                 .Where(u => u.GeneralStatus == status)
                 .ToListAsync();
+
+            if (users == null || users.Count == 0)
+            {
+                return null;
+            }
+
+            return users;
         }
 
         public async Task<DataUser> GetUserWithDetailsAsync(int id)
         {
-            return await _context.DataUsers
+
+            var user = await _context.DataUsers
                 .Include(u => u.BankAccount)
                 .Include(u => u.DataClient)
                 .Include(u => u.DataCompany)
                 .Include(u => u.Driver)
                 .FirstOrDefaultAsync(u => u.Id == id);
+
+            if (user == null)
+                throw new KeyNotFoundException($"No se encontró un usuario con el ID {id}");
+
+            return user;
         }
 
         public async Task<bool> SoftDeleteAsync(int id, string userDeletion)
@@ -59,30 +82,59 @@ namespace CargoApi.Infrastructure.Repositories
         // Nuevos métodos implementados        
         public async Task<IEnumerable<DataUser>> GetAllUsersWithDetailsAsync()
         {
-            return await _context.DataUsers
+            var users = await _context.DataUsers
                 .Include(u => u.DataClient)
                 .Include(u => u.DataCompany)
                 .Include(u => u.Driver)
                 .ToListAsync();
+
+            if (users == null || users.Count == 0)
+            {
+                return null;
+            }
+
+            return users;
         }
 
         public async Task<IEnumerable<DataUser>> GetUsersByStatusWithDetailsAsync(UserStatus status)
         {
-            return await _context.DataUsers
+            var users = await _context.DataUsers
                 .Include(u => u.DataClient)
                 .Include(u => u.DataCompany)
                 .Include(u => u.Driver)
                 .Where(u => u.GeneralStatus == status)
                 .ToListAsync();
+
+            if (users == null || users.Count == 0)
+            {
+                return null;
+            }
+            return users;
         }
 
         public async Task<DataUser> GetByExternalIdWithDetailsAsync(int externalId)
         {
-            return await _context.DataUsers
+            var user = await _context.DataUsers
                 .Include(u => u.DataClient)
                 .Include(u => u.DataCompany)
                 .Include(u => u.Driver)
                 .FirstOrDefaultAsync(u => u.ExternalUserId == externalId);
+
+            if (user == null)
+                throw new KeyNotFoundException($"No se encontró un conductor con el ID {externalId}");
+
+            return user;
+        }
+        
+         public async Task<bool> UpdateUserType(int id, UserType userType)
+        {
+            var user = await GetByIdAsync(id);
+            if (user == null) return false;
+
+            user.UserType = userType;
+            
+            await UpdateAsync(user);
+            return true;
         }
 
     }

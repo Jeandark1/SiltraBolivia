@@ -1,42 +1,44 @@
+
+using CargoApi.Application.Interfaces.Repositories;
 using CargoApi.Domain.Entities;
 using CargoApi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using static CargoApi.Domain.Enums.UserEnums;
-using CargoApi.Application.Interfaces.Repositories;
 
 namespace CargoApi.Infrastructure.Repositories
 {
     public class DriverRepository : Repository<Driver>, IDriverRepository
     {
-        private readonly ApplicationDbContext _context;
-
         public DriverRepository(ApplicationDbContext context) : base(context)
         {
-            _context = context;
         }
-        public async Task<Driver> GetByIdAsync(int id)
-        {
-            return await _context.Drivers
-                .Include(d => d.User)
-                .FirstOrDefaultAsync(d => d.Id == id);
-        }
+
         public async Task<Driver> GetByUserIdAsync(int userId)
         {
-            return await _context.Drivers
-                .Include(d => d.User)
-                .FirstOrDefaultAsync(d => d.UserId == userId);
+    
+            var driver = await _context.Drivers
+                    .FirstOrDefaultAsync(d => d.UserId == userId);
+            
+            if (driver == null)
+                throw new KeyNotFoundException($"No se encontró un conductor con el ID de usuario {userId}");
+
+                return driver;
         }
+
         public async Task<Driver> GetByLicenseNumberAsync(string licenseNumber)
         {
-            return await _context.Drivers
-                .Include(d => d.User)
+            var driver = await _context.Drivers
                 .FirstOrDefaultAsync(d => d.LicenseNumber == licenseNumber);
+
+            if (driver == null)
+                throw new KeyNotFoundException($"No se encontró un conductor con la licencia {licenseNumber}");
+
+            return driver;
         }
 
         public async Task<IEnumerable<Driver>> GetByVerificationStatusAsync(VerificationStatus status)
         {
             return await _context.Drivers
-                .Include(d => d.User)
                 .Where(d => d.VerificationStatus == status)
                 .ToListAsync();
         }
@@ -44,8 +46,8 @@ namespace CargoApi.Infrastructure.Repositories
         public async Task<IEnumerable<Driver>> GetAvailableDriversAsync()
         {
             return await _context.Drivers
-                .Include(d => d.User)
-                .Where(d => d.IsActive && d.IsAvailableForSharing)
+
+                .Where(d => d.IsActive && d.IsAvailableForSharing && d.VerificationStatus == VerificationStatus.Aprobado)
                 .ToListAsync();
         }
 
@@ -58,9 +60,15 @@ namespace CargoApi.Infrastructure.Repositories
 
         public async Task<Driver> GetWithUserDetailsAsync(int id)
         {
-            return await _context.Drivers
+            var driver = await _context.Drivers
                 .Include(d => d.User)
                 .FirstOrDefaultAsync(d => d.Id == id);
+            
+            if (driver == null)
+                throw new KeyNotFoundException($"No se encontró un conductor con el ID {id}");
+
+            return driver;
+
         }
     }
 }

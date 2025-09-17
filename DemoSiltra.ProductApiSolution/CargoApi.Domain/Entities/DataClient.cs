@@ -13,6 +13,9 @@ namespace CargoApi.Domain.Entities
 
         [Required]
         public bool TermsAccepted { get; set; }
+
+        public bool PoliticsAccepted { get; set; }
+        
         public DateTime TermsAcceptedDate { get; set; }
         public bool IsActive { get; set; } = true;
 

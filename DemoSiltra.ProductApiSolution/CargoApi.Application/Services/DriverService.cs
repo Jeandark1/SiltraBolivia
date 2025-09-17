@@ -8,24 +8,27 @@ using static CargoApi.Domain.Enums.UserEnums;
 using static CargoApi.Domain.Enums.GeneralEnums;
 using CargoApi.Application.Common.Utils;
 
+
 namespace CargoApi.Application.Services
 {
     public class DriverService : IDriverService
     {
         private readonly IDriverRepository _driverRepository;
+        private readonly IUserRepository _userRepository;
         private readonly IMapper _mapper;
-        private readonly ICurrentUserService _currentUserService;
 
-        public DriverService(IDriverRepository driverRepository, IMapper mapper, ICurrentUserService currentUserService)
+        public DriverService(IDriverRepository driverRepository, IUserRepository userRepository, IMapper mapper)
         {
             _driverRepository = driverRepository;
+            _userRepository = userRepository;
             _mapper = mapper;
-            _currentUserService = currentUserService;
         }
 
         public async Task<DriverResponseDto> GetDriverByIdAsync(int id)
         {
-            var driver = await _driverRepository.GetByIdAsync(id);
+
+            var driver = await _driverRepository.GetWithUserDetailsAsync(id);
+
             if (driver == null)
                 throw new KeyNotFoundException($"Conductor con ID {id} no encontrado");
 
@@ -37,29 +40,19 @@ namespace CargoApi.Application.Services
             var driver = await _driverRepository.GetByUserIdAsync(userId);
             if (driver == null)
                 throw new KeyNotFoundException($"Conductor con UserId {userId} no encontrado");
-
+                
+            driver = await _driverRepository.GetWithUserDetailsAsync(driver.Id);
             return _mapper.Map<DriverResponseDto>(driver);
         }
 
-        public async Task<DriverResponseDto> GetDriverByLicenseNumberAsync(string licenseNumber)
+        public async Task<DriverResponseDto> GetDriverByLicenseAsync(string licenseNumber)
         {
             var driver = await _driverRepository.GetByLicenseNumberAsync(licenseNumber);
             if (driver == null)
                 throw new KeyNotFoundException($"Conductor con licencia {licenseNumber} no encontrado");
-
+                
+            driver = await _driverRepository.GetWithUserDetailsAsync(driver.Id);
             return _mapper.Map<DriverResponseDto>(driver);
-        }
-
-        public async Task<IEnumerable<DriverResponseDto>> GetDriversByVerificationStatusAsync(VerificationStatus status)
-        {
-            var drivers = await _driverRepository.GetByVerificationStatusAsync(status);
-            return _mapper.Map<IEnumerable<DriverResponseDto>>(drivers);
-        }
-
-        public async Task<IEnumerable<DriverResponseDto>> GetAvailableDriversAsync()
-        {
-            var drivers = await _driverRepository.GetAvailableDriversAsync();
-            return _mapper.Map<IEnumerable<DriverResponseDto>>(drivers);
         }
 
         public async Task<IEnumerable<DriverResponseDto>> GetAllDriversAsync()
@@ -68,19 +61,59 @@ namespace CargoApi.Application.Services
             return _mapper.Map<IEnumerable<DriverResponseDto>>(drivers);
         }
 
+        public async Task<IEnumerable<DriverResponseDto>> GetDriversByStatusAsync(VerificationStatus status)
+        {
+            var drivers = await _driverRepository.GetByVerificationStatusAsync(status);
+            
+            var driversWithDetails = new List<Driver>();
+            foreach (var driver in drivers)
+            {
+                var driverWithDetails = await _driverRepository.GetWithUserDetailsAsync(driver.Id);
+                driversWithDetails.Add(driverWithDetails);
+            }
+
+            return _mapper.Map<IEnumerable<DriverResponseDto>>(driversWithDetails);
+        }
+
+        public async Task<IEnumerable<DriverResponseDto>> GetAvailableDriversAsync()
+        {
+            var drivers = await _driverRepository.GetAvailableDriversAsync();
+            
+            var driversWithDetails = new List<Driver>();
+            foreach (var driver in drivers)
+            {
+                var driverWithDetails = await _driverRepository.GetWithUserDetailsAsync(driver.Id);
+                driversWithDetails.Add(driverWithDetails);
+            }
+
+            return _mapper.Map<IEnumerable<DriverResponseDto>>(driversWithDetails);
+        }
+
         public async Task<DriverResponseDto> CreateDriverAsync(CreateDriverRequestDto driverDto)
         {
-            // Verificar si ya existe un conductor con el mismo número de licencia
-            var existingDriver = await _driverRepository.GetByLicenseNumberAsync(driverDto.LicenseNumber);
+            var user = await _userRepository.GetByIdAsync(driverDto.UserId);
+            if (user == null)
+                throw new KeyNotFoundException($"Usuario con ID {driverDto.UserId} no encontrado");
+
+            var existingDriver = await _driverRepository.GetByUserIdAsync(driverDto.UserId);
             if (existingDriver != null)
+                throw new InvalidOperationException("Ya existe un conductor para este usuario");
+
+            // Verificar si la licencia ya existe
+            var driverWithSameLicense = await _driverRepository.GetByLicenseNumberAsync(driverDto.LicenseNumber);
+            if (driverWithSameLicense != null)
                 throw new InvalidOperationException("Ya existe un conductor con este número de licencia");
 
             var driver = _mapper.Map<Driver>(driverDto);
-            // Setear información de auditoría si es necesario
-            var currentUserId = _currentUserService.GetCurrentUserId();
-            // driver.UserRegistry = currentUserId ?? "system";
+            driver.VerificationStatus = VerificationStatus.Pendiente;
+            driver.IsActive = false;
+            driver.TermsAcceptedDate = DateTime.UtcNow;
+            driver.Rating = 0;
+            driver.TotalTrips = 0;
 
             var createdDriver = await _driverRepository.AddAsync(driver);
+            createdDriver = await _driverRepository.GetWithUserDetailsAsync(createdDriver.Id);
+
             return _mapper.Map<DriverResponseDto>(createdDriver);
         }
 
@@ -91,10 +124,6 @@ namespace CargoApi.Application.Services
                 throw new KeyNotFoundException($"Conductor con ID {id} no encontrado");
 
             _mapper.Map(driverDto, driver);
-            // Setear información de auditoría si es necesario
-            var currentUserId = _currentUserService.GetCurrentUserId();
-            // driver.UserModification = currentUserId;
-
             await _driverRepository.UpdateAsync(driver);
         }
 
@@ -103,34 +132,38 @@ namespace CargoApi.Application.Services
             var driver = await _driverRepository.GetByIdAsync(id);
             if (driver == null)
                 throw new KeyNotFoundException($"Conductor con ID {id} no encontrado");
-
-            await _driverRepository.DeleteAsync(driver);
+            var result = await _driverRepository.DeleteAsync(driver);
+            if (!result)
+                throw new InvalidOperationException("No se pudo eliminar el conductor");
         }
 
-        public async Task ChangeDriverStatusAsync(int id, bool isActive)
-        {
-            var driver = await _driverRepository.GetByIdAsync(id);
-            if (driver == null)
-                throw new KeyNotFoundException($"Conductor con ID {id} no encontrado");
 
-            driver.IsActive = isActive;
-            // Setear información de auditoría si es necesario
-            var currentUserId = _currentUserService.GetCurrentUserId();
-            // driver.UserModification = currentUserId;
+        /*
+        public async Task UpdateVerificationStatusAsync(int id, VerificationStatus status, string rejectionReason = null)
 
-            await _driverRepository.UpdateAsync(driver);
-        }
-
-        public async Task ChangeVerificationStatusAsync(int id, VerificationStatus status)
         {
             var driver = await _driverRepository.GetByIdAsync(id);
             if (driver == null)
                 throw new KeyNotFoundException($"Conductor con ID {id} no encontrado");
 
             driver.VerificationStatus = status;
-            // Setear información de auditoría si es necesario
-            var currentUserId = _currentUserService.GetCurrentUserId();
-            // driver.UserModification = currentUserId;
+
+            if (status == VerificationStatus.Aprobado)
+            {
+                driver.IsActive = true;
+            }
+
+            await _driverRepository.UpdateAsync(driver);
+        }      */
+
+        public async Task ToggleAvailabilityAsync(int id, bool isAvailable)
+
+        {
+            var driver = await _driverRepository.GetByIdAsync(id);
+            if (driver == null)
+                throw new KeyNotFoundException($"Conductor con ID {id} no encontrado");
+            
+            driver.IsAvailableForSharing = isAvailable;
 
             await _driverRepository.UpdateAsync(driver);
         }

@@ -201,12 +201,11 @@ namespace CargoApi.Application.Services
                     user.UserType = UserType.Chofer;
                     break;
                 default:
-                    throw new ArgumentException("Tipo de usuario inválido");
+                    throw new ArgumentException("Tipo de usuario inválido avisar a los de sistemas");
             }
 
-            user.UserType = GetUserTypeFromString(userType);
-            user.GeneralStatus = UserStatus.Activo;
 
+            //user.GeneralStatus = UserStatus.Pendiente;
             // Setear información de auditoría
             var currentUserId = _currentUserService.GetCurrentUserId();
             user.UserModification = currentUserId;
@@ -220,43 +219,38 @@ namespace CargoApi.Application.Services
         {
             if (user.DataClient == null)
             {
-                user.DataClient = new DataClient
-                {
-                    UserId = user.Id,
-                    TermsAccepted = registrationDto.TermsAccepted,
-                    TermsAcceptedDate = DateTime.UtcNow,
-                    IsActive = true
-                };
-            }
+                UserId = user.Id,
+                TermsAccepted = registrationDto.TermsAccepted,
+                PoliticsAccepted = registrationDto.PoliticsAccepted,
+                TermsAcceptedDate = DateTime.UtcNow,
+                IsActive = true
+            };
         }
 
         private void CompleteCompanyRegistration(DataUser user, CompleteRegistrationRequestDto registrationDto)
         {
             if (user.DataCompany == null)
             {
-                user.DataCompany = new DataCompany
-                {
-                    UserId = user.Id,
-                    CompanyName = registrationDto.CompanyName,
-                    ComercialName = registrationDto.ComercialName,
-                    NitId = registrationDto.NitId,
-                    SeprecRegistration = registrationDto.SeprecRegistration,
-                    CompanyType = registrationDto.CompanyType,
-                    MainActivity = registrationDto.MainActivity,
-                    LegalAddress = registrationDto.LegalAddress,
-                    OperatingCities = registrationDto.OperatingCities,
-                    OfficePhone = registrationDto.OfficePhone,
-                    CorporateEmail = registrationDto.CorporateEmail,
-                    Website = registrationDto.Website,
-                    // Terminos
-                    TermsAccepted = registrationDto.TermsAccepted,
-                    PoliticsAccepted = registrationDto.PoliticsAccepted,
-                    TermsAcceptedDate = DateTime.UtcNow,
-                    VerificationStatus = VerificationStatus.Pendiente,
-                    IsActive = false
-                };
-            }
-
+                UserId = user.Id,
+                CompanyName = registrationDto.CompanyName,
+                ComercialName = registrationDto.ComercialName,
+                NitId = registrationDto.NitId,
+                SeprecRegistration = registrationDto.SeprecRegistration,
+                CompanyType = registrationDto.CompanyType,
+                MainActivity = registrationDto.MainActivity,
+                LegalAddress = registrationDto.LegalAddress,
+                OperatingCities = registrationDto.OperatingCities,
+                OfficePhone = registrationDto.OfficePhone,
+                CorporateEmail = registrationDto.CorporateEmail,
+                Website = registrationDto.Website,
+                // Terminos
+                TermsAccepted = registrationDto.TermsAccepted,
+                PoliticsAccepted = registrationDto.PoliticsAccepted,
+                TermsAcceptedDate = DateTime.UtcNow,
+                // estado de verificacion
+                VerificationStatus = VerificationStatus.Pendiente,
+                IsActive = false
+            };
         }
 
         private void CompleteDriverRegistration(DataUser user, CompleteRegistrationRequestDto registrationDto)
@@ -270,15 +264,17 @@ namespace CargoApi.Application.Services
                 LicenseExpiry = registrationDto.LicenseExpiry,
                 EmergencyContactName = registrationDto.EmergencyContactName,
                 EmergencyContactPhone = registrationDto.EmergencyContactPhone,
+
+                // Terminos
                 TermsAccepted = registrationDto.TermsAccepted,
                 PoliticsAccepted = registrationDto.PoliticsAccepted,
                 TermsAcceptedDate = DateTime.UtcNow,
+                // estado de verificacion
                 VerificationStatus = VerificationStatus.Pendiente,
                 IsActive = false
             };
         }
 
-        // Metodo auxiliar para convertir string a UserType
         private UserType GetUserTypeFromString(string userType)
         {
             return userType.ToLower() switch
@@ -288,6 +284,19 @@ namespace CargoApi.Application.Services
                 "chofer" => UserType.Chofer,
                 _ => UserType.Indefinido
             };
+        }
+
+        public async Task<bool> UpdateUserType(int id, UserType userType)
+        {
+            var user = await _userRepository.GetByIdAsync(id);
+            if (user == null)
+                throw new KeyNotFoundException($"Usuario con ID {id} no encontrado");
+
+            user.UserType = userType;
+            // Setear información de auditoría
+            user.UpdatedAt = DateTime.UtcNow;
+
+            return await _userRepository.UpdateUserType(id, userType);
         }
     }
 }

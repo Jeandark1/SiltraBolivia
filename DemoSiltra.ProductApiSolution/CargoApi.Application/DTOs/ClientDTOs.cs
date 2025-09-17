@@ -1,8 +1,6 @@
 using System;
 
-namespace CargoApi.Application.DTOs;
-
-public class ClientDTOs
+namespace CargoApi.Application.DTOs
 {
      public class CreateClientRequestDto
     {
@@ -23,6 +21,8 @@ public class ClientDTOs
         public bool TermsAccepted { get; set; }
         public DateTime TermsAcceptedDate { get; set; }
         public bool IsActive { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime? UpdatedAt { get; set; }
         
         // Información del usuario asociado
         public string? UserName { get; set; }

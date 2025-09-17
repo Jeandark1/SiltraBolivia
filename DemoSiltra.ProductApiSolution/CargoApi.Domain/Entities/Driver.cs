@@ -12,6 +12,9 @@ namespace CargoApi.Domain.Entities
     [Index(nameof(LicenseNumber), IsUnique = true)]
     public class Driver : BaseEntity
     {
+
+         public Drivertype DriverType { get; set; } = Drivertype.Independiente;
+
         [Required]
         public int UserId { get; set; }
 
@@ -34,8 +37,7 @@ namespace CargoApi.Domain.Entities
 
         public VerificationStatus VerificationStatus { get; set; } = VerificationStatus.Pendiente;
 
-        public Drivertype DriverType { get; set; } = Drivertype.Independiente;
-
+       
        // public DateTime? VerifiedAt { get; set; }
 
         // Verificado por usuario

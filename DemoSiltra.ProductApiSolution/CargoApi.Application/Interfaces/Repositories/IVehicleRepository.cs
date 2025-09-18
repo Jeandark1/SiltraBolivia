@@ -13,6 +13,7 @@ namespace CargoApi.Application.Interfaces.Repositories
         Task<Vehicle> GetByLicensePlateAsync(string licensePlate);
         Task<Vehicle> GetByChassisNumberAsync(string chassisNumber);
         Task<Vehicle> GetByPassengerCapacityAsync(int passengerCapacity);
+        Task<IEnumerable<Vehicle>> GetAllVehiclesByTypeAsync(VehicleType VehicleType);
         Task<bool> LicensePlateExistsAsync(string licensePlate);
         Task<bool> LicensePlateExistsAsync(string licensePlate, int excludeVehicleId);
         Task<bool> ChassisNumberExistsAsync(string chassisNumber);

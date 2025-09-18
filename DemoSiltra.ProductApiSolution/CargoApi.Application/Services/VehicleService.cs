@@ -143,6 +143,12 @@ namespace CargoApi.Application.Services
             return _mapper.Map<VehicleResponseDto>(vehicle);
         }
 
+        // Metodo para obtener todos los vehiculos segun su tipo 
+        public async Task<IEnumerable<VehicleResponseDto>> GetAllVehiclesByTypeAsync(VehicleType vehicleType)
+        {
+            var vehicles = await _vehicleRepository.GetAllVehiclesByTypeAsync(vehicleType);
+            return _mapper.Map<IEnumerable<VehicleResponseDto>>(vehicles);
+        }
         public async Task<VehicleResponseDto> UpdateOperationalStatusAsync(int id, OperationalStatus status)
         {
             var vehicle = await _vehicleRepository.GetByIdAsync(id);

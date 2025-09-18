@@ -24,8 +24,16 @@ namespace CargoApi.Presentation.Controllers
         }
 
         /// <summary>
-        /// Obtiene un vehiculo por su ID
+        /// Obtiene un vehículo por su ID.
         /// </summary>
+        /// <remarks>
+        /// Este endpoint permite recuperar la información completa de un vehículo,
+        /// incluyendo datos del conductor, estado operativo y capacidad.
+        /// </remarks>
+        /// <param name="id">ID único del vehículo</param>
+        /// <response code="200">Retorna el vehículo encontrado</response>
+        /// <response code="404">Si el vehículo no existe</response>
+        /// <response code="500">Error interno del servidor</response>
         [HttpGet("{id}")]
         public async Task<ActionResult<VehicleResponseDto>> GetById(int id)
         {
@@ -47,8 +55,13 @@ namespace CargoApi.Presentation.Controllers
         }
 
         /// <summary>
-        /// Obtiene todos los vehiculos registrados
+        /// Obtiene todos los vehículos registrados.
         /// </summary>
+        /// <remarks>
+        /// Retorna una lista con todos los vehículos, incluyendo información de conductor y estado.
+        /// </remarks>
+        /// <response code="200">Listado de vehículos</response>
+        /// <response code="500">Error interno del servidor</response>
         [HttpGet]
         public async Task<ActionResult<IEnumerable<VehicleResponseDto>>> GetAll()
         {
@@ -65,8 +78,12 @@ namespace CargoApi.Presentation.Controllers
         }
 
         /// <summary>
-        /// Obtiene un vehiculo por su ID de conductor
+        /// Obtiene vehículos por ID de conductor.
         /// </summary>
+        /// <param name="driverId">ID del conductor</param>
+        /// <response code="200">Lista de vehículos del conductor</response>
+        /// <response code="404">No se encontraron vehículos para el conductor</response>
+        /// <response code="500">Error interno del servidor</response>
         [HttpGet("driver/{driverId}")]
         public async Task<ActionResult<IEnumerable<VehicleResponseDto>>> GetByDriverId(int driverId)
         {
@@ -86,8 +103,12 @@ namespace CargoApi.Presentation.Controllers
         }
 
         /// <summary>
-        /// Obtiene vehiculos por su estado operativo
+        /// Obtiene vehículos filtrados por estado operativo.
         /// </summary>
+        /// <param name="status">Estado operativo (Active, Inactive, Maintenance, etc.)</param>
+        /// <response code="200">Vehículos encontrados</response>
+        /// <response code="404">No se encontraron vehículos con ese estado</response>
+        /// <response code="500">Error interno del servidor</response>
         [HttpGet("status/{status}")]
         public async Task<ActionResult<IEnumerable<VehicleResponseDto>>> GetByOperationalStatus(OperationalStatus status)
         {
@@ -106,8 +127,12 @@ namespace CargoApi.Presentation.Controllers
         }
 
         /// <summary>
-        /// Obtiene un vehiculo por su placa
+        /// Obtiene un vehículo por su número de placa.
         /// </summary>
+        /// <param name="licensePlate">Número de placa del vehículo</param>
+        /// <response code="200">Vehículo encontrado</response>
+        /// <response code="404">No existe vehículo con esa placa</response>
+        /// <response code="500">Error interno del servidor</response>
         [HttpGet("license-plate/{licensePlate}")]
         public async Task<ActionResult<VehicleResponseDto>> GetByLicensePlate(string licensePlate)
         {
@@ -129,8 +154,12 @@ namespace CargoApi.Presentation.Controllers
         }
 
         /// <summary>
-        /// Obtiene un vehiculo por su numero de chasis
+        /// Obtiene un vehículo por su número de chasis.
         /// </summary>
+        /// <param name="chassisNumber">Número de chasis</param>
+        /// <response code="200">Vehículo encontrado</response>
+        /// <response code="404">No existe vehículo con ese número de chasis</response>
+        /// <response code="500">Error interno del servidor</response>
         [HttpGet("chassis-number/{chassisNumber}")]
         public async Task<ActionResult<VehicleResponseDto>> GetByChassisNumber(string chassisNumber)
         {
@@ -152,8 +181,12 @@ namespace CargoApi.Presentation.Controllers
         }
 
         /// <summary>
-        /// Obtiene un vehiculo por su capacidad de pasajeros
+        /// Obtiene un vehículo por su capacidad de pasajeros.
         /// </summary>
+        /// <param name="passengerCapacity">Número de pasajeros</param>
+        /// <response code="200">Vehículo encontrado</response>
+        /// <response code="404">No se encontró vehículo con esa capacidad</response>
+        /// <response code="500">Error interno del servidor</response>
         [HttpGet("passenger-capacity/{passengerCapacity}")]
         public async Task<ActionResult<VehicleResponseDto>> GetByPassengerCapacity(int passengerCapacity)
         {
@@ -173,22 +206,37 @@ namespace CargoApi.Presentation.Controllers
                 return StatusCode(500, "Error interno del servidor");
             }
         }
+        
+        [HttpGet("Vehicle-Type/{vehicleType}")]
+        public async Task<ActionResult<VehicleResponseDto>> GetAllVehiclesByType(VehicleType vehicleType)
+        {
+            try
+            {
+                var vehicles = await _vehicleService.GetAllVehiclesByTypeAsync(vehicleType);
+                if (vehicles == null || !vehicles.Any())
+                    return NotFound($"No se encontraron vehiculos con el Tipo {vehicleType}");
+                return Ok(vehicles);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al obtener vehículos por tipo de vehiculo {vehicleType}", vehicleType);
+                return StatusCode(500, "Error interno del servidor");
+            }
+        }
 
 
         /// <summary>
-        /// Crea un nuevo vehiculo
+        /// Crea un nuevo vehículo.
         /// </summary>
+        /// <param name="dto">Datos del vehículo a registrar</param>
+        /// <response code="201">Vehículo creado correctamente</response>
+        /// <response code="400">Datos inválidos o duplicados</response>
+        /// <response code="500">Error interno del servidor</response>
         [HttpPost]
         public async Task<ActionResult<VehicleResponseDto>> Create([FromBody] CreateVehicleRequestDto dto)
         {
-
             try
             {
-                //  Validar que el conductor exista
-
-                // Validar que la placa y el numero de chasis sean unicos
-
-
                 var vehicle = await _vehicleService.CreateAsync(dto);
                 return CreatedAtAction(nameof(GetById), new { id = vehicle.Id }, vehicle);
             }
@@ -205,8 +253,14 @@ namespace CargoApi.Presentation.Controllers
         }
 
         /// <summary>
-        /// Actualiza un vehiculo existente
+        /// Actualiza un vehículo existente.
         /// </summary>
+        /// <param name="id">ID del vehículo</param>
+        /// <param name="dto">Datos actualizados del vehículo</param>
+        /// <response code="200">Vehículo actualizado</response>
+        /// <response code="404">Vehículo no encontrado</response>
+        /// <response code="400">Datos inválidos</response>
+        /// <response code="500">Error interno del servidor</response>
         [HttpPut("{id}")]
         public async Task<ActionResult<VehicleResponseDto>> Update(int id, [FromBody] UpdateVehicleRequestDto dto)
         {
@@ -233,8 +287,12 @@ namespace CargoApi.Presentation.Controllers
         }
 
         /// <summary>
-        /// Elimina un vehiculo existente
+        /// Elimina un vehículo existente.
         /// </summary>
+        /// <param name="id">ID del vehículo</param>
+        /// <response code="204">Vehículo eliminado</response>
+        /// <response code="404">Vehículo no encontrado</response>
+        /// <response code="500">Error interno del servidor</response>
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
@@ -256,8 +314,13 @@ namespace CargoApi.Presentation.Controllers
         }
 
         /// <summary>
-        /// Actualiza el estado operacional de un vehículo 
+        /// Actualiza el estado operacional de un vehículo.
         /// </summary>
+        /// <param name="id">ID del vehículo</param>
+        /// <param name="dto">Nuevo estado operacional</param>
+        /// <response code="200">Estado actualizado</response>
+        /// <response code="404">Vehículo no encontrado</response>
+        /// <response code="500">Error interno del servidor</response>
         [HttpPatch("{id}/operational-status")]
         public async Task<ActionResult<VehicleResponseDto>> UpdateOperationalStatus(int id, [FromBody] UpdateOperationalStatusVehicleRequestDto dto)
         {
@@ -284,8 +347,13 @@ namespace CargoApi.Presentation.Controllers
         }
 
         /// <summary>
-        /// Asigna un conductor temporal a un vehículo
+        /// Asigna un conductor temporal a un vehículo.
         /// </summary>
+        /// <param name="id">ID del vehículo</param>
+        /// <param name="driverId">ID del conductor</param>
+        /// <response code="200">Conductor asignado correctamente</response>
+        /// <response code="404">Vehículo o conductor no encontrado</response>
+        /// <response code="500">Error interno del servidor</response>
         [HttpPost("{id}/assign-driver/{driverId}")]
         public async Task<ActionResult<VehicleResponseDto>> AssignDriverToVehicle(int id, int driverId)
         {
@@ -305,9 +373,14 @@ namespace CargoApi.Presentation.Controllers
                 return StatusCode(500, "Error interno del servidor");
             }
         }
+        
         /// <summary>
-        /// Obtiene los vehículos asignados a un conductor específico
+        /// Obtiene los vehículos asignados a un conductor específico.
         /// </summary>
+        /// <param name="driverId">ID del conductor</param>
+        /// <response code="200">Lista de vehículos asignados</response>
+        /// <response code="404">No se encontraron vehículos para ese conductor</response>
+        /// <response code="500">Error interno del servidor</response>
         [HttpGet("assigned-to-driver/{driverId}")]
         public async Task<ActionResult<IEnumerable<VehicleResponseDto>>> GetVehiclesByAssignedDriver(int driverId)
         {

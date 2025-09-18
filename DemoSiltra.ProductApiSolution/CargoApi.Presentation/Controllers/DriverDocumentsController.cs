@@ -24,6 +24,10 @@ namespace CargoApi.Presentation.Controllers
         /// <summary>
         /// Obtiene un documento de conductor por su ID.
         /// </summary>
+        /// <param name="id">ID único del documento</param>
+        /// <response code="200">Documento encontrado</response>
+        /// <response code="404">Documento no existe</response>
+        /// <response code="500">Error interno del servidor</response>
         [HttpGet("{id}")]
         public async Task<ActionResult<ApiResponse<DriverDocumentResponseDto>>> GetById(int id)
         {
@@ -45,8 +49,12 @@ namespace CargoApi.Presentation.Controllers
         }
 
         /// <summary>
-        /// Obtiene todos los documentos de conductores.
+        /// Obtiene todos los documentos de conductores registrados.
         /// </summary>
+        /// <remarks>
+        /// Retorna la lista completa de documentos de todos los conductores registrados en el sistema.
+        /// </remarks>
+        /// <response code="200">Listado de documentos</response>
         [HttpGet]
         public async Task<ActionResult<ApiResponse<IEnumerable<DriverDocumentResponseDto>>>> GetAll()
         {
@@ -54,8 +62,11 @@ namespace CargoApi.Presentation.Controllers
             return Ok(ApiResponse<IEnumerable<DriverDocumentResponseDto>>.SuccessResponse("Documentos obtenidos correctamente", docs));
         }
         /// <summary>
-        /// Obtiene documentos de un conductor por su ID de conductor.
+        /// Obtiene todos los documentos asociados a un conductor específico.
         /// </summary>
+        /// <param name="driverId">ID del conductor</param>
+        /// <response code="200">Documentos encontrados</response>
+        /// <response code="404">No se encontraron documentos para el conductor</response>
         [HttpGet("driver/{driverId}")]
         public async Task<ActionResult<ApiResponse<IEnumerable<DriverDocumentResponseDto>>>> GetByDriverId(int driverId)
         {
@@ -66,6 +77,10 @@ namespace CargoApi.Presentation.Controllers
         /// <summary>
         /// Crea un nuevo documento de conductor.
         /// </summary>
+        /// <param name="dto">Datos del documento a registrar</param>
+        /// <response code="201">Documento creado correctamente</response>
+        /// <response code="400">Error de validación en los datos</response>
+        /// <response code="500">Error interno del servidor</response>
         [HttpPost]
         public async Task<ActionResult<ApiResponse<DriverDocumentResponseDto>>> Create([FromBody] CreateDriverDocumentRequestDto dto)
         {
@@ -76,6 +91,12 @@ namespace CargoApi.Presentation.Controllers
         /// <summary>
         /// Actualiza un documento de conductor existente.
         /// </summary>
+        /// <param name="id">ID del documento</param>
+        /// <param name="dto">Datos actualizados del documento</param>
+        /// <response code="200">Documento actualizado correctamente</response>
+        /// <response code="404">Documento no encontrado</response>
+        /// <response code="400">Datos inválidos</response>
+        /// <response code="500">Error interno del servidor</response>
         [HttpPut("{id}")]
         public async Task<ActionResult<ApiResponse>> Update(int id, [FromBody] UpdateDriverDocumentRequestDto dto)
         {
@@ -99,6 +120,10 @@ namespace CargoApi.Presentation.Controllers
         /// <summary>
         /// Elimina un documento de conductor por su ID.
         /// </summary>
+        /// <param name="id">ID del documento</param>
+        /// <response code="200">Documento eliminado correctamente</response>
+        /// <response code="404">Documento no encontrado</response>
+        /// <response code="500">Error interno del servidor</response>
         [HttpDelete("{id}")]
         public async Task<ActionResult<ApiResponse>> Delete(int id)
         {
@@ -120,8 +145,15 @@ namespace CargoApi.Presentation.Controllers
         }
 
         /// <summary>
-        /// Elimina logicamente un documento de conductor por su ID.
+        /// Elimina lógicamente un documento de conductor por su ID.
         /// </summary>
+        /// <remarks>
+        /// El documento no se borra físicamente de la base de datos, solo se marca como eliminado.
+        /// </remarks>
+        /// <param name="id">ID del documento</param>
+        /// <response code="200">Documento marcado como eliminado</response>
+        /// <response code="404">Documento no encontrado</response>
+        /// <response code="500">Error interno del servidor</response>
         [HttpPatch("{id}/soft-delete")]
         public async Task<ActionResult<ApiResponse>> SoftDelete(int id )
         {

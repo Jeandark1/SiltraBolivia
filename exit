@@ -1,0 +1,1548 @@
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Application/Common/Utils/GeneralFunctions.cs b/DemoSiltra.ProductApiSolution/CargoApi.Application/Common/Utils/GeneralFunctions.cs[m
+[1mindex 4db5595..3439b27 100644[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Application/Common/Utils/GeneralFunctions.cs[m
+[1m+++ b/DemoSiltra.ProductApiSolution/CargoApi.Application/Common/Utils/GeneralFunctions.cs[m
+[36m@@ -20,7 +20,7 @@[m [mnamespace CargoApi.Application.Common.Utils[m
+             return Enum.TryParse(value, true, out T result) ? result : defaultValue;[m
+         }[m
+ [m
+[31m-[m
+[32m+[m[41m        [m
+ [m
+         /// <summary>[m
+         /// Obtiene todos los valores de un enum como lista[m
+[36m@@ -34,7 +34,6 @@[m [mnamespace CargoApi.Application.Common.Utils[m
+     }[m
+     [m
+     [m
+[31m-    [m
+ [m
+ [m
+ [m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Application/DTOs/ClientDTOs.cs b/DemoSiltra.ProductApiSolution/CargoApi.Application/DTOs/ClientDTOs.cs[m
+[1mindex e930e9f..6121aa4 100644[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Application/DTOs/ClientDTOs.cs[m
+[1m+++ b/DemoSiltra.ProductApiSolution/CargoApi.Application/DTOs/ClientDTOs.cs[m
+[36m@@ -1,6 +1,8 @@[m
+ using System;[m
+ [m
+[31m-namespace CargoApi.Application.DTOs[m
+[32m+[m[32mnamespace CargoApi.Application.DTOs;[m
+[32m+[m
+[32m+[m[32mpublic class ClientDTOs[m
+ {[m
+      public class CreateClientRequestDto[m
+     {[m
+[36m@@ -21,8 +23,6 @@[m [mnamespace CargoApi.Application.DTOs[m
+         public bool TermsAccepted { get; set; }[m
+         public DateTime TermsAcceptedDate { get; set; }[m
+         public bool IsActive { get; set; }[m
+[31m-        public DateTime CreatedAt { get; set; }[m
+[31m-        public DateTime? UpdatedAt { get; set; }[m
+         [m
+         // Información del usuario asociado[m
+         public string? UserName { get; set; }[m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Application/DTOs/CompanyDTOs.cs b/DemoSiltra.ProductApiSolution/CargoApi.Application/DTOs/CompanyDTOs.cs[m
+[1mindex 94e1034..14f9a56 100644[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Application/DTOs/CompanyDTOs.cs[m
+[1m+++ b/DemoSiltra.ProductApiSolution/CargoApi.Application/DTOs/CompanyDTOs.cs[m
+[36m@@ -65,10 +65,24 @@[m [mnamespace CargoApi.Application.DTOs[m
+         public bool IsActive { get; set; }[m
+         public DateTime CreatedAt { get; set; }[m
+         public DateTime? UpdatedAt { get; set; }[m
+[31m-[m
+[31m-        // Información del usuario asociado[m
+[31m-        public string? UserName { get; set; }[m
+[31m-        public string? UserEmail { get; set; }[m
+[31m-        public string? UserPhone { get; set; }[m
+     } [m
+[32m+[m
+[32m+[m[32m    public class CompanyDocumentDto[m
+[32m+[m[32m    {[m
+[32m+[m[32m        public int Id { get; set; }[m
+[32m+[m[32m        public int CompanyId { get; set; }[m
+[32m+[m[32m        public string DocumentType { get; set; }[m
+[32m+[m[32m        public string DocumentName { get; set; }[m
+[32m+[m[32m        public string? DocumentDescription { get; set; }[m
+[32m+[m[32m        public string? FilePath { get; set; }[m
+[32m+[m[32m        public string? MimeType { get; set; }[m
+[32m+[m[32m        public DateTime UploadDate { get; set; }[m
+[32m+[m[32m        public DateTime? ExpiryDate { get; set; }[m
+[32m+[m[32m        public DateTime? VerifiedAt { get; set; }[m
+[32m+[m[32m        public string VerificationStatus { get; set; }[m
+[32m+[m[32m        public bool IsActive { get; set; }[m
+[32m+[m[32m        public string? RejectionReason { get; set; }[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[41m   [m
+ }[m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Application/DTOs/DriverDTOs.cs b/DemoSiltra.ProductApiSolution/CargoApi.Application/DTOs/DriverDTOs.cs[m
+[1mindex c3e9d4f..a522064 100644[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Application/DTOs/DriverDTOs.cs[m
+[1m+++ b/DemoSiltra.ProductApiSolution/CargoApi.Application/DTOs/DriverDTOs.cs[m
+[36m@@ -7,38 +7,38 @@[m [mnamespace CargoApi.Application.DTOs[m
+ {[m
+     public class CreateDriverRequestDto[m
+     {[m
+[31m-[m
+[31m-        public Drivertype DriverType { get; set; } [m
+[31m-[m
+         required[m
+         public int UserId { get; set; }[m
+ [m
+[32m+[m[32m        required[m
+[32m+[m[32m        public string IdentityNumber { get; set; }[m
+[32m+[m
+         required[m
+         public string LicenseNumber { get; set; }[m
+[31m-        [m
+[32m+[m
+[32m+[m[32m        public Drivertype DriverType { get; set; }[m[41m [m
+[32m+[m
+         required[m
+         public string LicenseCategory { get; set; }[m
+ [m
+         public DateTime? LicenseExpiry { get; set; }[m
+[31m-[m
+         public bool TermsAccepted { get; set; }[m
+[31m-[m
+         public bool PoliticsAccepted { get; set; }[m
+[31m-        [m
+         public string? EmergencyContactName { get; set; }[m
+[31m-[m
+         public string? EmergencyContactPhone { get; set; }[m
+[31m-     }[m
+[32m+[m[32m        public decimal? SalaryPerKm { get; set; }[m
+[32m+[m[32m        public bool IsAvailableForSharing { get; set; }[m
+[32m+[m[32m    }[m
+ [m
+     public class UpdateDriverRequestDto[m
+     {[m
+[32m+[m[41m        [m
+[32m+[m[32m        public string? IdentityNumber { get; set; }[m
+         public string? LicenseNumber { get; set; }[m
+         public string? LicenseCategory { get; set; }[m
+         public DateTime? LicenseExpiry { get; set; }[m
+[31m-[m
+         public string? EmergencyContactName { get; set; }[m
+         public string? EmergencyContactPhone { get; set; }[m
+[31m-[m
+         public decimal? SalaryPerKm { get; set; }[m
+         public bool IsAvailableForSharing { get; set; }[m
+     }[m
+[36m@@ -47,7 +47,7 @@[m [mnamespace CargoApi.Application.DTOs[m
+     {[m
+         public int Id { get; set; }[m
+         public int UserId { get; set; }[m
+[31m-        public Drivertype DriverType { get; set; }[m
+[32m+[m[32m        public Drivertype DriverType { get; set; }[m[41m [m
+         public string? IdentityNumber { get; set; }[m
+         public string? LicenseNumber { get; set; }[m
+         public string? LicenseCategory { get; set; }[m
+[36m@@ -66,11 +66,6 @@[m [mnamespace CargoApi.Application.DTOs[m
+         public int TotalTrips { get; set; }[m
+         public DateTime CreatedAt { get; set; }[m
+         public DateTime? UpdatedAt { get; set; }[m
+[31m-        [m
+[31m-        // Información del usuario asociado[m
+[31m-        public string? UserName { get; set; }[m
+[31m-        public string? UserEmail { get; set; }[m
+[31m-        public string? UserPhone { get; set; }[m
+     }  [m
+ [m
+     [m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Application/DTOs/UserDTOs.cs b/DemoSiltra.ProductApiSolution/CargoApi.Application/DTOs/UserDTOs.cs[m
+[1mindex c0a2403..400254b 100644[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Application/DTOs/UserDTOs.cs[m
+[1m+++ b/DemoSiltra.ProductApiSolution/CargoApi.Application/DTOs/UserDTOs.cs[m
+[36m@@ -85,29 +85,40 @@[m [mnamespace CargoApi.Application.DTOs[m
+     {[m
+         required[m
+         public string UserType { get; set; } // "Cliente", "Empresa", "Chofer"[m
+[32m+[m
+         public string? DriverType { get; set; } //  0 "Independiente",  1 "EmpleadoSiltra", 2 "Otro"[m
+ [m
+         // Campos comunes[m
+         public bool TermsAccepted { get; set; }[m
+[32m+[m
+         public bool PoliticsAccepted { get; set; }[m
+ [m
+         // Campos específicos para empresas[m
+         public string? CompanyName { get; set; }[m
+[32m+[m
+         public string? ComercialName { get; set; }[m
+         public string? NitId { get; set; }[m
+         public string? SeprecRegistration { get; set; }[m
+[32m+[m
+         public string? CompanyType { get; set; }[m
+[32m+[m
+         public string? MainActivity { get; set; }[m
+[32m+[m
+         public string? LegalAddress { get; set; }[m
+[32m+[m
+         public string? OperatingCities { get; set; }[m
+[32m+[m
+         public string? OfficePhone { get; set; }[m
+[32m+[m
+         public string? CorporateEmail { get; set; }[m
+[32m+[m
+         public string? Website { get; set; }[m
+ [m
+ [m
+         // Campos específicos para conductores[m
+         public string? LicenseNumber { get; set; }[m
+         public string? LicenseCategory { get; set; }[m
+[32m+[m
+         public DateTime? LicenseExpiry { get; set; }[m
+         public string? EmergencyContactName { get; set; }[m
+         public string? EmergencyContactPhone { get; set; }[m
+[36m@@ -116,7 +127,6 @@[m [mnamespace CargoApi.Application.DTOs[m
+     public class ClientInfoDto[m
+     {[m
+             public bool TermsAccepted { get; set; }[m
+[31m-            public bool PoliticsAccepted { get; set; }[m
+             public DateTime TermsAcceptedDate { get; set; }[m
+             public bool IsActive { get; set; } [m
+     }[m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Application/DTOs/VehicleDTOs.cs b/DemoSiltra.ProductApiSolution/CargoApi.Application/DTOs/VehicleDTOs.cs[m
+[1mindex 2dc1893..c005f2a 100644[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Application/DTOs/VehicleDTOs.cs[m
+[1m+++ b/DemoSiltra.ProductApiSolution/CargoApi.Application/DTOs/VehicleDTOs.cs[m
+[36m@@ -38,8 +38,8 @@[m [mnamespace CargoApi.Application.DTOs[m
+         public decimal? CurrentLongitude { get; set; }[m
+         public DateTime? LastLocationUpdate { get; set; }[m
+         public DateTime? EstimatedAvailabilityTime { get; set; }[m
+[31m-        public string CurrentRoute { get; set; }[m
+[31m-        public string ScheduledDestination { get; set; }[m
+[32m+[m[32m        public string? CurrentRoute { get; set; }[m
+[32m+[m[32m        public string? ScheduledDestination { get; set; }[m
+         public decimal? RentalRatePerHour { get; set; }[m
+         public decimal? RentalRatePerKm { get; set; }[m
+         public bool IsAvailableForRental { get; set; } [m
+[36m@@ -74,7 +74,15 @@[m [mnamespace CargoApi.Application.DTOs[m
+         public string? MaintenanceNotes { get; set; }[m
+         public DateTime? LastMaintenanceDate { get; set; }[m
+         public string OwnerType { get; set; }[m
+[32m+[m[32m        public string? DriverAssingnment { get; set; }[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public class UpdateOperationalStatusVehicleRequestDto[m
+[32m+[m[32m    {[m
+[32m+[m[32m        [Required][m
+[32m+[m[32m        public string OperationalStatus { get; set; }[m
+     }[m
+[32m+[m
+     public class VehicleResponseDto[m
+     {[m
+         public int Id { get; set; }[m
+[36m@@ -102,5 +110,6 @@[m [mnamespace CargoApi.Application.DTOs[m
+         public bool IsAvailableForRental { get; set; }[m
+         public string? MaintenanceNotes { get; set; }[m
+         public DateTime? LastMaintenanceDate { get; set; }[m
+[32m+[m[32m        public string? DriverAssingnment { get; set; }[m
+     }[m
+ }[m
+\ No newline at end of file[m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Application/DependencyInjection/ApplicationServiceExtensions.cs b/DemoSiltra.ProductApiSolution/CargoApi.Application/DependencyInjection/ApplicationServiceExtensions.cs[m
+[1mindex f17bcf9..99f0134 100644[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Application/DependencyInjection/ApplicationServiceExtensions.cs[m
+[1m+++ b/DemoSiltra.ProductApiSolution/CargoApi.Application/DependencyInjection/ApplicationServiceExtensions.cs[m
+[36m@@ -6,6 +6,7 @@[m [musing CargoApi.Application.Services;[m
+ using System.Reflection;[m
+ using AutoMapper;[m
+ using CargoApi.Application.Mapping;[m
+[32m+[m[32musing CargoApi.Application.Interfaces.Repositories;[m
+ [m
+ [m
+ namespace CargoApi.Application.DependencyInjection[m
+[36m@@ -18,17 +19,17 @@[m [mnamespace CargoApi.Application.DependencyInjection[m
+ [m
+             // Servicios de aplicación  [m
+             services.AddScoped<IUserService, UserService>();[m
+[31m-            services.AddScoped<IDriverService, DriverService>();[m
+[31m-            services.AddScoped<ICompanyService, CompanyService>();[m
+[31m-            services.AddScoped<IClientService, ClientService>();    [m
+ [m
+[31m-            [m
+[32m+[m[32m            // Servicio de Driver[m
+[32m+[m[32m            services.AddScoped<IDriverService, DriverService>();[m
+ [m
+             // Servicio de DriverDocument[m
+             services.AddScoped<IDriverDocumentService, DriverDocumentService>();[m
+ [m
+             // Servicio de CompanyDocument[m
+             services.AddScoped<ICompanyDocumentService, CompanyDocumentService>();[m
+[32m+[m
+[32m+[m[32m            // Servicio de BanckAccount[m
+             services.AddScoped<IBankAccountService, BankAccountService>();[m
+ [m
+             // Servicio de Vehicle[m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Repositories/IClientRepository.cs b/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Repositories/IClientRepository.cs[m
+[1mindex 6e69140..7c2fba0 100644[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Repositories/IClientRepository.cs[m
+[1m+++ b/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Repositories/IClientRepository.cs[m
+[36m@@ -6,14 +6,8 @@[m [mnamespace CargoApi.Application.Interfaces.Repositories[m
+     {[m
+         // obtener usuario cliente por userId[m
+         Task<DataClient> GetByUserIdAsync(int userId);[m
+[31m-[m
+[31m-        // obtener todos los clientes activos[m
+         Task<IEnumerable<DataClient>> GetActiveClientsAsync();[m
+[31m-[m
+[31m-        // obtener todos los clientes con detalles[m
+         Task<IEnumerable<DataClient>> GetAllWithUserDetailsAsync();[m
+[31m-[m
+[31m-        // obtener cliente por id con detalles[m
+         Task<DataClient> GetWithUserDetailsAsync(int id);[m
+     }[m
+ }[m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Repositories/ICompanyRepository.cs b/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Repositories/ICompanyRepository.cs[m
+[1mindex 68859e0..0bf2a5f 100644[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Repositories/ICompanyRepository.cs[m
+[1m+++ b/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Repositories/ICompanyRepository.cs[m
+[36m@@ -5,20 +5,10 @@[m [mnamespace CargoApi.Application.Interfaces.Repositories[m
+ {[m
+     public interface ICompanyRepository : IRepository<DataCompany>[m
+     {[m
+[31m-[m
+[31m-        // obtener usuario empresa por userId[m
+         Task<DataCompany> GetByUserIdAsync(int userId);[m
+[31m-[m
+[31m-        // obtener empresa por nitId[m
+         Task<DataCompany> GetByNitIdAsync(string nitId);[m
+[31m-[m
+[31m-        // obtener empresas por estado de verificacion  (PRINCIPAL LISTA DE EMPRESAS)[m
+         Task<IEnumerable<DataCompany>> GetByVerificationStatusAsync(VerificationStatus status);[m
+[31m-[m
+[31m-        // obtener todas las empresas con detalles del usuario (PRINCIPAL LISTA DE EMPRESASCON DETALLES)[m
+         Task<IEnumerable<DataCompany>> GetAllWithUserDetailsAsync();[m
+[31m-[m
+[31m-        // obtener empresa por id con detalles del usuario[m
+         Task<DataCompany> GetWithUserDetailsAsync(int id);[m
+     }[m
+ }[m
+\ No newline at end of file[m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Repositories/IDriverRepository.cs b/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Repositories/IDriverRepository.cs[m
+[1mindex 420c61b..865c5e0 100644[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Repositories/IDriverRepository.cs[m
+[1m+++ b/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Repositories/IDriverRepository.cs[m
+[36m@@ -5,7 +5,8 @@[m [mnamespace CargoApi.Application.Interfaces.Repositories[m
+ {[m
+     public interface IDriverRepository : IRepository<Driver>[m
+     {[m
+[31m-[m
+[32m+[m[32m        //Obtenemos un conductor por su ID de Driver[m
+[32m+[m[32m        Task<Driver> GetByIdAsync(int id);[m
+         // Obtenemos un conductor por su ID de usuario[m
+         Task<Driver> GetByUserIdAsync(int userId);[m
+ [m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Repositories/IUserRepository.cs b/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Repositories/IUserRepository.cs[m
+[1mindex 94bbde9..2c90f8d 100644[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Repositories/IUserRepository.cs[m
+[1m+++ b/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Repositories/IUserRepository.cs[m
+[36m@@ -5,29 +5,16 @@[m [mnamespace CargoApi.Application.Interfaces.Repositories[m
+ {[m
+     public interface IUserRepository : IRepository<DataUser>[m
+     {[m
+[31m-[m
+[31m-        // obtener usuario por externalId, email, estado[m
+         Task<DataUser> GetByExternalIdAsync(int externalId);[m
+         Task<DataUser> GetByEmailAsync(string email);[m
+         Task<IEnumerable<DataUser>> GetUsersByStatusAsync(UserStatus status);[m
+[31m-[m
+[31m-        // obtener usuario por id con detalles[m
+         Task<DataUser> GetUserWithDetailsAsync(int id);[m
+[31m-[m
+[31m-        // eliminar usuario (soft delete)[m
+         Task<bool> SoftDeleteAsync(int id, string userDeletion);[m
+ [m
+         // Nuevos métodos para obtener usuarios con relaciones[m
+         Task<IEnumerable<DataUser>> GetAllUsersWithDetailsAsync();[m
+[31m-[m
+[31m-        // obtener usuarios por estado de usuario con detalles[m
+         Task<IEnumerable<DataUser>> GetUsersByStatusWithDetailsAsync(UserStatus status);[m
+[31m-[m
+[31m-        // obtener usuario por externalId con detalles[m
+         Task<DataUser> GetByExternalIdWithDetailsAsync(int externalId);[m
+ [m
+[31m-        // cambiar usertype de un usuario[m
+[31m-        Task<bool> UpdateUserType(int userId, UserType newUserType);[m
+[31m-[m
+     }[m
+ }[m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Repositories/IVehicleRepository.cs b/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Repositories/IVehicleRepository.cs[m
+[1mindex 2e40570..9d9680a 100644[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Repositories/IVehicleRepository.cs[m
+[1m+++ b/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Repositories/IVehicleRepository.cs[m
+[36m@@ -10,10 +10,15 @@[m [mnamespace CargoApi.Application.Interfaces.Repositories[m
+         Task<IEnumerable<Vehicle>> GetByOperationalStatusAsync(OperationalStatus status);[m
+         Task<Vehicle> GetByLicensePlateAsync(string licensePlate);[m
+         Task<Vehicle> GetByChassisNumberAsync(string chassisNumber);[m
+[32m+[m[32m        Task<Vehicle> GetByPassengerCapacityAsync(int passengerCapacity);[m
+         Task<bool> LicensePlateExistsAsync(string licensePlate);[m
+         Task<bool> LicensePlateExistsAsync(string licensePlate, int excludeVehicleId);[m
+         Task<bool> ChassisNumberExistsAsync(string chassisNumber);[m
+         Task<bool> ChassisNumberExistsAsync(string chassisNumber, int excludeVehicleId);[m
+ [m
+[32m+[m[32m        //Metodos para la informacion de DriverAssingnment[m
+[32m+[m[32m        Task<bool> AssignDriverToVehicleAsync(int vehicleId, int driverId);[m
+[32m+[m[32m        Task<IEnumerable<Vehicle>> GetVehiclesByAssignedDriverAsync(int driverId);[m
+[32m+[m
+     }[m
+ }[m
+\ No newline at end of file[m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Services/IClientService.cs b/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Services/IClientService.cs[m
+[1mdeleted file mode 100644[m
+[1mindex 98f8f85..0000000[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Services/IClientService.cs[m
+[1m+++ /dev/null[m
+[36m@@ -1,20 +0,0 @@[m
+[31m-[m
+[31m-using CargoApi.Application.DTOs;[m
+[31m-[m
+[31m-namespace CargoApi.Application.Interfaces.Services[m
+[31m-{[m
+[31m-    public interface IClientService[m
+[31m-    {[m
+[31m- [m
+[31m-         Task<ClientResponseDto> GetClientByIdAsync(int id);[m
+[31m-        Task<ClientResponseDto> GetClientByUserIdAsync(int userId);[m
+[31m-        Task<IEnumerable<ClientResponseDto>> GetAllClientsAsync();[m
+[31m-        Task<IEnumerable<ClientResponseDto>> GetActiveClientsAsync();[m
+[31m-        Task<ClientResponseDto> CreateClientAsync(CreateClientRequestDto clientDto);[m
+[31m-        Task UpdateClientAsync(int id, UpdateClientRequestDto clientDto);[m
+[31m-        Task DeleteClientAsync(int id);[m
+[31m-        Task ToggleClientStatusAsync(int id, bool isActive);[m
+[31m-[m
+[31m-    }[m
+[31m-}[m
+[31m-[m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Services/ICompanyService.cs b/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Services/ICompanyService.cs[m
+[1mdeleted file mode 100644[m
+[1mindex 84ae3eb..0000000[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Services/ICompanyService.cs[m
+[1m+++ /dev/null[m
+[36m@@ -1,26 +0,0 @@[m
+[31m-[m
+[31m-using CargoApi.Application.DTOs;[m
+[31m-using static CargoApi.Domain.Enums.UserEnums;[m
+[31m-namespace CargoApi.Application.Interfaces.Services;[m
+[31m-[m
+[31m-public interface ICompanyService[m
+[31m-{[m
+[31m-[m
+[31m-        // obtener empresa por id, userId, nitId[m
+[31m-        Task<CompanyResponseDto> GetCompanyByIdAsync(int id);[m
+[31m-        Task<CompanyResponseDto> GetCompanyByUserIdAsync(int userId);[m
+[31m-        Task<CompanyResponseDto> GetCompanyByNitIdAsync(string nitId);[m
+[31m-[m
+[31m-        // obtener todas las empresas[m
+[31m-        Task<IEnumerable<CompanyResponseDto>> GetAllCompaniesAsync();[m
+[31m-[m
+[31m-        // obtener empresas por estado[m
+[31m-        Task<IEnumerable<CompanyResponseDto>> GetCompaniesByStatusAsync(VerificationStatus status);[m
+[31m-[m
+[31m-        // operaciones CRUD[m
+[31m-        Task<CompanyResponseDto> CreateCompanyAsync(CreateCompanyRequestDto companyDto);[m
+[31m-        Task UpdateCompanyAsync(int id, UpdateCompanyRequestDto companyDto);[m
+[31m-        Task DeleteCompanyAsync(int id);[m
+[31m-        [m
+[31m-       // Task UpdateVerificationStatusAsync(int id, VerificationStatus status, string rejectionReason = null);[m
+[31m-}[m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Services/IDriverService.cs b/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Services/IDriverService.cs[m
+[1mindex a24fccf..259826b 100644[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Services/IDriverService.cs[m
+[1m+++ b/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Services/IDriverService.cs[m
+[36m@@ -1,20 +1,21 @@[m
+[31m-using System;[m
+ using CargoApi.Application.DTOs;[m
+ using static CargoApi.Domain.Enums.UserEnums;[m
+[32m+[m[32musing CargoApi.Domain.Entities;[m
+ [m
+[31m-namespace CargoApi.Application.Interfaces.Services;[m
+[31m-[m
+[31m-public interface IDriverService[m
+[32m+[m[32mnamespace CargoApi.Application.Interfaces.Services[m
+ {[m
+[32m+[m[32m    public interface IDriverService[m
+[32m+[m[32m    {[m
+         Task<DriverResponseDto> GetDriverByIdAsync(int id);[m
+         Task<DriverResponseDto> GetDriverByUserIdAsync(int userId);[m
+[31m-        Task<DriverResponseDto> GetDriverByLicenseAsync(string licenseNumber);[m
+[31m-        Task<IEnumerable<DriverResponseDto>> GetAllDriversAsync();[m
+[31m-        Task<IEnumerable<DriverResponseDto>> GetDriversByStatusAsync(VerificationStatus status);[m
+[32m+[m[32m        Task<DriverResponseDto> GetDriverByLicenseNumberAsync(string licenseNumber);[m
+[32m+[m[32m        Task<IEnumerable<DriverResponseDto>> GetDriversByVerificationStatusAsync(VerificationStatus status);[m
+         Task<IEnumerable<DriverResponseDto>> GetAvailableDriversAsync();[m
+[32m+[m[32m        Task<IEnumerable<DriverResponseDto>> GetAllDriversAsync();[m
+         Task<DriverResponseDto> CreateDriverAsync(CreateDriverRequestDto driverDto);[m
+         Task UpdateDriverAsync(int id, UpdateDriverRequestDto driverDto);[m
+         Task DeleteDriverAsync(int id);[m
+[31m-       // Task UpdateVerificationStatusAsync(int id, VerificationStatus status, string rejectionReason = null);[m
+[31m-        Task ToggleAvailabilityAsync(int id, bool isAvailable);[m
+[31m-}[m
+[32m+[m[32m        Task ChangeDriverStatusAsync(int id, bool isActive);[m
+[32m+[m[32m        Task ChangeVerificationStatusAsync(int id, VerificationStatus status);[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+\ No newline at end of file[m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Services/IUserService.cs b/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Services/IUserService.cs[m
+[1mindex 38e995d..96aaeff 100644[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Services/IUserService.cs[m
+[1m+++ b/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Services/IUserService.cs[m
+[36m@@ -23,8 +23,5 @@[m [mnamespace CargoApi.Application.Interfaces.Services[m
+         Task<UserResponseDto> GetUserByExternalWithDetailsIdAsync(int id);[m
+         Task<IEnumerable<UserResponseDto>> GetAllUsersWithDetailsAsync();[m
+         Task<IEnumerable<UserResponseDto>> GetUsersByStatusWithDetailsAsync(UserStatus status);[m
+[31m-[m
+[31m-       // Nuevos métodos para actualizar el tipo de usuario[m
+[31m-        Task<bool> UpdateUserType(int id, UserType userType);[m
+     }[m
+ }[m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Services/IVehicleService.cs b/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Services/IVehicleService.cs[m
+[1mindex b291226..cf8eef8 100644[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Services/IVehicleService.cs[m
+[1m+++ b/DemoSiltra.ProductApiSolution/CargoApi.Application/Interfaces/Services/IVehicleService.cs[m
+[36m@@ -11,10 +11,16 @@[m [mnamespace CargoApi.Application.Interfaces.Services[m
+         Task<IEnumerable<VehicleResponseDto>> GetAllAsync();[m
+         Task<IEnumerable<VehicleResponseDto>> GetByDriverIdAsync(int driverId);[m
+         Task<IEnumerable<VehicleResponseDto>> GetByOperationalStatusAsync(OperationalStatus status);[m
+[32m+[m[32m        Task<VehicleResponseDto> UpdateOperationalStatusAsync(int id, OperationalStatus status);[m
+         Task<VehicleResponseDto> CreateAsync(CreateVehicleRequestDto dto);[m
+         Task<VehicleResponseDto> UpdateAsync(int id, UpdateVehicleRequestDto dto);[m
+         Task DeleteAsync(int id);[m
+         Task<VehicleResponseDto> GetByLicensePlateAsync(string licensePlate);[m
+         Task<VehicleResponseDto> GetByChassisNumberAsync(string chassisNumber);[m
+[32m+[m[32m        Task<VehicleResponseDto> GetByPassengerCapacityAsync(int passengerCapacity);[m
+[32m+[m
+[32m+[m[32m        //Metodos para DriverAssignment[m
+[32m+[m[32m        Task<VehicleResponseDto> AssignDriverToVehicleAsync(int vehicleId, int driverId);[m
+[32m+[m[32m        Task<IEnumerable<VehicleResponseDto>> GetVehiclesByAssignedDriverAsync(int driverId);[m
+     }[m
+ }[m
+\ No newline at end of file[m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Application/Mapping/CompanyMappingProfile.cs b/DemoSiltra.ProductApiSolution/CargoApi.Application/Mapping/CompanyMappingProfile.cs[m
+[1mindex 1c3c5e2..6afbb22 100644[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Application/Mapping/CompanyMappingProfile.cs[m
+[1m+++ b/DemoSiltra.ProductApiSolution/CargoApi.Application/Mapping/CompanyMappingProfile.cs[m
+[36m@@ -11,9 +11,8 @@[m [mnamespace CargoApi.Application.Mapping[m
+            CreateMap<DataCompany, CompanyResponseDto>();[m
+             CreateMap<CreateCompanyRequestDto, DataCompany>();[m
+             CreateMap<UpdateCompanyRequestDto, DataCompany>();[m
+[31m-            /*[m
+[31m-             CreateMap<CompanyDocument, CompanyDocumentDto>();[m
+[31m-            CreateMap<CompanyLegalRepresentative, CompanyLegalRepresentativeResponseDto>();*/[m
+[32m+[m[32m            CreateMap<CompanyDocument, CompanyDocumentDto>();[m
+[32m+[m[32m            CreateMap<CompanyLegalRepresentative, CompanyLegalRepresentativeResponseDto>();[m
+         }[m
+     }[m
+ }[m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Application/Mapping/UserMappingProfile.cs b/DemoSiltra.ProductApiSolution/CargoApi.Application/Mapping/UserMappingProfile.cs[m
+[1mindex 741c798..bf96ae0 100644[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Application/Mapping/UserMappingProfile.cs[m
+[1m+++ b/DemoSiltra.ProductApiSolution/CargoApi.Application/Mapping/UserMappingProfile.cs[m
+[36m@@ -22,30 +22,12 @@[m [mnamespace CargoApi.Application.Mapping[m
+             // Mapeos para DataClient[m
+             CreateMap<DataClient, ClientInfoDto>();[m
+ [m
+[31m-            CreateMap<CreateClientRequestDto, DataClient>();[m
+[31m-            CreateMap<UpdateClientRequestDto, DataClient>();[m
+[31m-            CreateMap<DataClient, ClientResponseDto>()[m
+[31m-                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User != null ? $"{src.User.Name} {src.User.FSurname} {src.User.MSurname}" : ""))[m
+[31m-                .ForMember(dest => dest.UserEmail, opt => opt.MapFrom(src => src.User != null ? src.User.Email : ""))[m
+[31m-                .ForMember(dest => dest.UserPhone, opt => opt.MapFrom(src => src.User != null ? src.User.Phone : ""));[m
+[31m-[m
+             // Mapeos para DataCompany[m
+             CreateMap<DataCompany, CompanyInfoDto>();[m
+[31m-            CreateMap<CreateCompanyRequestDto, DataCompany>();[m
+[31m-            CreateMap<UpdateCompanyRequestDto, DataCompany>();[m
+[31m-            CreateMap<DataCompany, CompanyResponseDto>()[m
+[31m-                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User != null ? $"{src.User.Name} {src.User.FSurname} {src.User.MSurname}" : ""))[m
+[31m-                .ForMember(dest => dest.UserEmail, opt => opt.MapFrom(src => src.User != null ? src.User.Email : ""))[m
+[31m-                .ForMember(dest => dest.UserPhone, opt => opt.MapFrom(src => src.User != null ? src.User.Phone : ""));[m
+ [m
+             // Mapeos para Driver[m
+             CreateMap<Driver, DriverInfoDto>();   [m
+[31m-            CreateMap<CreateDriverRequestDto, Driver>();[m
+[31m-            CreateMap<UpdateDriverRequestDto, Driver>();[m
+[31m-            CreateMap<Driver, DriverResponseDto>()[m
+[31m-                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User != null ? $"{src.User.Name} {src.User.FSurname} {src.User.MSurname}" : ""))[m
+[31m-                .ForMember(dest => dest.UserEmail, opt => opt.MapFrom(src => src.User != null ? src.User.Email : ""))[m
+[31m-                .ForMember(dest => dest.UserPhone, opt => opt.MapFrom(src => src.User != null ? src.User.Phone : ""));[m
+[32m+[m
+             [m
+             // Mapeos para otras entidades (agregar según sea necesario)[m
+             CreateMap<Vehicle, VehicleResponseDto>();[m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Application/Mapping/VehicleMappingProfile.cs b/DemoSiltra.ProductApiSolution/CargoApi.Application/Mapping/VehicleMappingProfile.cs[m
+[1mindex 394172b..a99bf2d 100644[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Application/Mapping/VehicleMappingProfile.cs[m
+[1m+++ b/DemoSiltra.ProductApiSolution/CargoApi.Application/Mapping/VehicleMappingProfile.cs[m
+[36m@@ -13,11 +13,11 @@[m [mnamespace CargoApi.Application.Mapping[m
+                 .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));[m
+ [m
+             CreateMap<Vehicle, VehicleResponseDto>()[m
+[31m-                .ForMember(dest => dest.DriverName, opt => opt.MapFrom(src => [m
+[31m-                    src.Driver != null && src.Driver.User != null [m
+[31m-                        ? $"{src.Driver.User.Name} {src.Driver.User.FSurname} {src.Driver.User.MSurname}" [m
+[31m-                        : string.Empty));[m
+[31m-            [m
+[32m+[m[32m                .ForMember(dest => dest.DriverName, opt => opt.MapFrom(src =>[m
+[32m+[m[32m                    src.Driver != null && src.Driver.User != null[m
+[32m+[m[32m                        ? $"{src.Driver.User.Name} {src.Driver.User.FSurname} {src.Driver.User.MSurname}"[m
+[32m+[m[32m                        : null))[m
+[32m+[m[32m                .ForMember(dest => dest.DriverAssingnment, opt => opt.MapFrom(src => src.DriverAssingnment));[m
+         }[m
+     }[m
+ }[m
+\ No newline at end of file[m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Application/Services/ClientService.cs b/DemoSiltra.ProductApiSolution/CargoApi.Application/Services/ClientService.cs[m
+[1mdeleted file mode 100644[m
+[1mindex 269d8cb..0000000[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Application/Services/ClientService.cs[m
+[1m+++ /dev/null[m
+[36m@@ -1,118 +0,0 @@[m
+[31m-using AutoMapper;[m
+[31m-using CargoApi.Application.DTOs;[m
+[31m-using CargoApi.Application.Interfaces.Repositories;[m
+[31m-using CargoApi.Application.Interfaces.Services;[m
+[31m-using CargoApi.Domain.Entities;[m
+[31m-[m
+[31m-[m
+[31m-namespace CargoApi.Application.Services[m
+[31m-{[m
+[31m-    public class ClientService : IClientService[m
+[31m-    {[m
+[31m-        private readonly IClientRepository _clientRepository;[m
+[31m-        private readonly IUserRepository _userRepository;[m
+[31m-        private readonly IMapper _mapper;[m
+[31m-[m
+[31m-        public ClientService(IClientRepository clientRepository, IUserRepository userRepository, IMapper mapper)[m
+[31m-        {[m
+[31m-            _clientRepository = clientRepository;[m
+[31m-            _userRepository = userRepository;[m
+[31m-            _mapper = mapper;[m
+[31m-        }[m
+[31m-[m
+[31m-        public async Task<ClientResponseDto> GetClientByIdAsync(int id)[m
+[31m-        {[m
+[31m-            var client = await _clientRepository.GetWithUserDetailsAsync(id);[m
+[31m-            if (client == null)[m
+[31m-                throw new KeyNotFoundException($"Cliente con ID {id} no encontrado");[m
+[31m-[m
+[31m-            return _mapper.Map<ClientResponseDto>(client);[m
+[31m-        }[m
+[31m-[m
+[31m-        public async Task<ClientResponseDto> GetClientByUserIdAsync(int userId)[m
+[31m-        {[m
+[31m-            var client = await _clientRepository.GetByUserIdAsync(userId);[m
+[31m-            if (client == null)[m
+[31m-                throw new KeyNotFoundException($"Cliente con UserId {userId} no encontrado");[m
+[31m-[m
+[31m-            // Cargar detalles del usuario[m
+[31m-            client = await _clientRepository.GetWithUserDetailsAsync(client.Id);[m
+[31m-            return _mapper.Map<ClientResponseDto>(client);[m
+[31m-        }[m
+[31m-[m
+[31m-        public async Task<IEnumerable<ClientResponseDto>> GetAllClientsAsync()[m
+[31m-        {[m
+[31m-            var clients = await _clientRepository.GetAllWithUserDetailsAsync();[m
+[31m-            return _mapper.Map<IEnumerable<ClientResponseDto>>(clients);[m
+[31m-        }[m
+[31m-[m
+[31m-        public async Task<IEnumerable<ClientResponseDto>> GetActiveClientsAsync()[m
+[31m-        {[m
+[31m-            var clients = await _clientRepository.GetActiveClientsAsync();[m
+[31m-            [m
+[31m-            // Cargar detalles de usuario para cada cliente[m
+[31m-            var clientsWithDetails = new List<DataClient>();[m
+[31m-            foreach (var client in clients)[m
+[31m-            {[m
+[31m-                var clientWithDetails = await _clientRepository.GetWithUserDetailsAsync(client.Id);[m
+[31m-                clientsWithDetails.Add(clientWithDetails);[m
+[31m-            }[m
+[31m-[m
+[31m-            return _mapper.Map<IEnumerable<ClientResponseDto>>(clientsWithDetails);[m
+[31m-        }[m
+[31m-[m
+[31m-        public async Task<ClientResponseDto> CreateClientAsync(CreateClientRequestDto clientDto)[m
+[31m-        {[m
+[31m-            // Verificar si el usuario existe[m
+[31m-            var user = await _userRepository.GetByIdAsync(clientDto.UserId);[m
+[31m-            if (user == null)[m
+[31m-                throw new KeyNotFoundException($"Usuario con ID {clientDto.UserId} no encontrado");[m
+[31m-[m
+[31m-            // Verificar si ya existe un cliente para este usuario[m
+[31m-            var existingClient = await _clientRepository.GetByUserIdAsync(clientDto.UserId);[m
+[31m-            if (existingClient != null)[m
+[31m-                throw new InvalidOperationException("Ya existe un cliente para este usuario");[m
+[31m-[m
+[31m-            var client = _mapper.Map<DataClient>(clientDto);[m
+[31m-            client.TermsAcceptedDate = DateTime.UtcNow;[m
+[31m-            client.IsActive = true;[m
+[31m-[m
+[31m-            var createdClient = await _clientRepository.AddAsync(client);[m
+[31m-            [m
+[31m-            // Cargar detalles del usuario para la respuesta[m
+[31m-            createdClient = await _clientRepository.GetWithUserDetailsAsync(createdClient.Id);[m
+[31m-            return _mapper.Map<ClientResponseDto>(createdClient);[m
+[31m-        }[m
+[31m-[m
+[31m-        public async Task UpdateClientAsync(int id, UpdateClientRequestDto clientDto)[m
+[31m-        {[m
+[31m-            var client = await _clientRepository.GetByIdAsync(id);[m
+[31m-            if (client == null)[m
+[31m-                throw new KeyNotFoundException($"Cliente con ID {id} no encontrado");[m
+[31m-[m
+[31m-            _mapper.Map(clientDto, client);[m
+[31m-            await _clientRepository.UpdateAsync(client);[m
+[31m-        }[m
+[31m-[m
+[31m-        public async Task DeleteClientAsync(int id)[m
+[31m-        {[m
+[31m-            var client = await _clientRepository.GetByIdAsync(id);[m
+[31m-            if (client == null)[m
+[31m-                throw new KeyNotFoundException($"Cliente con ID {id} no encontrado");[m
+[31m-[m
+[31m-            var result = await _clientRepository.DeleteAsync(client);[m
+[31m-            if (!result)[m
+[31m-                throw new InvalidOperationException("No se pudo eliminar el cliente");[m
+[31m-        }[m
+[31m-[m
+[31m-        public async Task ToggleClientStatusAsync(int id, bool isActive)[m
+[31m-        {[m
+[31m-            var client = await _clientRepository.GetByIdAsync(id);[m
+[31m-            if (client == null)[m
+[31m-                throw new KeyNotFoundException($"Cliente con ID {id} no encontrado");[m
+[31m-[m
+[31m-            client.IsActive = isActive;[m
+[31m-            await _clientRepository.UpdateAsync(client);[m
+[31m-        }[m
+[31m-    }[m
+[31m-}[m
+\ No newline at end of file[m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Application/Services/CompanyService.cs b/DemoSiltra.ProductApiSolution/CargoApi.Application/Services/CompanyService.cs[m
+[1mdeleted file mode 100644[m
+[1mindex 9371f78..0000000[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Application/Services/CompanyService.cs[m
+[1m+++ /dev/null[m
+[36m@@ -1,143 +0,0 @@[m
+[31m-using AutoMapper;[m
+[31m-using CargoApi.Application.DTOs;[m
+[31m-using CargoApi.Application.Interfaces.Repositories;[m
+[31m-using CargoApi.Application.Interfaces.Services;[m
+[31m-using CargoApi.Domain.Entities;[m
+[31m-using static CargoApi.Domain.Enums.UserEnums;[m
+[31m-[m
+[31m-namespace CargoApi.Application.Services[m
+[31m-{[m
+[31m-    public class CompanyService : ICompanyService[m
+[31m-    {[m
+[31m-        private readonly ICompanyRepository _companyRepository;[m
+[31m-        private readonly IUserRepository _userRepository;[m
+[31m-        private readonly IMapper _mapper;[m
+[31m-[m
+[31m-        public CompanyService(ICompanyRepository companyRepository, IUserRepository userRepository, IMapper mapper)[m
+[31m-        {[m
+[31m-            _companyRepository = companyRepository;[m
+[31m-            _userRepository = userRepository;[m
+[31m-            _mapper = mapper;[m
+[31m-        }[m
+[31m-[m
+[31m-        public async Task<CompanyResponseDto> GetCompanyByIdAsync(int id)[m
+[31m-        {[m
+[31m-            var company = await _companyRepository.GetWithUserDetailsAsync(id);[m
+[31m-            if (company == null)[m
+[31m-                throw new KeyNotFoundException($"Empresa con ID {id} no encontrado");[m
+[31m-[m
+[31m-            return _mapper.Map<CompanyResponseDto>(company);[m
+[31m-        }[m
+[31m-[m
+[31m-        public async Task<CompanyResponseDto> GetCompanyByUserIdAsync(int userId)[m
+[31m-        {[m
+[31m-            var company = await _companyRepository.GetByUserIdAsync(userId);[m
+[31m-            if (company == null)[m
+[31m-                throw new KeyNotFoundException($"Empresa con UserId {userId} no encontrado");[m
+[31m-[m
+[31m-            company = await _companyRepository.GetWithUserDetailsAsync(company.Id);[m
+[31m-            return _mapper.Map<CompanyResponseDto>(company);[m
+[31m-        }[m
+[31m-[m
+[31m-        public async Task<CompanyResponseDto> GetCompanyByNitIdAsync(string nitId)[m
+[31m-        {[m
+[31m-            var company = await _companyRepository.GetByNitIdAsync(nitId);[m
+[31m-            if (company == null)[m
+[31m-                throw new KeyNotFoundException($"Empresa con NIT {nitId} no encontrado");[m
+[31m-[m
+[31m-            company = await _companyRepository.GetWithUserDetailsAsync(company.Id);[m
+[31m-            return _mapper.Map<CompanyResponseDto>(company);[m
+[31m-        }[m
+[31m-[m
+[31m-        public async Task<IEnumerable<CompanyResponseDto>> GetAllCompaniesAsync()[m
+[31m-        {[m
+[31m-            var companies = await _companyRepository.GetAllWithUserDetailsAsync();[m
+[31m-            return _mapper.Map<IEnumerable<CompanyResponseDto>>(companies);[m
+[31m-        }[m
+[31m-[m
+[31m-        public async Task<IEnumerable<CompanyResponseDto>> GetCompaniesByStatusAsync(VerificationStatus status)[m
+[31m-        {[m
+[31m-            var companies = await _companyRepository.GetByVerificationStatusAsync(status);[m
+[31m-            [m
+[31m-            var companiesWithDetails = new List<DataCompany>();[m
+[31m-            foreach (var company in companies)[m
+[31m-            {[m
+[31m-                var companyWithDetails = await _companyRepository.GetWithUserDetailsAsync(company.Id);[m
+[31m-                companiesWithDetails.Add(companyWithDetails);[m
+[31m-            }[m
+[31m-[m
+[31m-            return _mapper.Map<IEnumerable<CompanyResponseDto>>(companiesWithDetails);[m
+[31m-        }[m
+[31m-[m
+[31m-        public async Task<CompanyResponseDto> CreateCompanyAsync(CreateCompanyRequestDto companyDto)[m
+[31m-        {[m
+[31m-            var user = await _userRepository.GetByIdAsync(companyDto.UserId);[m
+[31m-            if (user == null)[m
+[31m-                throw new KeyNotFoundException($"Usuario con ID {companyDto.UserId} no encontrado");[m
+[31m-[m
+[31m-            var existingCompany = await _companyRepository.GetByUserIdAsync(companyDto.UserId);[m
+[31m-            if (existingCompany != null)[m
+[31m-                throw new InvalidOperationException("Ya existe una empresa para este usuario");[m
+[31m-[m
+[31m-            // Verificar si el NIT ya existe[m
+[31m-            if (!string.IsNullOrEmpty(companyDto.NitId))[m
+[31m-            {[m
+[31m-                var companyWithSameNit = await _companyRepository.GetByNitIdAsync(companyDto.NitId);[m
+[31m-                if (companyWithSameNit != null)[m
+[31m-                    throw new InvalidOperationException("Ya existe una empresa con este NIT");[m
+[31m-            }[m
+[31m-[m
+[31m-            var company = _mapper.Map<DataCompany>(companyDto);[m
+[31m-            company.VerificationStatus = VerificationStatus.Pendiente;[m
+[31m-            company.IsActive = false;[m
+[31m-            company.TermsAcceptedDate = DateTime.UtcNow;[m
+[31m-[m
+[31m-            var createdCompany = await _companyRepository.AddAsync(company);[m
+[31m-            createdCompany = await _companyRepository.GetWithUserDetailsAsync(createdCompany.Id);[m
+[31m-            return _mapper.Map<CompanyResponseDto>(createdCompany);[m
+[31m-        }[m
+[31m-[m
+[31m-        public async Task UpdateCompanyAsync(int id, UpdateCompanyRequestDto companyDto)[m
+[31m-        {[m
+[31m-            var company = await _companyRepository.GetByIdAsync(id);[m
+[31m-            if (company == null)[m
+[31m-                throw new KeyNotFoundException($"Empresa con ID {id} no encontrado");[m
+[31m-[m
+[31m-            _mapper.Map(companyDto, company);[m
+[31m-            await _companyRepository.UpdateAsync(company);[m
+[31m-        }[m
+[31m-[m
+[31m-        public async Task DeleteCompanyAsync(int id)[m
+[31m-        {[m
+[31m-            var company = await _companyRepository.GetByIdAsync(id);[m
+[31m-            if (company == null)[m
+[31m-                throw new KeyNotFoundException($"Empresa con ID {id} no encontrado");[m
+[31m-[m
+[31m-            var result = await _companyRepository.DeleteAsync(company);[m
+[31m-            if (!result)[m
+[31m-                throw new InvalidOperationException("No se pudo eliminar la empresa");[m
+[31m-        }[m
+[31m-[m
+[31m-         /*[m
+[31m-        public async Task UpdateVerificationStatusAsync(int id, VerificationStatus status, string rejectionReason)[m
+[31m-        {[m
+[31m-            var company = await _companyRepository.GetByIdAsync(id);[m
+[31m-            if (company == null)[m
+[31m-                throw new KeyNotFoundException($"Empresa con ID {id} no encontrado");[m
+[31m-[m
+[31m-            company.VerificationStatus = status;[m
+[31m-[m
+[31m-            if (status == VerificationStatus.Aprobado)[m
+[31m-            {[m
+[31m-                company.IsActive = true;[m
+[31m-            }[m
+[31m-            else if (status == VerificationStatus.Rechazado && !string.IsNullOrEmpty(rejectionReason))[m
+[31m-            {[m
+[31m-                // Puedes agregar un campo para razón de rechazo si es necesario[m
+[31m-                company.rejectionReason = rejectionReason;[m
+[31m-            }[m
+[31m-[m
+[31m-            await _companyRepository.UpdateAsync(company);[m
+[31m-        }    */[m
+[31m-    }[m
+[31m-}[m
+\ No newline at end of file[m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Application/Services/DriverService.cs b/DemoSiltra.ProductApiSolution/CargoApi.Application/Services/DriverService.cs[m
+[1mindex 7c64c75..d31c6b7 100644[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Application/Services/DriverService.cs[m
+[1m+++ b/DemoSiltra.ProductApiSolution/CargoApi.Application/Services/DriverService.cs[m
+[36m@@ -3,30 +3,29 @@[m [musing CargoApi.Application.DTOs;[m
+ using CargoApi.Application.Interfaces.Repositories;[m
+ using CargoApi.Application.Interfaces.Services;[m
+ using CargoApi.Domain.Entities;[m
+[31m-using System;[m
+[31m-using System.Collections.Generic;[m
+[31m-using System.Linq;[m
+[31m-using System.Threading.Tasks;[m
+[32m+[m[32musing CargoApi.Domain.Interfaces.Services;[m
+ using static CargoApi.Domain.Enums.UserEnums;[m
+[32m+[m[32musing static CargoApi.Domain.Enums.GeneralEnums;[m
+[32m+[m[32musing CargoApi.Application.Common.Utils;[m
+ [m
+ namespace CargoApi.Application.Services[m
+ {[m
+     public class DriverService : IDriverService[m
+     {[m
+         private readonly IDriverRepository _driverRepository;[m
+[31m-        private readonly IUserRepository _userRepository;[m
+         private readonly IMapper _mapper;[m
+[32m+[m[32m        private readonly ICurrentUserService _currentUserService;[m
+ [m
+[31m-        public DriverService(IDriverRepository driverRepository, IUserRepository userRepository, IMapper mapper)[m
+[32m+[m[32m        public DriverService(IDriverRepository driverRepository, IMapper mapper, ICurrentUserService currentUserService)[m
+         {[m
+             _driverRepository = driverRepository;[m
+[31m-            _userRepository = userRepository;[m
+             _mapper = mapper;[m
+[32m+[m[32m            _currentUserService = currentUserService;[m
+         }[m
+ [m
+         public async Task<DriverResponseDto> GetDriverByIdAsync(int id)[m
+         {[m
+[31m-            var driver = await _driverRepository.GetWithUserDetailsAsync(id);[m
+[32m+[m[32m            var driver = await _driverRepository.GetByIdAsync(id);[m
+             if (driver == null)[m
+                 throw new KeyNotFoundException($"Conductor con ID {id} no encontrado");[m
+ [m
+[36m@@ -39,78 +38,49 @@[m [mnamespace CargoApi.Application.Services[m
+             if (driver == null)[m
+                 throw new KeyNotFoundException($"Conductor con UserId {userId} no encontrado");[m
+ [m
+[31m-            driver = await _driverRepository.GetWithUserDetailsAsync(driver.Id);[m
+             return _mapper.Map<DriverResponseDto>(driver);[m
+         }[m
+ [m
+[31m-        public async Task<DriverResponseDto> GetDriverByLicenseAsync(string licenseNumber)[m
+[32m+[m[32m        public async Task<DriverResponseDto> GetDriverByLicenseNumberAsync(string licenseNumber)[m
+         {[m
+             var driver = await _driverRepository.GetByLicenseNumberAsync(licenseNumber);[m
+             if (driver == null)[m
+                 throw new KeyNotFoundException($"Conductor con licencia {licenseNumber} no encontrado");[m
+ [m
+[31m-            driver = await _driverRepository.GetWithUserDetailsAsync(driver.Id);[m
+             return _mapper.Map<DriverResponseDto>(driver);[m
+         }[m
+ [m
+[31m-        public async Task<IEnumerable<DriverResponseDto>> GetAllDriversAsync()[m
+[32m+[m[32m        public async Task<IEnumerable<DriverResponseDto>> GetDriversByVerificationStatusAsync(VerificationStatus status)[m
+         {[m
+[31m-            var drivers = await _driverRepository.GetAllWithUserDetailsAsync();[m
+[32m+[m[32m            var drivers = await _driverRepository.GetByVerificationStatusAsync(status);[m
+             return _mapper.Map<IEnumerable<DriverResponseDto>>(drivers);[m
+         }[m
+ [m
+[31m-        public async Task<IEnumerable<DriverResponseDto>> GetDriversByStatusAsync(VerificationStatus status)[m
+[32m+[m[32m        public async Task<IEnumerable<DriverResponseDto>> GetAvailableDriversAsync()[m
+         {[m
+[31m-            var drivers = await _driverRepository.GetByVerificationStatusAsync(status);[m
+[31m-            [m
+[31m-            var driversWithDetails = new List<Driver>();[m
+[31m-            foreach (var driver in drivers)[m
+[31m-            {[m
+[31m-                var driverWithDetails = await _driverRepository.GetWithUserDetailsAsync(driver.Id);[m
+[31m-                driversWithDetails.Add(driverWithDetails);[m
+[31m-            }[m
+[31m-[m
+[31m-            return _mapper.Map<IEnumerable<DriverResponseDto>>(driversWithDetails);[m
+[32m+[m[32m            var drivers = await _driverRepository.GetAvailableDriversAsync();[m
+[32m+[m[32m            return _mapper.Map<IEnumerable<DriverResponseDto>>(drivers);[m
+         }[m
+ [m
+[31m-        public async Task<IEnumerable<DriverResponseDto>> GetAvailableDriversAsync()[m
+[32m+[m[32m        public async Task<IEnumerable<DriverResponseDto>> GetAllDriversAsync()[m
+         {[m
+[31m-            var drivers = await _driverRepository.GetAvailableDriversAsync();[m
+[31m-            [m
+[31m-            var driversWithDetails = new List<Driver>();[m
+[31m-            foreach (var driver in drivers)[m
+[31m-            {[m
+[31m-                var driverWithDetails = await _driverRepository.GetWithUserDetailsAsync(driver.Id);[m
+[31m-                driversWithDetails.Add(driverWithDetails);[m
+[31m-            }[m
+[31m-[m
+[31m-            return _mapper.Map<IEnumerable<DriverResponseDto>>(driversWithDetails);[m
+[32m+[m[32m            var drivers = await _driverRepository.GetAllWithUserDetailsAsync();[m
+[32m+[m[32m            return _mapper.Map<IEnumerable<DriverResponseDto>>(drivers);[m
+         }[m
+ [m
+         public async Task<DriverResponseDto> CreateDriverAsync(CreateDriverRequestDto driverDto)[m
+         {[m
+[31m-            var user = await _userRepository.GetByIdAsync(driverDto.UserId);[m
+[31m-            if (user == null)[m
+[31m-                throw new KeyNotFoundException($"Usuario con ID {driverDto.UserId} no encontrado");[m
+[31m-[m
+[31m-            var existingDriver = await _driverRepository.GetByUserIdAsync(driverDto.UserId);[m
+[32m+[m[32m            // Verificar si ya existe un conductor con el mismo número de licencia[m
+[32m+[m[32m            var existingDriver = await _driverRepository.GetByLicenseNumberAsync(driverDto.LicenseNumber);[m
+             if (existingDriver != null)[m
+[31m-                throw new InvalidOperationException("Ya existe un conductor para este usuario");[m
+[31m-[m
+[31m-            // Verificar si la licencia ya existe[m
+[31m-            var driverWithSameLicense = await _driverRepository.GetByLicenseNumberAsync(driverDto.LicenseNumber);[m
+[31m-            if (driverWithSameLicense != null)[m
+                 throw new InvalidOperationException("Ya existe un conductor con este número de licencia");[m
+ [m
+             var driver = _mapper.Map<Driver>(driverDto);[m
+[31m-            driver.VerificationStatus = VerificationStatus.Pendiente;[m
+[31m-            driver.IsActive = false;[m
+[31m-            driver.TermsAcceptedDate = DateTime.UtcNow;[m
+[31m-            driver.Rating = 0;[m
+[31m-            driver.TotalTrips = 0;[m
+[32m+[m[32m            // Setear información de auditoría si es necesario[m
+[32m+[m[32m            var currentUserId = _currentUserService.GetCurrentUserId();[m
+[32m+[m[32m            // driver.UserRegistry = currentUserId ?? "system";[m
+ [m
+             var createdDriver = await _driverRepository.AddAsync(driver);[m
+[31m-            createdDriver = await _driverRepository.GetWithUserDetailsAsync(createdDriver.Id);[m
+             return _mapper.Map<DriverResponseDto>(createdDriver);[m
+         }[m
+ [m
+[36m@@ -121,6 +91,10 @@[m [mnamespace CargoApi.Application.Services[m
+                 throw new KeyNotFoundException($"Conductor con ID {id} no encontrado");[m
+ [m
+             _mapper.Map(driverDto, driver);[m
+[32m+[m[32m            // Setear información de auditoría si es necesario[m
+[32m+[m[32m            var currentUserId = _currentUserService.GetCurrentUserId();[m
+[32m+[m[32m            // driver.UserModification = currentUserId;[m
+[32m+[m
+             await _driverRepository.UpdateAsync(driver);[m
+         }[m
+ [m
+[36m@@ -130,36 +104,34 @@[m [mnamespace CargoApi.Application.Services[m
+             if (driver == null)[m
+                 throw new KeyNotFoundException($"Conductor con ID {id} no encontrado");[m
+ [m
+[31m-            var result = await _driverRepository.DeleteAsync(driver);[m
+[31m-            if (!result)[m
+[31m-                throw new InvalidOperationException("No se pudo eliminar el conductor");[m
+[32m+[m[32m            await _driverRepository.DeleteAsync(driver);[m
+         }[m
+ [m
+[31m-[m
+[31m-        /*[m
+[31m-        public async Task UpdateVerificationStatusAsync(int id, VerificationStatus status, string rejectionReason = null)[m
+[32m+[m[32m        public async Task ChangeDriverStatusAsync(int id, bool isActive)[m
+         {[m
+             var driver = await _driverRepository.GetByIdAsync(id);[m
+             if (driver == null)[m
+                 throw new KeyNotFoundException($"Conductor con ID {id} no encontrado");[m
+ [m
+[31m-            driver.VerificationStatus = status;[m
+[31m-[m
+[31m-            if (status == VerificationStatus.Aprobado)[m
+[31m-            {[m
+[31m-                driver.IsActive = true;[m
+[31m-            }[m
+[32m+[m[32m            driver.IsActive = isActive;[m
+[32m+[m[32m            // Setear información de auditoría si es necesario[m
+[32m+[m[32m            var currentUserId = _currentUserService.GetCurrentUserId();[m
+[32m+[m[32m            // driver.UserModification = currentUserId;[m
+ [m
+             await _driverRepository.UpdateAsync(driver);[m
+[31m-        }      */[m
+[32m+[m[32m        }[m
+ [m
+[31m-        public async Task ToggleAvailabilityAsync(int id, bool isAvailable)[m
+[32m+[m[32m        public async Task ChangeVerificationStatusAsync(int id, VerificationStatus status)[m
+         {[m
+             var driver = await _driverRepository.GetByIdAsync(id);[m
+             if (driver == null)[m
+                 throw new KeyNotFoundException($"Conductor con ID {id} no encontrado");[m
+ [m
+[31m-            driver.IsAvailableForSharing = isAvailable;[m
+[32m+[m[32m            driver.VerificationStatus = status;[m
+[32m+[m[32m            // Setear información de auditoría si es necesario[m
+[32m+[m[32m            var currentUserId = _currentUserService.GetCurrentUserId();[m
+[32m+[m[32m            // driver.UserModification = currentUserId;[m
+[32m+[m
+             await _driverRepository.UpdateAsync(driver);[m
+         }[m
+     }[m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Application/Services/UserService.cs b/DemoSiltra.ProductApiSolution/CargoApi.Application/Services/UserService.cs[m
+[1mindex 0279630..2cde543 100644[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Application/Services/UserService.cs[m
+[1m+++ b/DemoSiltra.ProductApiSolution/CargoApi.Application/Services/UserService.cs[m
+[36m@@ -175,29 +175,41 @@[m [mnamespace CargoApi.Application.Services[m
+         public async Task CompleteRegistrationAsync(int userId, string userType, CompleteRegistrationRequestDto registrationDto)[m
+         {[m
+             var user = await _userRepository.GetByIdAsync(userId);[m
+[32m+[m
+[32m+[m[32m            //Verificar la existencia del usuario[m
+             if (user == null)[m
+                 throw new KeyNotFoundException($"Usuario con ID {userId} no encontrado");[m
+ [m
+[32m+[m[32m            //Verificar si el usuario ya tiene un tipo de usuario asignado[m
+[32m+[m[32m            if (user.UserType != UserType.Indefinido && user.UserType != GetUserTypeFromString(userType))[m
+[32m+[m[32m                throw new KeyNotFoundException($"El usuario ya tiene un tipo de registro diferente: {user.UserType}");[m
+[32m+[m
+[32m+[m
+             // Lógica específica según el tipo de usuario[m
+             switch (userType.ToLower())[m
+             {[m
+                 case "cliente":[m
+                     CompleteClientRegistration(user, registrationDto);[m
+[32m+[m[32m                    user.UserType = UserType.Cliente;[m
+                     break;[m
+                 case "empresa":[m
+                     CompleteCompanyRegistration(user, registrationDto);[m
+[32m+[m[32m                    user.UserType = UserType.Empresa;[m
+                     break;[m
+                 case "chofer":[m
+                     CompleteDriverRegistration(user, registrationDto);[m
+[32m+[m[32m                    user.UserType = UserType.Chofer;[m
+                     break;[m
+                 default:[m
+[31m-                    throw new ArgumentException("Tipo de usuario inválido avisar a los de sistemas");[m
+[32m+[m[32m                    throw new ArgumentException("Tipo de usuario inválido");[m
+             }[m
+ [m
+[31m-            //user.GeneralStatus = UserStatus.Pendiente;[m
+[32m+[m[32m            user.UserType = GetUserTypeFromString(userType);[m
+[32m+[m[32m            user.GeneralStatus = UserStatus.Activo;[m
+ [m
+             // Setear información de auditoría[m
+             var currentUserId = _currentUserService.GetCurrentUserId();[m
+[32m+[m[32m            user.UserModification = currentUserId;[m
+             user.UserRegistry = "system";[m
+ [m
+             await _userRepository.UpdateAsync(user);[m
+[36m@@ -206,40 +218,45 @@[m [mnamespace CargoApi.Application.Services[m
+         // Métodos privados para completar registros específicos[m
+         private void CompleteClientRegistration(DataUser user, CompleteRegistrationRequestDto registrationDto)[m
+         {[m
+[31m-            user.DataClient = new DataClient[m
+[32m+[m[32m            if (user.DataClient == null)[m
+             {[m
+[31m-                UserId = user.Id,[m
+[31m-                TermsAccepted = registrationDto.TermsAccepted,[m
+[31m-                PoliticsAccepted = registrationDto.PoliticsAccepted,[m
+[31m-                TermsAcceptedDate = DateTime.UtcNow,[m
+[31m-                IsActive = true[m
+[31m-            };[m
+[32m+[m[32m                user.DataClient = new DataClient[m
+[32m+[m[32m                {[m
+[32m+[m[32m                    UserId = user.Id,[m
+[32m+[m[32m                    TermsAccepted = registrationDto.TermsAccepted,[m
+[32m+[m[32m                    TermsAcceptedDate = DateTime.UtcNow,[m
+[32m+[m[32m                    IsActive = true[m
+[32m+[m[32m                };[m
+[32m+[m[32m            }[m
+         }[m
+ [m
+         private void CompleteCompanyRegistration(DataUser user, CompleteRegistrationRequestDto registrationDto)[m
+         {[m
+[31m-            user.DataCompany = new DataCompany[m
+[32m+[m[32m            if (user.DataCompany == null)[m
+             {[m
+[31m-                UserId = user.Id,[m
+[31m-                CompanyName = registrationDto.CompanyName,[m
+[31m-                ComercialName = registrationDto.ComercialName,[m
+[31m-                NitId = registrationDto.NitId,[m
+[31m-                SeprecRegistration = registrationDto.SeprecRegistration,[m
+[31m-                CompanyType = registrationDto.CompanyType,[m
+[31m-                MainActivity = registrationDto.MainActivity,[m
+[31m-                LegalAddress = registrationDto.LegalAddress,[m
+[31m-                OperatingCities = registrationDto.OperatingCities,[m
+[31m-                OfficePhone = registrationDto.OfficePhone,[m
+[31m-                CorporateEmail = registrationDto.CorporateEmail,[m
+[31m-                Website = registrationDto.Website,[m
+[31m-                // Terminos[m
+[31m-                TermsAccepted = registrationDto.TermsAccepted,[m
+[31m-                PoliticsAccepted = registrationDto.PoliticsAccepted,[m
+[31m-                TermsAcceptedDate = DateTime.UtcNow,[m
+[31m-                // estado de verificacion[m
+[31m-                VerificationStatus = VerificationStatus.Pendiente,[m
+[31m-                IsActive = false[m
+[31m-            };[m
+[32m+[m[32m                user.DataCompany = new DataCompany[m
+[32m+[m[32m                {[m
+[32m+[m[32m                    UserId = user.Id,[m
+[32m+[m[32m                    CompanyName = registrationDto.CompanyName,[m
+[32m+[m[32m                    ComercialName = registrationDto.ComercialName,[m
+[32m+[m[32m                    NitId = registrationDto.NitId,[m
+[32m+[m[32m                    SeprecRegistration = registrationDto.SeprecRegistration,[m
+[32m+[m[32m                    CompanyType = registrationDto.CompanyType,[m
+[32m+[m[32m                    MainActivity = registrationDto.MainActivity,[m
+[32m+[m[32m                    LegalAddress = registrationDto.LegalAddress,[m
+[32m+[m[32m                    OperatingCities = registrationDto.OperatingCities,[m
+[32m+[m[32m                    OfficePhone = registrationDto.OfficePhone,[m
+[32m+[m[32m                    CorporateEmail = registrationDto.CorporateEmail,[m
+[32m+[m[32m                    Website = registrationDto.Website,[m
+[32m+[m[32m                    // Terminos[m
+[32m+[m[32m                    TermsAccepted = registrationDto.TermsAccepted,[m
+[32m+[m[32m                    PoliticsAccepted = registrationDto.PoliticsAccepted,[m
+[32m+[m[32m                    TermsAcceptedDate = DateTime.UtcNow,[m
+[32m+[m[32m                    VerificationStatus = VerificationStatus.Pendiente,[m
+[32m+[m[32m                    IsActive = false[m
+[32m+[m[32m                };[m
+[32m+[m[32m            }[m
+[32m+[m
+         }[m
+ [m
+         private void CompleteDriverRegistration(DataUser user, CompleteRegistrationRequestDto registrationDto)[m
+[36m@@ -253,30 +270,24 @@[m [mnamespace CargoApi.Application.Services[m
+                 LicenseExpiry = registrationDto.LicenseExpiry,[m
+                 EmergencyContactName = registrationDto.EmergencyContactName,[m
+                 EmergencyContactPhone = registrationDto.EmergencyContactPhone,[m
+[31m-[m
+[31m-                // Terminos[m
+                 TermsAccepted = registrationDto.TermsAccepted,[m
+                 PoliticsAccepted = registrationDto.PoliticsAccepted,[m
+                 TermsAcceptedDate = DateTime.UtcNow,[m
+[31m-                // estado de verificacion[m
+                 VerificationStatus = VerificationStatus.Pendiente,[m
+                 IsActive = false[m
+             };[m
+         }[m
+ [m
+[31m-        public async Task<bool> UpdateUserType(int id, UserType userType)[m
+[32m+[m[32m        // Metodo auxiliar para convertir string a UserType[m
+[32m+[m[32m        private UserType GetUserTypeFromString(string userType)[m
+         {[m
+[31m-            var user = await _userRepository.GetByIdAsync(id);[m
+[31m-            if (user == null)[m
+[31m-                throw new KeyNotFoundException($"Usuario con ID {id} no encontrado");[m
+[31m-[m
+[31m-            user.UserType = userType;[m
+[31m-            // Setear información de auditoría[m
+[31m-            user.UpdatedAt = DateTime.UtcNow;[m
+[31m-[m
+[31m-            return await _userRepository.UpdateUserType(id, userType);[m
+[32m+[m[32m            return userType.ToLower() switch[m
+[32m+[m[32m            {[m
+[32m+[m[32m                "cliente" => UserType.Cliente,[m
+[32m+[m[32m                "empresa" => UserType.Empresa,[m
+[32m+[m[32m                "chofer" => UserType.Chofer,[m
+[32m+[m[32m                _ => UserType.Indefinido[m
+[32m+[m[32m            };[m
+         }[m
+[31m-        [m
+[31m-       [m
+     }[m
+ }[m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Application/Services/VehicleService.cs b/DemoSiltra.ProductApiSolution/CargoApi.Application/Services/VehicleService.cs[m
+[1mindex f63fd60..c90aba2 100644[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Application/Services/VehicleService.cs[m
+[1m+++ b/DemoSiltra.ProductApiSolution/CargoApi.Application/Services/VehicleService.cs[m
+[36m@@ -12,14 +12,16 @@[m [mnamespace CargoApi.Application.Services[m
+     public class VehicleService : IVehicleService[m
+     {[m
+         private readonly IVehicleRepository _vehicleRepository;[m
+[31m-        [m
+[32m+[m
+[32m+[m[32m        private readonly IDriverRepository _driverRepository;[m
+[32m+[m
+         private readonly IMapper _mapper;[m
+ [m
+         // Constructor[m
+[31m-        public VehicleService(IVehicleRepository vehicleRepository, IMapper mapper)[m
+[32m+[m[32m        public VehicleService(IVehicleRepository vehicleRepository, IDriverRepository driverRepository, IMapper mapper)[m
+         {[m
+             _vehicleRepository = vehicleRepository;[m
+[31m-            [m
+[32m+[m[32m            _driverRepository = driverRepository;[m
+             _mapper = mapper;[m
+         }[m
+ [m
+[36m@@ -31,6 +33,7 @@[m [mnamespace CargoApi.Application.Services[m
+             return _mapper.Map<VehicleResponseDto>(vehicle);[m
+         }[m
+ [m
+[32m+[m[32m        // Metodo para obtener el vehiculo con detalles[m
+         public async Task<Vehicle> GetWithDetailsAsync(int id)[m
+         {[m
+             var vehicle = await _vehicleRepository.GetWithDetailsAsync(id);[m
+[36m@@ -64,6 +67,8 @@[m [mnamespace CargoApi.Application.Services[m
+         // Crear nuevo vehiculo[m
+         public async Task<VehicleResponseDto> CreateAsync(CreateVehicleRequestDto dto)[m
+         {[m
+[32m+[m[32m            // Validar la existencia del conductor[m
+[32m+[m[32m            await ValidateDriverAsync(dto.DriverId);[m
+ [m
+             // Validar placa única[m
+             if (await _vehicleRepository.LicensePlateExistsAsync(dto.LicensePlate))[m
+[36m@@ -129,5 +134,74 @@[m [mnamespace CargoApi.Application.Services[m
+             return _mapper.Map<VehicleResponseDto>(vehicle);[m
+         }[m
+ [m
+[32m+[m[32m        public async Task<VehicleResponseDto> GetByPassengerCapacityAsync(int passengerCapacity)[m
+[32m+[m[32m        {[m
+[32m+[m[32m            var vehicle = await _vehicleRepository.GetByPassengerCapacityAsync(passengerCapacity);[m
+[32m+[m[32m            if (vehicle == null)[m
+[32m+[m[32m                throw new KeyNotFoundException($"Vehículo con capacidad para {passengerCapacity} pasajeros no encontrado.");[m
+[32m+[m
+[32m+[m[32m            return _mapper.Map<VehicleResponseDto>(vehicle);[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        public async Task<VehicleResponseDto> UpdateOperationalStatusAsync(int id, OperationalStatus status)[m
+[32m+[m[32m        {[m
+[32m+[m[32m            var vehicle = await _vehicleRepository.GetByIdAsync(id);[m
+[32m+[m[32m            if (vehicle == null)[m
+[32m+[m[32m                throw new KeyNotFoundException($"Vehículo con ID {id} no encontrado.");[m
+[32m+[m
+[32m+[m[32m            //Validar que el nuevo estado sea diferente al actual[m
+[32m+[m
+[32m+[m[32m            if (!Enum.IsDefined(typeof(OperationalStatus), status))[m
+[32m+[m[32m                throw new ArgumentException($"Estado operacional {status} no válido");[m
+[32m+[m
+[32m+[m[32m            vehicle.OperationalStatus = status;[m
+[32m+[m[32m            await _vehicleRepository.UpdateAsync(vehicle);[m
+[32m+[m
+[32m+[m[32m            return _mapper.Map<VehicleResponseDto>(vehicle);[m
+[32m+[m[32m        }[m
+[32m+[m[41m        [m
+[32m+[m[32m        public async Task<VehicleResponseDto> AssignDriverToVehicleAsync(int vehicleId, int driverId)[m
+[32m+[m[32m        {[m
+[32m+[m[32m            // Obtener el vehículo para verificar el dueño original[m
+[32m+[m[32m            var vehicle = await _vehicleRepository.GetByIdAsync(vehicleId);[m
+[32m+[m[32m            if (vehicle == null)[m
+[32m+[m[32m                throw new KeyNotFoundException($"Vehículo con ID {vehicleId} no encontrado.");[m
+[32m+[m
+[32m+[m[32m            // Validar que el conductor a asignar no sea el dueño original del vehículo[m
+[32m+[m[32m            if (vehicle.DriverId == driverId)[m
+[32m+[m[32m            {[m
+[32m+[m[32m                throw new ArgumentException("No se puede asignar el vehículo temporalmente al mismo dueño del vehículo.");[m
+[32m+[m[32m            }[m
+[32m+[m[41m            [m
+[32m+[m[32m            // Validar que el conductor existe[m
+[32m+[m[32m            await ValidateDriverAsync(driverId);[m
+[32m+[m[41m            [m
+[32m+[m[32m            var success = await _vehicleRepository.AssignDriverToVehicleAsync(vehicleId, driverId);[m
+[32m+[m[32m            if (!success)[m
+[32m+[m[32m                throw new Exception("No se pudo asignar el conductor al vehículo");[m
+[32m+[m[41m            [m
+[32m+[m[32m            return _mapper.Map<VehicleResponseDto>(vehicle);[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        public async Task<IEnumerable<VehicleResponseDto>> GetVehiclesByAssignedDriverAsync(int driverId)[m
+[32m+[m[32m        {[m
+[32m+[m[32m            var vehicles = await _vehicleRepository.GetVehiclesByAssignedDriverAsync(driverId);[m
+[32m+[m[32m            return _mapper.Map<IEnumerable<VehicleResponseDto>>(vehicles);[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        // Metodo para validar la existencia del conductor atravez de su ID[m
+[32m+[m[32m        private async Task ValidateDriverAsync(int? driverId)[m
+[32m+[m[32m        {[m
+[32m+[m[32m            if (!driverId.HasValue || driverId.Value <= 0)[m
+[32m+[m[32m                throw new ArgumentException("DriverId es requerido");[m
+[32m+[m
+[32m+[m[32m            var driver = await _driverRepository.GetByIdAsync(driverId.Value);[m
+[32m+[m
+[32m+[m[32m            if (driver == null)[m
+[32m+[m[32m                throw new KeyNotFoundException($"Conductor con ID {driverId} no encontrado");[m
+[32m+[m
+[32m+[m[32m            //if (!driver.IsActive)[m
+[32m+[m[32m            //throw new KeyNotFoundException($"El conductor con ID {driverId} no está activo");[m
+[32m+[m[32m        }[m
+     }[m
+ }[m
+\ No newline at end of file[m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Domain/Entities/DataClient.cs b/DemoSiltra.ProductApiSolution/CargoApi.Domain/Entities/DataClient.cs[m
+[1mindex ffd246f..3587ac6 100644[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Domain/Entities/DataClient.cs[m
+[1m+++ b/DemoSiltra.ProductApiSolution/CargoApi.Domain/Entities/DataClient.cs[m
+[36m@@ -13,9 +13,6 @@[m [mnamespace CargoApi.Domain.Entities[m
+ [m
+         [Required][m
+         public bool TermsAccepted { get; set; }[m
+[31m-[m
+[31m-        public bool PoliticsAccepted { get; set; }[m
+[31m-        [m
+         public DateTime TermsAcceptedDate { get; set; }[m
+         public bool IsActive { get; set; } = true;[m
+ [m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Domain/Entities/DataCompany.cs b/DemoSiltra.ProductApiSolution/CargoApi.Domain/Entities/DataCompany.cs[m
+[1mindex 49159b4..a130aa0 100644[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Domain/Entities/DataCompany.cs[m
+[1m+++ b/DemoSiltra.ProductApiSolution/CargoApi.Domain/Entities/DataCompany.cs[m
+[36m@@ -30,7 +30,7 @@[m [mnamespace CargoApi.Domain.Entities[m
+ [m
+         [Required][m
+         [MaxLength(100)][m
+[31m-        public string? CompanyType { get; set; } = "Empresa sin definir";[m
+[32m+[m[32m        public string? CompanyType { get; set; }  = "Empresa sin definir";[m
+ [m
+         [MaxLength(200)][m
+         public string? MainActivity { get; set; }[m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Domain/Entities/Driver.cs b/DemoSiltra.ProductApiSolution/CargoApi.Domain/Entities/Driver.cs[m
+[1mindex 0f167d7..0ddbd20 100644[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Domain/Entities/Driver.cs[m
+[1m+++ b/DemoSiltra.ProductApiSolution/CargoApi.Domain/Entities/Driver.cs[m
+[36m@@ -12,9 +12,6 @@[m [mnamespace CargoApi.Domain.Entities[m
+     [Index(nameof(LicenseNumber), IsUnique = true)][m
+     public class Driver : BaseEntity[m
+     {[m
+[31m-[m
+[31m-         public Drivertype DriverType { get; set; } = Drivertype.Independiente;[m
+[31m-[m
+         [Required][m
+         public int UserId { get; set; }[m
+ [m
+[36m@@ -37,7 +34,8 @@[m [mnamespace CargoApi.Domain.Entities[m
+ [m
+         public VerificationStatus VerificationStatus { get; set; } = VerificationStatus.Pendiente;[m
+ [m
+[31m-       [m
+[32m+[m[32m        public Drivertype DriverType { get; set; } = Drivertype.Independiente;[m
+[32m+[m
+        // public DateTime? VerifiedAt { get; set; }[m
+ [m
+         // Verificado por usuario[m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Domain/Entities/Vehicle.cs b/DemoSiltra.ProductApiSolution/CargoApi.Domain/Entities/Vehicle.cs[m
+[1mindex 6b98abc..a3b6fc8 100644[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Domain/Entities/Vehicle.cs[m
+[1m+++ b/DemoSiltra.ProductApiSolution/CargoApi.Domain/Entities/Vehicle.cs[m
+[36m@@ -81,6 +81,9 @@[m [mnamespace CargoApi.Domain.Entities[m
+         // Tipo de Dueño[m
+         public OwnerType OwnerType { get; set; }[m
+ [m
+[32m+[m[32m        // Asignacion de chofer temporal[m
+[32m+[m[32m        public int? DriverAssingnment { get; set; }[m
+[32m+[m
+         // Es Activo[m
+         public bool IsActive { get; set; } = true;[m
+ [m
+[1mdiff --git a/DemoSiltra.ProductApiSolution/CargoApi.Infrastructure/Data/ApplicationDbContext.cs b/DemoSiltra.ProductApiSolution/CargoApi.Infrastructure/Data/ApplicationDbContext.cs[m
+[1mindex 89189c6..ae9990e 100644[m
+[1m--- a/DemoSiltra.ProductApiSolution/CargoApi.Infrastructure/Data/ApplicationDbContext.cs[m
+[1m+++ b/DemoSiltra.ProductApiSolution/CargoApi.Infrastructure/Data/ApplicationDbContext.cs[m
+[36m@@ -167,21 +167,222 @@[m [mnamespace CargoApi.Infrastructure.Data[m
+                 .WithOne(d => d.User)[m
+                 .HasForeignKey<Driver>(d => d.UserId);[m
+ [m
+[31m-            // esto es para propiedades decimales[m
+[32m+[m[32m            //*******************************//[m
+[32m+[m[32m            // Configuracion de propiedades decimales[m
+[32m+[m[32m            //*******************************//[m
+ [m
+             // Configurar precisión para propiedades decimales[m
+             modelBuilder.Entity<VehicleRental>()[m
+                 .Property(v => v.SecurityDeposit)[m
+[31m-                .HasPrecision(18, 2); // 18 dígitos totales, 2 decimales[m
+[32m+[m[32m                .HasPrecision(18, 2); // 18 dígitos totales, 2 decimales para depósitos de seguridad[m
+ [m
+[31m-            // Si tienes otras propiedades decimales, configúralas también[m
+             modelBuilder.Entity<Driver>()[m
+                 .Property(d => d.SalaryPerKm)[m
+[31m-                .HasPrecision(18, 2);[m
+[32m+[m[32m                .HasPrecision(10, 2); // 10 dígitos totales, 2 decimales para salarios[m
+ [m
+             modelBuilder.Entity<Driver>()[m
+                 .Property(d => d.Rating)[m
+[31m-                .HasPrecision(3, 1); // Ejemplo para rating: 9.9[m
+[32m+[m[32m                .HasPrecision(3, 1); // 3 dígitos totales, 1 decimal para ratings (máximo 9.9)[m
+[32m+[m
+[32m+[m[32m            // Configurar precision para propiedad Latitude[m
+[32m+[m[32m            modelBuilder.Entity<GpsTracking>()[m
+[32m+[m[32m                .Property(g => g.Latitude)[m
+[32m+[m[32m                .HasPrecision(9, 6); // 9 dígitos totales, 6 decimales para coordenadas (precisión estándar GPS)[m
+[32m+[m
+[32m+[m[32m            // Configurar precision para propiedad Longitude[m
+[32m+[m[32m            modelBuilder.Entity<GpsTracking>()[m
+[32m+[m[32m                .Property(g => g.Longitude)[m
+[32m+[m[32m                .HasPrecision(9, 6); // 9 dígitos totales, 6 decimales para coordenadas[m
+[32m+[m
+[32m+[m[32m            // Configurar precision para propiedad Altitude[m
+[32m+[m[32m            modelBuilder.Entity<GpsTracking>()[m
+[32m+[m[32m                .Property(g => g.Altitude)[m
+[32m+[m[32m                .HasPrecision(12, 6); // 12 dígitos totales, 6 decimales para altitud[m
+[32m+[m
+[32m+[m[32m            // Configurar precision para propiedad Distance[m
+[32m+[m[32m            modelBuilder.Entity<GpsTracking>()[m
+[32m+[m[32m                .Property(g => g.Distance)[m
+[32m+[m[32m                .HasPrecision(10, 2); // 10 dígitos totales, 2 decimales para distancias en km[m
+[32m+[m
+[32m+[m[32m            // Configurar precision para propiedad Accuracy[m
+[32m+[m[32m            modelBuilder.Entity<GpsTracking>()[m
+[32m+[m[32m                .Property(g => g.Accuracy)[m
+[32m+[m[32m                .HasPrecision(8, 2); // 8 dígitos totales, 2 decimales para precisión en metros[m
+[32m+[m
+[32m+[m[32m            // Configurar precision para la propiedad Subtotal[m
+[32m+[m[32m            modelBuilder.Entity<Invoice>()[m
+[32m+[m[32m                .Property(i => i.Subtotal)[m
+[32m+[m[32m                .HasPrecision(18, 2); // 18 dígitos totales, 2 decimales para montos financieros[m
+[32m+[m
+[32m+[m[32m            // Configurar precision para la propiedad TaxAmount[m
+[32m+[m[32m            modelBuilder.Entity<Invoice>()[m
+[32m+[m[32m                .Property(i => i.TaxAmount)[m
+[32m+[m[32m                .HasPrecision(18, 2); // 18 dígitos totales, 2 decimales para impuestos[m
+[32m+[m
+[32m+[m[32m            // Configurar precision para la propiedad DiscountAmount[m
+[32m+[m[32m            modelBuilder.Entity<Invoice>()[m
+[32m+[m[32m                .Property(i => i.DiscountAmount)[m
+[32m+[m[32m                .HasPrecision(18, 2); // 18 dígitos totales, 2 decimales para descuentos[m
+[32m+[m
+[32m+[m[32m            // Configurar precision para la propiedad TotalAmount[m
+[32m+[m[32m            modelBuilder.Entity<Invoice>()[m
+[32m+[m[32m                .Property(i => i.TotalAmount)[m
+[32m+[m[32m                .HasPrecision(18, 2); // 18 dígitos totales, 2 decimales para montos totales[m
+[32m+[m
+[32m+[m[32m            // Configurar precision para la propiedad OriginLatitude[m
+[32m+[m[32m            modelBuilder.Entity<PackageLoad>()[m
+[32m+[m[32m                .Property(pl => pl.OriginLatitude)[m
+[32m+[m[32m                .HasPrecision(9, 6); // 9 dígitos totales, 6 decimales para coordenadas[m
+[32m+[m
+[32m+[m[32m            // Configurar precision para la propiedad OriginLongitude[m
+[32m+[m[32m            modelBuilder.Entity<PackageLoad>()[m
+[32m+[m[32m                .Property(pl => pl.OriginLongitude)[m
+[32m+[m[32m                .HasPrecision(9, 6); // 9 dígitos totales, 6 decimales para coordenadas[m
+[32m+[m
+[32m+[m[32m            // Configurar precision para la propiedad DestinationLatitudeSuggested[m
+[32m+[m[32m            modelBuilder.Entity<PackageLoad>()[m
+[32m+[m[32m                .Property(pl => pl.DestinationLatitudeSuggested)[m
+[32m+[m[32m                .HasPrecision(9, 6); // 9 dígitos totales, 6 decimales para coordenadas[m
+[32m+[m
+[32m+[m[32m            // Configurar precision para la propiedad DestinationLongitudeSuggested[m
+[32m+[m[32m            modelBuilder.Entity<PackageLoad>()[m
+[32m+[m[32m                .Property(pl => pl.DestinationLongitudeSuggested)[m
+[32m+[m[32m                .HasPrecision(9, 6); // 9 dígitos totales, 6 decimales para coordenadas[m
+[32m+[m
+[32m+[m[32m            // Configurar precision para la propiedad Distance[m
+[32m+[m[32m            modelBuilder.Entity<PackageLoad>()[m
+[32m+[m[32m                .Property(pl => pl.Distance)[m
+[32m+[m[32m                .HasPrecision(10, 2); // 10 dígitos totales, 2 decimales para distancias en km[m
+[32m+[m
+[32m+[m[32m            // Configurar precision para la propiedad DistanceFinal[m
+[32m+[m[32m            modelBuilder.Entity<PackageLoad>()[m
+[32m+[m[32m                .Property(pl => pl.DistanceFinal)[m
+[32m+[m[32m                .HasPrecision(10, 2); // 10 dígitos totales, 2 decimales para distancias finales[m
+[32m+[m
+[32m+[m[32m            // Configurar precision para la propiedad TotalPrice[m
+[32m+[m[32m            modelBuilder.Entity<PackageLoad>()[m
+[32m+[m[32m                .Property(pl => pl.TotalPrice)[m
+[32m+[m[32m                .HasPrecision(18, 2); // 18 dígitos totales, 2 decimales para precios[m
+[32m+[m
+[32m+[m[32m            // Configurar precision para la propiedad PricePerKm[m
+[32m+[m[32m            modelBuilder.Entity<PackageLoad>()[m
+[32m+[m[32m                .Property(pl => pl.PricePerKm)[m
+[32m+[m[32m                .HasPrecision(10, 2); // 10 dígitos totales, 2 decimales para precios por km[m
+[32m+[m
+[32m+[m[32m            // Configurar precision para la propiedad CargoWeight[m
+[32m+[m[32m            modelBuilder.Entity<PackageLoad>()[m
+[32m+[m[32m                .Property(pl => pl.CargoWeight)[m
+[32m+[m[32m                .HasPrecision(10, 2); // 10 dígitos totales, 2 decimales para peso en kg[m
+[32m+[m
+[32m+[m[32m            // Configurar precision para la propiedad CargoVolume[m
+[32m+[m[32m            modelBuilder.Entity<PackageLoad>()[m
+[32m+[m[32m                .Property(pl => pl.CargoVolume)[m
+[32m+[m[32m                .HasPrecision(10, 3); // 10 dígitos totales, 3 decimales para volumen en m³[m
+[32m+[m
+[32m+[m[32m            // Configurar precision para la propiedad CargoValue[m
+[32m+[m[32m            modelBuilder.Entity<PackageLoad>()[m
+[32m+[m[32m                .Property(pl => pl.CargoValue)[m
+[32m+[m[32m                .HasPrecision(18, 2); // 18 dígitos totales, 2 decimales para valor monetario[m
+[32m+[m
+[32m+[m[32m            // Configurar precision para la propiedad TotalDistance[m
+[32m+[m[32m            modelBuilder.Entity<RouteOptimization>()[m
+[32m+[m[32m                .Property(pl => pl.TotalDistance)[m
+[32m+[m[32m                .HasPrecision(10, 2); // 10 dígitos totales, 2 decimales para distancias[m
+[32m+[m
+[32m+[m

@@ -8,8 +8,11 @@ namespace CargoApi.Infrastructure.Repositories
 {
     public class VehicleRepository : Repository<Vehicle>, IVehicleRepository
     {
+        private readonly ApplicationDbContext _context;
+
         public VehicleRepository(ApplicationDbContext context) : base(context)
         {
+            _context = context;
         }
 
         // Obtener vehiculo por Id cond detalles del conducto y usuario
@@ -19,6 +22,14 @@ namespace CargoApi.Infrastructure.Repositories
                 .Include(v => v.Driver)
                 .ThenInclude(d => d.User)
                 .FirstOrDefaultAsync(v => v.Id == id);
+        }
+
+        public async Task<IEnumerable<Vehicle>> GetAllVehiclesWithDetailsAsync()
+        {
+            return await _context.Vehicles
+                .Include(v => v.Driver)
+                .ThenInclude(d => d.User)
+                .ToListAsync();
         }
 
         // Obtener vehiculos por id del conductor

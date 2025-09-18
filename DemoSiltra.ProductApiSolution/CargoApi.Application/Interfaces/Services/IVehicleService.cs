@@ -8,7 +8,7 @@ namespace CargoApi.Application.Interfaces.Services
     {
         Task<VehicleResponseDto> GetByIdAsync(int id);
         Task<Vehicle> GetWithDetailsAsync(int id);
-        Task<IEnumerable<VehicleResponseDto>> GetAllAsync();
+        Task<IEnumerable<VehicleResponseDto>> GetAllVehiclesWithDetailsAsync();
         Task<IEnumerable<VehicleResponseDto>> GetByDriverIdAsync(int driverId);
         Task<IEnumerable<VehicleResponseDto>> GetByOperationalStatusAsync(OperationalStatus status);
         Task<VehicleResponseDto> UpdateOperationalStatusAsync(int id, OperationalStatus status);

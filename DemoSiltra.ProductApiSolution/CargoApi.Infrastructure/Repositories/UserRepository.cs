@@ -19,9 +19,6 @@ namespace CargoApi.Infrastructure.Repositories
             var user = await _context.DataUsers
                 .FirstOrDefaultAsync(u => u.ExternalUserId == externalId);
 
-            if (user == null)
-                throw new KeyNotFoundException($"No se encontró un conductor con el ID {externalId}");
-
             return user;
         }
 

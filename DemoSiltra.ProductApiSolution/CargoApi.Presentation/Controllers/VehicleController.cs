@@ -54,7 +54,7 @@ namespace CargoApi.Presentation.Controllers
         {
             try
             {
-                var vehicles = await _vehicleService.GetAllAsync();
+                var vehicles = await _vehicleService.GetAllVehiclesWithDetailsAsync();
                 return Ok(vehicles);
             }
             catch (Exception ex)

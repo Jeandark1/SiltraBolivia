@@ -44,9 +44,9 @@ namespace CargoApi.Application.Services
         }
 
         // Obtener todos los vehiculos
-        public async Task<IEnumerable<VehicleResponseDto>> GetAllAsync()
+        public async Task<IEnumerable<VehicleResponseDto>> GetAllVehiclesWithDetailsAsync()
         {
-            var vehicles = await _vehicleRepository.GetAllAsync();
+            var vehicles = await _vehicleRepository.GetAllVehiclesWithDetailsAsync();
             return _mapper.Map<IEnumerable<VehicleResponseDto>>(vehicles);
         }
 

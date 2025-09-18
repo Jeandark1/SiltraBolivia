@@ -1,3 +1,4 @@
+using CargoApi.Application.DTOs;
 using CargoApi.Domain.Entities;
 using static CargoApi.Domain.Enums.VehicleEnums;
 
@@ -7,6 +8,7 @@ namespace CargoApi.Application.Interfaces.Repositories
     {
         Task<Vehicle> GetWithDetailsAsync(int id);
         Task<IEnumerable<Vehicle>> GetByDriverIdAsync(int driverId);
+        Task<IEnumerable<Vehicle>> GetAllVehiclesWithDetailsAsync();
         Task<IEnumerable<Vehicle>> GetByOperationalStatusAsync(OperationalStatus status);
         Task<Vehicle> GetByLicensePlateAsync(string licensePlate);
         Task<Vehicle> GetByChassisNumberAsync(string chassisNumber);

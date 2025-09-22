@@ -23,6 +23,11 @@ namespace CargoApi.Presentation.Controllers
         /// <summary>
         /// Obtiene un representante legal por su ID.
         /// </summary>
+        /// <param name="id">ID del representante legal.</param>
+        /// <returns>El representante legal encontrado.</returns>
+        /// <response code="200">Retorna el representante legal solicitado.</response>
+        /// <response code="404">Si no se encuentra el representante.</response>
+        /// <response code="500">Error interno del servidor.</response>
         [HttpGet("{id}")]
         public async Task<ActionResult<CompanyLegalRepresentativeResponseDto>> GetById(int id)
         {
@@ -45,6 +50,9 @@ namespace CargoApi.Presentation.Controllers
         /// <summary>
         /// Obtiene todos los representantes legales.
         /// </summary>
+        /// <returns>Lista de representantes legales registrados.</returns>
+        /// <response code="200">Retorna todos los representantes legales.</response>
+        /// <response code="500">Error interno del servidor.</response>
         [HttpGet]
         public async Task<ActionResult<IEnumerable<CompanyLegalRepresentativeResponseDto>>> GetAll()
         {
@@ -62,6 +70,10 @@ namespace CargoApi.Presentation.Controllers
         /// <summary>
         /// Obtiene representantes legales por ID de empresa.
         /// </summary>
+        /// <param name="companyId">ID de la empresa.</param>
+        /// <returns>Lista de representantes legales asociados a la empresa.</returns>
+        /// <response code="200">Retorna los representantes de la empresa.</response>
+        /// <response code="500">Error interno del servidor.</response>
         [HttpGet("company/{companyId}")]
         public async Task<ActionResult<IEnumerable<CompanyLegalRepresentativeResponseDto>>> GetByCompanyId(int companyId)
         {
@@ -79,6 +91,11 @@ namespace CargoApi.Presentation.Controllers
         /// <summary>
         /// Crea un nuevo representante legal.
         /// </summary>
+        /// <param name="dto">Datos del representante legal a crear.</param>
+        /// <returns>El representante legal creado.</returns>
+        /// <response code="201">Representante legal creado correctamente.</response>
+        /// <response code="400">Error de validación en los datos enviados.</response>
+        /// <response code="500">Error interno del servidor.</response>
         [HttpPost]
         public async Task<ActionResult<CompanyLegalRepresentativeResponseDto>> Create([FromBody] CreateCompanyLegalRepresentativeRequestDto dto)
         {
@@ -101,6 +118,13 @@ namespace CargoApi.Presentation.Controllers
         /// <summary>
         /// Actualiza un representante legal existente.
         /// </summary>
+        /// <param name="id">ID del representante legal a actualizar.</param>
+        /// <param name="dto">Datos actualizados del representante.</param>
+        /// <returns>El representante legal actualizado.</returns>
+        /// <response code="200">Representante actualizado correctamente.</response>
+        /// <response code="400">Error de validación en los datos enviados.</response>
+        /// <response code="404">Si el representante no existe.</response>
+        /// <response code="500">Error interno del servidor.</response>
         [HttpPut("{id}")]
         public async Task<ActionResult<CompanyLegalRepresentativeResponseDto>> Update(int id, [FromBody] UpdateCompanyLegalRepresentativeRequestDto dto)
         {
@@ -128,6 +152,11 @@ namespace CargoApi.Presentation.Controllers
         /// <summary>
         /// Elimina un representante legal por su ID.
         /// </summary>
+        /// <param name="id">ID del representante legal a eliminar.</param>
+        /// <returns>Confirmación de eliminación.</returns>
+        /// <response code="204">Representante eliminado correctamente.</response>
+        /// <response code="404">Si el representante no existe.</response>
+        /// <response code="500">Error interno del servidor.</response>
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
@@ -150,6 +179,10 @@ namespace CargoApi.Presentation.Controllers
         /// <summary>
         /// Obtiene representantes legales activos por ID de empresa.
         /// </summary>
+        /// <param name="companyId">ID de la empresa.</param>
+        /// <returns>Lista de representantes legales activos de la empresa.</returns>
+        /// <response code="200">Retorna los representantes activos de la empresa.</response>
+        /// <response code="500">Error interno del servidor.</response>
         [HttpGet("company/{companyId}/active")]
         public async Task<ActionResult<IEnumerable<CompanyLegalRepresentativeResponseDto>>> GetActiveByCompanyId(int companyId)
         {
@@ -167,6 +200,11 @@ namespace CargoApi.Presentation.Controllers
         /// <summary>
         /// Obtiene el representante legal principal por ID de empresa.
         /// </summary>
+        /// <param name="companyId">ID de la empresa.</param>
+        /// <returns>Representante legal principal de la empresa.</returns>
+        /// <response code="200">Retorna el representante principal.</response>
+        /// <response code="404">Si no existe representante principal para la empresa.</response>
+        /// <response code="500">Error interno del servidor.</response>
         [HttpGet("company/{companyId}/primary")]
         public async Task<ActionResult<CompanyLegalRepresentativeResponseDto>> GetPrimaryByCompanyId(int companyId)
         {

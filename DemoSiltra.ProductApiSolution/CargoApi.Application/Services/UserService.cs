@@ -101,7 +101,7 @@ namespace CargoApi.Application.Services
             // Verificar si el usuario ya existe
             var existingUser = await _userRepository.GetByExternalIdAsync(userDto.ExternalUserId);
             if (existingUser != null)
-                throw new InvalidOperationException("El usuario ya existe");
+                throw new InvalidOperationException("El usuario esterno ya existe");
 
             var user = _mapper.Map<DataUser>(userDto);
             user.GeneralStatus = UserStatus.Pendiente;
@@ -206,6 +206,7 @@ namespace CargoApi.Application.Services
 
 
             //user.GeneralStatus = UserStatus.Pendiente;
+            user.UserType = GetUserTypeFromString(userType);
             // Setear información de auditoría
             var currentUserId = _currentUserService.GetCurrentUserId();
             user.UserModification = currentUserId;

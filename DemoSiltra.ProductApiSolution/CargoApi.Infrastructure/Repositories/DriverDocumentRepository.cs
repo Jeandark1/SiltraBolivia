@@ -16,7 +16,9 @@ namespace CargoApi.Infrastructure.Repositories
 
         public async Task<IEnumerable<DriverDocument>> GetAllAsync()
         {
-            return await _dbSet.ToListAsync();
+            var result = await _context.DriverDocuments.ToListAsync();
+            // Si result es una lista vacía, no es null
+            return result;
         }
 
         public async Task<IEnumerable<DriverDocument>> GetByDriverIdAsync(int driverId)

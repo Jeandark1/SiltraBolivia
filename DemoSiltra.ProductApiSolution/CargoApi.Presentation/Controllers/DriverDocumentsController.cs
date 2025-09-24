@@ -55,11 +55,23 @@ namespace CargoApi.Presentation.Controllers
         /// Retorna la lista completa de documentos de todos los conductores registrados en el sistema.
         /// </remarks>
         /// <response code="200">Listado de documentos</response>
+        /// <response code="404">No se encontraron documentos registrados</response>
+        /// <response code="500">Error interno del servidor</response>
         [HttpGet]
         public async Task<ActionResult<ApiResponse<IEnumerable<DriverDocumentResponseDto>>>> GetAll()
         {
-            var docs = await _service.GetAllAsync();
-            return Ok(ApiResponse<IEnumerable<DriverDocumentResponseDto>>.SuccessResponse("Documentos obtenidos correctamente", docs));
+            try
+            {
+                var docs = await _service.GetAllAsync();
+                
+                return Ok(ApiResponse<IEnumerable<DriverDocumentResponseDto>>.SuccessResponse("Documentos obtenidos correctamente", docs));
+            }
+            catch(Exception ex)
+            {
+                _logger.LogError(ex, "Error al obtener todos los documentos");
+                return StatusCode(500, "Error interno del servidor");
+            }
+            
         }
         /// <summary>
         /// Obtiene todos los documentos asociados a un conductor específico.
@@ -78,6 +90,22 @@ namespace CargoApi.Presentation.Controllers
         /// Crea un nuevo documento de conductor.
         /// </summary>
         /// <param name="dto">Datos del documento a registrar</param>
+        /// <remarks>
+        /// <h2>Ejemplos de uso:</h2>
+        /// <h3>1. Registro de Documento de Vehiculo:</h3>
+        /// <code>
+        /// POST 
+        /// {
+        ///     "driverId": 1,
+        ///     "documentType": "1",
+        ///     "documentName": "Licencia de Conducir",
+        ///     "documentDescription": "Licencia tipo A",
+        ///     "filePath": "/documents/driver1/licencia.pdf",
+        ///     "mimeType": "application/pdf",
+        ///      "expiryDate": "2025-12-31"
+        /// }
+        /// </code>
+        /// </remarks>
         /// <response code="201">Documento creado correctamente</response>
         /// <response code="400">Error de validación en los datos</response>
         /// <response code="500">Error interno del servidor</response>

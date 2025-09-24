@@ -7,6 +7,7 @@ using CargoApi.Domain.Interfaces;
 using CargoApi.Domain.Interfaces.Services;
 using static CargoApi.Domain.Enums.UserEnums;
 using static CargoApi.Domain.Enums.DocumentEnums;
+using Microsoft.AspNetCore.Mvc;
 
 namespace CargoApi.Application.Services
 {
@@ -34,6 +35,10 @@ namespace CargoApi.Application.Services
         public async Task<IEnumerable<DriverDocumentResponseDto>> GetAllAsync()
         {
             var docs = await _repository.GetAllAsync();
+            if (docs == null)
+            {
+                throw new KeyNotFoundException($"Documentos: {docs}");
+            }
             return _mapper.Map<IEnumerable<DriverDocumentResponseDto>>(docs);
         }
 
@@ -51,7 +56,7 @@ namespace CargoApi.Application.Services
             var document = new DriverDocument
             {
                 DriverId = dto.DriverId,
-                DocumentType = ParseDocumentType(dto.DocumentType),
+                DocumentType = dto.DocumentType,
                 DocumentName = dto.DocumentName,
                 DocumentDescription = dto.DocumentDescription,
                 FilePath = dto.FilePath,

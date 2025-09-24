@@ -73,6 +73,22 @@ namespace CargoApi.Presentation.Controllers
         /// Crea un nuevo documento de empresa.
         /// </summary>
         /// <param name="dto">Datos del nuevo documento.</param>
+        /// <remarks>
+        /// <h2>Ejemplos de uso:</h2>
+        /// <h3>1. Registro del Documento de una Compañia:</h3>
+        /// <code>
+        /// POST 
+        /// {
+        ///     "companyId": 1,
+        ///     "documentType": "[CertificadoOperadorTransportePublico, PoderLegal]",
+        ///     "documentName": "Nombre del documento",
+        ///     "documentDescription": "Descripcion general del documento de la empresa",
+        ///     "filePath": "/documents/Compani1/PoderLegal.pdf",
+        ///     "mimeType": "application/pdf",
+        ///     "expiryDate": "2025-09-24T15:06:43.560Z"
+        /// }
+        /// </code>
+        /// </remarks>
         /// <returns>Documento creado.</returns>
         /// <response code="201">Documento creado exitosamente.</response>
         /// <response code="500">Error interno del servidor.</response>

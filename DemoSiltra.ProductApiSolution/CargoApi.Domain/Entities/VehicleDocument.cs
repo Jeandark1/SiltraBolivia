@@ -1,5 +1,4 @@
-﻿
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using static CargoApi.Domain.Enums.DocumentEnums;
 using static CargoApi.Domain.Enums.UserEnums;
@@ -15,18 +14,18 @@ namespace CargoApi.Domain.Entities
 
         [Required]
         [MaxLength(200)]
-        public string DocumentName { get; set; }
+        public required string DocumentName { get; set; }
 
         [MaxLength(500)]
         public string? DocumentDescription { get; set; }
 
         [Required]
         [MaxLength(500)]
-        public string FilePath { get; set; }
+        public required string FilePath { get; set; }
 
         [Required]
         [MaxLength(100)]
-        public string MimeType { get; set; }
+        public required string MimeType { get; set; }
 
         // Fecha de subida
         public DateTime UploadDate { get; set; } = DateTime.UtcNow;
@@ -48,9 +47,9 @@ namespace CargoApi.Domain.Entities
         public bool IsVerified { get; set; } = false;
         // Navegación
         [ForeignKey("VehicleId")]
-        public virtual Vehicle Vehicle { get; set; }
+        public virtual Vehicle? Vehicle { get; set; }
 
         [ForeignKey("VerifiedById")]
-        public virtual DataUser VerifiedBy { get; set; }
+        public virtual DataUser? VerifiedBy { get; set; }
     }
 }

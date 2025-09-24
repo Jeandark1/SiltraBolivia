@@ -17,14 +17,14 @@ namespace CargoApi.Domain.Entities
 
         [Required]
         [MaxLength(200)]
-        public string DocumentName { get; set; }
+        public required string DocumentName { get; set; }
 
         [MaxLength(500)]
         public string? DocumentDescription { get; set; }
 
         [Required]
         [MaxLength(500)]
-        public string FilePath { get; set; }
+        public required string FilePath { get; set; }
 
         [Required]
         [MaxLength(100)]
@@ -49,9 +49,9 @@ namespace CargoApi.Domain.Entities
 
         // Navegación
         [ForeignKey("DriverId")]
-        public virtual Driver Driver { get; set; }
+        public virtual Driver? Driver { get; set; }
 
         [ForeignKey("VerifiedById")]
-        public virtual DataUser VerifiedBy { get; set; }
+        public virtual DataUser? VerifiedBy { get; set; }
     }
 }

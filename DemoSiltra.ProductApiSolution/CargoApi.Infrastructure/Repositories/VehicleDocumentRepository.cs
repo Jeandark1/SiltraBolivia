@@ -30,8 +30,10 @@ namespace CargoApi.Infrastructure.Repositories
             return await _dbSet
                 .Include(vd => vd.Vehicle)
                 .Include(vd => vd.VerifiedBy)
+                    .ThenInclude(v => v.Driver)
                 .FirstOrDefaultAsync(vd => vd.Id == id);
         }
+
 
         public async Task<bool> SoftDeleteAsync(int id)
         {

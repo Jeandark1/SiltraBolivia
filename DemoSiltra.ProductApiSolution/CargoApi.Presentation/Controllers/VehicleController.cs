@@ -206,7 +206,14 @@ namespace CargoApi.Presentation.Controllers
                 return StatusCode(500, "Error interno del servidor");
             }
         }
-        
+
+        /// <summary>
+        /// Obtiene vehículos filtrados por su tipo de vehículo
+        /// </summary>
+        /// <param name="vehicleType">Tipo de Vehiculo (Camion, Camioneta, Moto, Minibus) </param>
+        /// <response code="200">Tipos de vehiculos encontrados</response>
+        /// <response code="404">No se encontró vehículo de ese tipo</response>
+        /// <response code="500">Error interno del servidor</response>
         [HttpGet("Vehicle-Type/{vehicleType}")]
         public async Task<ActionResult<VehicleResponseDto>> GetAllVehiclesByType(VehicleType vehicleType)
         {
@@ -229,6 +236,40 @@ namespace CargoApi.Presentation.Controllers
         /// Crea un nuevo vehículo.
         /// </summary>
         /// <param name="dto">Datos del vehículo a registrar</param>
+        /// <remarks>
+        /// <h2>Ejemplos de uso:</h2>
+        /// <h3>1. Registro de Vehiculo:</h3>
+        /// <code>
+        /// POST 
+        /// {
+        ///     "driverId": 2,
+        ///     "vehicleType" : "Camioneta",
+        ///     "brand" : "Susuki",
+        ///     "model" : "Vitara",
+        ///     "year" : 2018,
+        ///     "color" : "rojo"
+        ///     "licensePlate" : "ACB2134"
+        ///     "chassisNumber" : "ASDF23SFS323SSF"
+        ///     "passengerCapacity" : 5,
+        ///     "cargoCapacity" : 0,
+        ///     "cargoVolume" : 0,
+        ///     "operationalStatus" : "Disponible",
+        ///     "currentLatitude" : 0
+        ///     "currentLongitude" : 0,
+        ///     "lastLocationUpdate" : "2025-09-13T12:44:50.707Z"
+        ///     "estimatedAvailabityTime" : "2025-09-13T12:44:50.707Z"
+        ///     "currentRoute" : "",
+        ///     "scheduledDestination" : "",
+        ///     "rentalRatePerHour" : 0,
+        ///     "rentalRatePerKm" : 0,
+        ///     "isAvailableForRental" : true,
+        ///     "maintenanceNotes" : ""
+        ///     "lastMaintenanceDate" : "2025-09-13T12:44:50.707Z"
+        ///     "ownerType" : "Propio",
+        ///     "isActive" : true
+        /// }
+        /// </code>
+        /// </remarks>
         /// <response code="201">Vehículo creado correctamente</response>
         /// <response code="400">Datos inválidos o duplicados</response>
         /// <response code="500">Error interno del servidor</response>

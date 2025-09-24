@@ -28,7 +28,7 @@ namespace CargoApi.Presentation.Controllers
         /// <remarks>
         /// Retorna la informacion detallada de un documento especifico asociado a un vehiculo 
         /// </remarks>
-        /// <param name="id">ID uni del documento</param>
+        /// <param name="id">ID unico del documento</param>
         /// <response code="200">Documento encontrado</response>
         /// <response code="404">Documento no existente</response>
         /// <response code="500">Error interno del servidor</response>
@@ -129,6 +129,7 @@ namespace CargoApi.Presentation.Controllers
         /// </summary>
         /// <param name="id">ID del documento</param>
         /// <param name="dto">Datos actualizados del documento</param>
+        /// 
         /// <response code="200">Documento actualizado correctamente</response>
         /// <response code="404">Documento no encontrado</response>
         /// <response code="400">Datos inválidos</response>

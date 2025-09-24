@@ -92,6 +92,23 @@ namespace CargoApi.Presentation.Controllers
         /// Crea un nuevo representante legal.
         /// </summary>
         /// <param name="dto">Datos del representante legal a crear.</param>
+        /// <remarks>
+        /// <h2>Ejemplos de uso:</h2>
+        /// <h3>1. Registro del representante legal:</h3>
+        /// <code>
+        /// POST 
+        /// {
+        ///    "companyId": 1,
+        ///    "fullName": "Juan Perez Mamani",
+        ///    "identityNumber": "1234567",
+        ///    "position": "CEO/CTO/ODO",
+        ///    "contactPhone": "987654321",
+        ///    "contactEmail": "user@example.com",
+        ///    "isPrimary": true,
+        ///    "isActive": true
+        /// }
+        /// </code>
+        /// </remarks>
         /// <returns>El representante legal creado.</returns>
         /// <response code="201">Representante legal creado correctamente.</response>
         /// <response code="400">Error de validación en los datos enviados.</response>

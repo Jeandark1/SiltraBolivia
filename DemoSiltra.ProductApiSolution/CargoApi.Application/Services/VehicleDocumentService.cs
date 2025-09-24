@@ -46,7 +46,7 @@ namespace CargoApi.Application.Services
             var document = new VehicleDocument
             {
                 VehicleId = dto.VehicleId,
-                DocumentType = ParseDocumentType(dto.DocumentType),
+                DocumentType = dto.DocumentType,
                 DocumentName = dto.DocumentName,
                 DocumentDescription = dto.DocumentDescription,
                 FilePath = dto.FilePath,
@@ -88,21 +88,6 @@ namespace CargoApi.Application.Services
             var success = await _repository.SoftDeleteAsync(id);
             if (!success)
                 throw new KeyNotFoundException($"Documento de vehículo con ID {id} no encontrado");
-        }
-
-        private DocumentTypeVehicle ParseDocumentType(string documentType)
-        {
-            if (int.TryParse(documentType, out int numericValue))
-            {
-                return (DocumentTypeVehicle)numericValue;
-            }
-
-            if (Enum.TryParse<DocumentTypeVehicle>(documentType, true, out var enumValue))
-            {
-                return enumValue;
-            }
-
-            throw new ArgumentException($"Tipo de documento inválido: {documentType}");
         }
 
     }

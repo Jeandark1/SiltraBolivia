@@ -1,3 +1,5 @@
+using static CargoApi.Domain.Enums.DocumentEnums;
+using static CargoApi.Domain.Enums.UserEnums;
 using System.ComponentModel.DataAnnotations;
 
 namespace CargoApi.Application.DTOs
@@ -5,21 +7,17 @@ namespace CargoApi.Application.DTOs
     // DTO para crear un nuevo documento de la empresa
     public class CreateCompanyDocumentRequestDto
     {
-        [Required]
-        public int CompanyId { get; set; }
+        [Required] public int CompanyId { get; set; }
 
-        [Required]
-        public string DocumentType { get; set; }
+        [Required] public DocumentTypeCompany DocumentType { get; set; }
 
-        [Required]
-        public string DocumentName { get; set; }
+        [Required] public required string DocumentName { get; set; }
 
-        public string DocumentDescription { get; set; }
+        public string? DocumentDescription { get; set; }
 
-        public string FilePath { get; set; }
+        public string? FilePath { get; set; }
 
-        [Required]
-        public string MimeType { get; set; }
+        [Required] public required string MimeType { get; set; }
 
         public DateTime? ExpiryDate { get; set; }
     }
@@ -27,13 +25,13 @@ namespace CargoApi.Application.DTOs
     // DTO para actualizar un documento de la empresa
     public class UpdateCompanyDocumentRequestDto
     {
-        public string DocumentName { get; set; }
+        public string? DocumentName { get; set; }
 
-        public string DocumentDescription { get; set; }
+        public string? DocumentDescription { get; set; }
 
-        public string FilePath { get; set; }
+        public string? FilePath { get; set; }
 
-        public string MimeType { get; set; }
+        public string? MimeType { get; set; }
 
         public DateTime? ExpiryDate { get; set; }
 
@@ -49,17 +47,17 @@ namespace CargoApi.Application.DTOs
 
         public int CompanyId { get; set; }
 
-        public string CompanyName { get; set; }
+        public string? CompanyName { get; set; }
 
-        public string DocumentType { get; set; }
+        public string? DocumentType { get; set; }
 
-        public string DocumentName { get; set; }
+        public string? DocumentName { get; set; }
 
-        public string DocumentDescription { get; set; }
+        public string? DocumentDescription { get; set; }
 
-        public string FilePath { get; set; }
+        public string? FilePath { get; set; }
 
-        public string MimeType { get; set; }
+        public string? MimeType { get; set; }
 
         public DateTime UploadDate { get; set; }
 
@@ -69,10 +67,10 @@ namespace CargoApi.Application.DTOs
 
         public int? VerifiedById { get; set; }
 
-        public string VerifiedByName { get; set; }
+        public string? VerifiedByName { get; set; }
 
-        public string VerificationStatus { get; set; }
+        public VerificationStatus VerificationStatus { get; set; }
 
-        public string RejectionReason { get; set; }
+        public string? RejectionReason { get; set; }
     }
 }

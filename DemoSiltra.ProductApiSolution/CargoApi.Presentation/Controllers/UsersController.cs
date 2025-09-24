@@ -10,6 +10,10 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace CargoApi.Presentation.Controllers
 {
+
+    /// <summary>
+    /// Controlador para la gestión de usuarios del sistema
+    /// </summary>
     [ApiController]
     [Route("api/[controller]")]
     public class UsersController : ControllerBase
@@ -26,7 +30,22 @@ namespace CargoApi.Presentation.Controllers
         /// <summary>
         /// Obtiene un usuario por su ID
         /// </summary>
+        /// <param name="id">ID del usuario</param>
+        /// <returns>Información completa del usuario</returns>
+        /// <remarks>
+        /// Este endpoint devuelve la información completa del usuario, incluyendo detalles adicionales. 
+        /// </remarks>
+        /// <response code="200">Usuario encontrado exitosamente</response>
+        /// <response code="404">Usuario no encontrado</response>
+        /// <response code="500">Error interno del servidor</response>
+        /// 
+        /// <example>
+        /// GET /api/Users/1
+        /// </example>
         [HttpGet("{id}")]
+        [ProducesResponseType(typeof(ApiResponse<UserResponseDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<ApiResponse<UserResponseDto>>> GetUserById(int id)
         {
             try
@@ -49,7 +68,20 @@ namespace CargoApi.Presentation.Controllers
         /// <summary>
         /// Obtiene un usuario por su email
         /// </summary>
+        /// <param name="email">Email del usuario</param>
+        /// <returns>Información del usuario</returns>
+        /// <remarks> Este endpoint devuelve la información del usuario basado en su email.</remarks>
+        /// <response code="200">Usuario encontrado exitosamente</response>
+        /// <response code="404">Usuario no encontrado</response>
+        /// <response code="500">Error interno del servidor</response>
+        /// <example>
+        /// GET /api/Users/email/juan.perez@email.com
+        /// </example>
+
         [HttpGet("email/{email}")]
+        [ProducesResponseType(typeof(ApiResponse<UserResponseDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<ApiResponse<UserResponseDto>>> GetUserByEmail(string email)
         {
             try
@@ -70,9 +102,18 @@ namespace CargoApi.Presentation.Controllers
         }
 
         /// <summary>
-        /// Obtiene todos los usuarios con detalles
+        /// Obtiene todos los usuarios con detalles completos
         /// </summary>
+        /// <returns>Lista de todos los usuarios</returns>
+        /// <remarks> Este endpoint devuelve una lista de todos los usuarios con su información completa.</remarks>
+        /// <response code="200">Usuarios obtenidos exitosamente</response>
+        /// <response code="500">Error interno del servidor</response>
+        /// <example>
+        /// GET /api/Users
+        /// </example>
         [HttpGet]
+        [ProducesResponseType(typeof(ApiResponse<IEnumerable<UserResponseDto>>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<ApiResponse<IEnumerable<UserResponseDto>>>> GetAllUsers()
         {
             try
@@ -94,9 +135,22 @@ namespace CargoApi.Presentation.Controllers
 
 
         /// <summary>
-        /// Obtiene un usuario por su External ID
+        /// Obtiene un usuario por su External ID con todos los detalles
         /// </summary>
+        /// <param name="externalId">External ID del usuario</param>
+        /// <returns>Usuario con información completa</returns>
+        /// <remarks> Este endpoint devuelve la información completa del usuario basado en su External ID.</remarks>
+        /// <response code="200">Usuario encontrado exitosamente</response>
+        /// <response code="404">Usuario no encontrado</response>
+        /// <response code="500">Error interno del servidor</response>
+        /// <example>
+        /// GET /api/Users/external/12345
+        /// </example>
+        /// 
         [HttpGet("external/{externalId}")]
+        [ProducesResponseType(typeof(ApiResponse<UserResponseDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<ApiResponse<UserResponseDto>>> GetUserByExternalWithDetailsIdAsync(int externalId)
         {
             try
@@ -118,9 +172,19 @@ namespace CargoApi.Presentation.Controllers
 
 
         /// <summary>
-        /// Obtiene usuarios por su estado general
+        /// Obtiene usuarios por estado general
         /// </summary>
+        /// <param name="status">Estado del usuario (0 = Pendiente, 1 = Activo, 2 = Inactivo, 3 = Eliminado)</param>
+        /// <returns>Lista de usuarios filtrados por estado</returns>
+        /// <remarks> Este endpoint devuelve una lista de usuarios filtrados por su estado general.</remarks>
+        /// <response code="200">Usuarios obtenidos exitosamente</response>
+        /// <response code="500">Error interno del servidor</response>
+        /// <example>
+        /// GET /api/Users/status/1
+        /// </example>
         [HttpGet("status/{status}")]
+        [ProducesResponseType(typeof(ApiResponse<IEnumerable<UserResponseDto>>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<ApiResponse<IEnumerable<UserResponseDto>>>> GetUsersByStatus(UserStatus status)
         {
             try
@@ -136,9 +200,38 @@ namespace CargoApi.Presentation.Controllers
         }
 
         /// <summary>
-        /// Crea un nuevo usuario
+        /// Crea un nuevo usuario (Fase 1 - Registro básico)
         /// </summary>
+        /// <param name="userDto">Datos del usuario a crear</param>
+        /// <returns>Usuario creado</returns>
+        /// <remarks> Este endpoint crea un nuevo usuario con los datos proporcionados. 
+        ///  
+        /// </remarks>
+        /// <response code="201">Usuario creado exitosamente</response>
+        /// <response code="400">Datos de entrada inválidos</response>
+        /// <response code="409">El usuario ya existe</response>
+        /// <response code="500">Error interno del servidor</response>
+        /// <example>
+        /// POST /api/Users
+        /// {
+        ///   "externalUserId": 12345,
+        ///   "name": "Juan",
+        ///   "fSurname": "Pérez",
+        ///   "mSurname": "Gómez",
+        ///   "email": "juan.perez@email.com",
+        ///   "phone": "+59171234567",
+        ///   "address": "Calle Falsa 123",
+        ///   "identityNumber": "1234567ABC",
+        ///   "birthDate": "1990-01-01",
+        ///  "nationality": "Boliviana",
+        ///  "position": "Gerente" 
+        /// }   el campo "position": "Gerente" (solo si es empresa) or null (si es chofer o cliente)
+        /// </example>
         [HttpPost]
+        [ProducesResponseType(typeof(ApiResponse<UserResponseDto>), StatusCodes.Status201Created)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status409Conflict)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<ApiResponse<UserResponseDto>>> CreateUser([FromBody] CreateUserRequestDto userDto)
         {
             try
@@ -162,6 +255,27 @@ namespace CargoApi.Presentation.Controllers
         /// <summary>
         /// Actualiza un usuario existente
         /// </summary>
+        /// <param name="id">ID del usuario a actualizar</param>
+        /// <param name="userDto">Datos actualizados del usuario</param>
+        /// <returns>Resultado de la operación</returns>
+        /// <remarks> Este endpoint actualiza los datos de un usuario existente con la información proporcionada. </remarks>
+        /// <response code="200">Usuario actualizado exitosamente</response>
+        /// <response code="404">Usuario no encontrado</response>
+        /// <response code="500">Error interno del servidor</response>
+        /// <example>
+        /// PUT /api/Users/1
+        /// {
+        ///   "name": "Juan",
+        ///   "fSurname": "Pérez",
+        ///   "mSurname": "Gómez",
+        ///   "email": "juan.perez@email.com",
+        ///   "phone": "+59171234567",
+        ///   "address": "Calle Falsa 123",
+        ///   "birthDate": "1990-01-01",
+        ///   "nationality": "Boliviana",
+        ///   "position": "Gerente" (solo si es empresa) or null (si es chofer o cliente)
+        /// }
+        /// </example>
         [HttpPut("{id}")]
         public async Task<ActionResult<ApiResponse>> UpdateUser(int id, [FromBody] UpdateUserRequestDto userDto)
         {
@@ -183,8 +297,17 @@ namespace CargoApi.Presentation.Controllers
         }
 
         /// <summary>
-        /// Elimina un usuario permanentemente
+        /// Elimina un usuario permanentemente (administrativo)
         /// </summary>
+        /// <param name="id">ID del usuario a eliminar</param>
+        /// <returns>Resultado de la operación</returns>
+        /// <remarks> Este endpoint elimina permanentemente un usuario del sistema. (administrador) </remarks>
+        /// <response code="200">Usuario eliminado exitosamente</response>
+        /// <response code="404">Usuario no encontrado</response>
+        /// <response code="500">Error interno del servidor</response>
+        /// <example>
+        /// DELETE /api/Users/1
+        /// </example>
         [HttpDelete("{id}")]
         public async Task<ActionResult<ApiResponse>> DeleteUser(int id)
         {
@@ -208,6 +331,15 @@ namespace CargoApi.Presentation.Controllers
         /// <summary>
         /// Elimina un usuario de forma lógica (soft delete)
         /// </summary>
+        /// <param name="id">ID del usuario</param>
+        /// <returns>Resultado de la operación</returns>
+        /// <remarks> Este endpoint marca un usuario como eliminado sin borrar sus datos de la base de datos. </remarks>
+        /// <response code="200">Usuario eliminado lógicamente</response>
+        /// <response code="404">Usuario no encontrado</response>
+        /// <response code="500">Error interno del servidor</response>
+        /// <example>
+        /// PATCH /api/Users/1/soft-delete
+        /// </example>
         [HttpPatch("{id}/soft-delete")]
         public async Task<ActionResult<ApiResponse>> SoftDeleteUser(int id)
         {
@@ -231,6 +363,17 @@ namespace CargoApi.Presentation.Controllers
         /// <summary>
         /// Cambia el estado de un usuario
         /// </summary>
+        /// <param name="id">ID del usuario</param>
+        /// <param name="status">Nuevo estado (0 = Pendiente, 1 = Activo, 2 = Inactivo, 3 = Eliminado)</param>
+        /// <returns>Resultado de la operación</returns>
+        /// <remarks> Este endpoint cambia el estado general de un usuario. </remarks>
+        /// <response code="200">Estado cambiado exitosamente</response>
+        /// <response code="404">Usuario no encontrado</response>
+        /// <response code="500">Error interno del servidor</response>
+        /// <example>
+        /// PATCH /api/Users/1/status
+        /// 1
+        /// </example>
         [HttpPatch("{id}/status")]
         public async Task<ActionResult<ApiResponse>> ChangeUserStatus(int id, [FromBody] UserStatus status)
         {
@@ -251,9 +394,54 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
-        /// <summary>
-        /// Completa el registro de un usuario según su tipo
+       /// <summary>
+        /// Completa el registro de un usuario fase2 de acuerdo su tipo ( Cliente, Chofer, Empresa) 
         /// </summary>
+        /// <param name="id">ID del usuario</param>
+        /// <param name="registrationDto">Datos para completar el registro</param>
+        /// <returns>Resultado de la operación</returns>
+        /// <remarks> Este endpoint completa el registro de un usuario existente con información adicional según su tipo (Cliente, Chofer, Empresa). </remarks>
+        /// <response code="200">Registro completado exitosamente</response>
+        /// <response code="400">Tipo de usuario inválido</response>
+        /// <response code="404">Usuario no encontrado</response>
+        /// <response code="500">Error interno del servidor</response>
+        /// <example>
+        /// POST /api/Users/1/complete-registration  (chofer)
+        /// {
+        ///   "userType": "Chofer",
+        ///   "driverType": "Independiente",
+        ///   "termsAccepted": true,
+        ///   "politicsAccepted": true,
+        ///   "licenseNumber": "LIC123456",
+        ///   "licenseCategory": "C",
+        ///   "licenseExpiry": "2025-09-12T00:20:05.231Z",
+        ///   "emergencyContactName": "María Pérez",
+        ///   "emergencyContactPhone": "+59176543210"
+        /// }
+        /// POST /api/Users/1/complete-registration  (cliente)
+        /// {
+        ///   "userType": "Cliente",   
+        ///  "termsAccepted": true,
+        ///   "politicsAccepted": true,
+        ///  }
+        /// POST /api/Users/1/complete-registration  (empresa)
+        /// {
+        ///  "userType": "Empresa",
+        ///  "termsAccepted": true,
+        ///  "politicsAccepted": true,
+        ///  "companyName": "pepsi",
+        ///  "comercialName": "pepsi",
+        ///  "nitId": "3215645465",
+        ///  "seprecRegistration": "dolaricjnses",
+        ///  "companyType": "entregas",
+        ///  "mainActivity": "refrescos",
+        ///  "legalAddress": "av siempre viva",
+        ///  "operatingCities": "la paz, cochabamba, santa cruz",
+        ///  "officePhone": "879651",
+        ///  "corporateEmail": "pepsi@gmail.com",
+        ///  "website": "pepsi.com"
+        /// }
+        /// </example>
         [HttpPost("{id}/complete-registration")]
         
         public async Task<ActionResult<ApiResponse>> CompleteRegistration(int id, [FromBody] CompleteRegistrationRequestDto registrationDto)
@@ -280,12 +468,26 @@ namespace CargoApi.Presentation.Controllers
                 return StatusCode(500, ApiResponse.ErrorResponse("Error interno del servidor"));
             }
         }
-        
+
 
         /// <summary>
-        /// Cambia el estado de un usuario
+        /// Cambia el tipo de usuario
         /// </summary>
+        /// <param name="id">ID del usuario</param>
+        /// <param name="userType">Nuevo tipo de usuario (0 = Indefinido, 1 = Cliente, 2 = Chofer, 3 = Empresa)</param>
+        /// <returns>Resultado de la operación</returns>
+        /// <remarks> Este endpoint cambia el tipo de un usuario existente. </remarks>
+        /// <response code="200">Tipo de usuario cambiado exitosamente</response>
+        /// <response code="404">Usuario no encontrado</response>
+        /// <response code="500">Error interno del servidor</response>
+        /// <example>
+        /// PATCH /api/Users/1/usertype
+        /// 2
+        /// </example>
         [HttpPatch("{id}/usertype")]  
+        [ProducesResponseType(typeof(ApiResponse<UserResponseDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<ApiResponse>> updateUserType(int id, [FromBody] UserType userType)
         {
             try

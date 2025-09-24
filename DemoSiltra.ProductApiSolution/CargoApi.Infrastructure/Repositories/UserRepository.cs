@@ -16,10 +16,8 @@ namespace CargoApi.Infrastructure.Repositories
 
         public async Task<DataUser> GetByExternalIdAsync(int externalId)
         {
-            var user = await _context.DataUsers
-                .FirstOrDefaultAsync(u => u.ExternalUserId == externalId);
-
-            return user;
+            return await _context.DataUsers
+                .FirstOrDefaultAsync(u => u.ExternalUserId == externalId);        
         }
 
         public async Task<DataUser> GetByEmailAsync(string email)

@@ -9,6 +9,13 @@ using static CargoApi.Domain.Enums.DocumentEnums;
 
 namespace CargoApi.Presentation.Controllers
 {
+    /// <summary>
+    /// Endpoints para gestionar el catálogo de Documentos de Vehículos.
+    /// </summary>
+    /// <remarks>
+    /// Incluye operaciones de creación, actualización, eliminación, filtros de tipo de documentos.
+    /// (RUAT, TituloPropiedad, CartaAlguiler, SOAT, ITV, PolizaSeguro, Fotografias, Otro).
+    /// </remarks>
     [ApiController]
     [Route("api/[controller]")]
     public class VehicleDocumentController : ControllerBase

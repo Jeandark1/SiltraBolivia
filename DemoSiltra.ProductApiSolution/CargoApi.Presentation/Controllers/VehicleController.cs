@@ -9,6 +9,13 @@ using static CargoApi.Domain.Enums.VehicleEnums;
 
 namespace CargoApi.Presentation.Controllers
 {
+    /// <summary>
+    /// Endpoints para gestionar el catálogo de vehículos.
+    /// </summary>
+    /// <remarks>
+    /// Incluye operaciones de creación, actualización, eliminación y filtrado por distintos criterios
+    /// (placa, chasis, capacidad, tipo de vehículo, etc.).
+    /// </remarks>
     [ApiController]
     [Route("api/[controller]")]
     public class VehiclesController : ControllerBase

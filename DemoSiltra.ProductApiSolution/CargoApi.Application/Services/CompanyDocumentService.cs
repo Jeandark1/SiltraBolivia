@@ -51,7 +51,7 @@ namespace CargoApi.Application.Services
             var document = new CompanyDocument
             {
                 CompanyId = dto.CompanyId,
-                DocumentType = ParseDocumentType(dto.DocumentType),
+                DocumentType = dto.DocumentType,
                 DocumentName = dto.DocumentName,
                 DocumentDescription = dto.DocumentDescription,
                 UserRegistry = "system",

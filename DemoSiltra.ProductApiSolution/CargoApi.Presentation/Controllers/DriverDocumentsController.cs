@@ -9,6 +9,13 @@ using static CargoApi.Domain.Enums.UserEnums;
 
 namespace CargoApi.Presentation.Controllers
 {
+    /// <summary>
+    /// Endpoints para gestionar el catálogo de documentos de conductores.
+    /// </summary>
+    /// <remarks>
+    /// Incluye operaciones de creación, actualización, eliminación y filtrado por distintos criterios.
+    /// (CI, LicenciaConducir, CurriculumVitae, Formulario, FotografiaPerfil, Otro.).
+    /// </remarks>
     [ApiController]
     [Route("api/[controller]")]
 

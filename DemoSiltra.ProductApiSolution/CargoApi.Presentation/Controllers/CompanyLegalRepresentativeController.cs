@@ -9,6 +9,7 @@ using static CargoApi.Domain.Enums.UserEnums;
 
 namespace CargoApi.Presentation.Controllers
 {
+    [ApiController]
     [Route("[controller]")]
     public class CompanyLegalRepresentativeController : Controller
     {

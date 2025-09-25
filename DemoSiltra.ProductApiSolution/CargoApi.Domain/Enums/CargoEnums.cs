@@ -6,7 +6,7 @@ namespace CargoApi.Domain.Enums
         // Domain/Enums/CargoEnums.cs
         public enum StatusCargo
         {
-            Reservado, EnProceso, Terminado, Cancelado
+            Iniciado, Reservado, EnProceso, Terminado, Cancelado
         }
 
     }

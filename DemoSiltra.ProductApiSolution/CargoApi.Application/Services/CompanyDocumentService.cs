@@ -92,7 +92,7 @@ namespace CargoApi.Application.Services
             if (!success)
                 throw new KeyNotFoundException($"Documento con ID {id} no encontrado");
         }
-        
+
         // Método auxiliar para convertir string a enum
         private DocumentTypeCompany ParseDocumentType(string documentType)
         {
@@ -100,7 +100,7 @@ namespace CargoApi.Application.Services
             {
                 return (DocumentTypeCompany)numericValue;
             }
-            
+
             if (Enum.TryParse<DocumentTypeCompany>(documentType, true, out var enumValue))
             {
                 return enumValue;
@@ -108,5 +108,75 @@ namespace CargoApi.Application.Services
 
             throw new ArgumentException($"Tipo de documento inválido: {documentType}");
         }
+        
+        public async Task UpdateVerificationStatusAsync(int id, UpdateDocumentVerificationStatusRequestDto dto)
+        {
+            var entity = await _repository.GetByIdAsync(id);
+            if (entity == null)
+                throw new KeyNotFoundException($"Documento con ID {id} no encontrado");
+
+            entity.VerificationStatus = dto.VerificationStatus;
+            entity.RejectionReason = dto.RejectionReason;
+
+            if (dto.VerificationStatus == VerificationStatus.Aprobado)
+            {
+                entity.VerifiedAt = DateTime.UtcNow;
+                entity.VerifiedById = dto.VerifiedById;
+            }
+            else if (dto.VerificationStatus == VerificationStatus.Rechazado)
+            {
+                entity.VerifiedAt = DateTime.UtcNow;
+                entity.VerifiedById = dto.VerifiedById;
+            }
+            else
+            {
+                entity.VerifiedAt = null;
+                entity.VerifiedById = null;
+                entity.RejectionReason = null;
+            }
+
+            await _repository.UpdateAsync(entity);
+        }
+
+        // Nuevo método para actualizar documentos rechazados
+        public async Task UpdateExpiredDocumentsAsync()
+        {
+            var expiredDocuments = await _repository.GetExpiredDocumentsAsync();
+            var currentDate = DateTime.UtcNow;
+
+            foreach (var document in expiredDocuments)
+            {
+                if (document.ExpiryDate.HasValue && document.ExpiryDate < currentDate)
+                {
+                    document.VerificationStatus = VerificationStatus.Rechazado;
+                    await _repository.UpdateAsync(document);
+                }
+            }
+        }
+
+        // Nuevo método para obtener documentos expirados
+        public async Task<IEnumerable<CompanyDocumentResponseDto>> GetExpiredDocumentsAsync()
+        {
+            var expiredDocuments = await _repository.GetExpiredDocumentsAsync();
+            return _mapper.Map<IEnumerable<CompanyDocumentResponseDto>>(expiredDocuments);
+        }
+
+        // Método existente que necesita implementación
+        public async Task UpdateStatusDocumentAsync(int id)
+        {
+            var entity = await _repository.GetByIdAsync(id);
+            if (entity == null)
+                throw new KeyNotFoundException($"Documento con ID {id} no encontrado");
+
+            // Lógica para actualizar el estado del documento
+            // Por ejemplo, marcar como revisado si está pendiente
+            if (entity.VerificationStatus == VerificationStatus.Pendiente)
+            {
+                entity.VerificationStatus = VerificationStatus.Pendiente;
+            }
+
+            await _repository.UpdateAsync(entity);
+        }
+
     }
 }

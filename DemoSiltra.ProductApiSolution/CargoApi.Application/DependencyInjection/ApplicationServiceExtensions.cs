@@ -46,6 +46,9 @@ namespace CargoApi.Application.DependencyInjection
             // Servicio de CargoLoad
             services.AddScoped<ICargoLoadService, CargoLoadService>();
 
+            //Servicio de PackageLoad
+            services.AddScoped<IPackageLoadService, PackageLoadService>();
+
 
             services.AddAutoMapper(Assembly.GetExecutingAssembly());
             services.AddAutoMapper(typeof(BankAccountMappingProfile));

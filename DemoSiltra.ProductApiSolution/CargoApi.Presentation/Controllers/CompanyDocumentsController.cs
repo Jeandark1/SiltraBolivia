@@ -161,5 +161,68 @@ namespace CargoApi.Presentation.Controllers
                 return StatusCode(500, ApiResponse.ErrorResponse("Error interno del servidor"));
             }
         }
+         /// <summary>
+        /// Actualiza el estado de verificación de un documento
+        /// </summary>
+        /// <param name="id">ID del documento</param>
+        /// <param name="dto">Datos para actualizar el estado</param>
+        /// <returns>Resultado de la operación</returns>
+        [HttpPut("{id}/verification-status")]
+        public async Task<ActionResult<ApiResponse>> UpdateVerificationStatus(int id, [FromBody] UpdateDocumentVerificationStatusRequestDto dto)
+        {
+            try
+            {
+                await _service.UpdateVerificationStatusAsync(id, dto);
+                return Ok(ApiResponse.SuccessResponse("Estado de verificación actualizado correctamente"));
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Documento con ID {Id} no encontrado", id);
+                return NotFound(ApiResponse.ErrorResponse(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al actualizar estado de verificación del documento con ID {Id}", id);
+                return StatusCode(500, ApiResponse.ErrorResponse("Error interno del servidor"));
+            }
+        }
+
+        /// <summary>
+        /// Actualiza todos los documentos expirados
+        /// </summary>
+        /// <returns>Resultado de la operación</returns>
+        [HttpPut("update-expired")]
+        public async Task<ActionResult<ApiResponse>> UpdateExpiredDocuments()
+        {
+            try
+            {
+                await _service.UpdateExpiredDocumentsAsync();
+                return Ok(ApiResponse.SuccessResponse("Documentos expirados actualizados correctamente"));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al actualizar documentos expirados");
+                return StatusCode(500, ApiResponse.ErrorResponse("Error interno del servidor"));
+            }
+        }
+
+        /// <summary>
+        /// Obtiene todos los documentos expirados
+        /// </summary>
+        /// <returns>Lista de documentos expirados</returns>
+        [HttpGet("expired")]
+        public async Task<ActionResult<ApiResponse<IEnumerable<CompanyDocumentResponseDto>>>> GetExpiredDocuments()
+        {
+            try
+            {
+                var expiredDocuments = await _service.GetExpiredDocumentsAsync();
+                return Ok(ApiResponse<IEnumerable<CompanyDocumentResponseDto>>.SuccessResponse("Documentos expirados obtenidos correctamente", expiredDocuments));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al obtener documentos expirados");
+                return StatusCode(500, ApiResponse<IEnumerable<CompanyDocumentResponseDto>>.ErrorResponse("Error interno del servidor"));
+            }
+        }
     }
 }

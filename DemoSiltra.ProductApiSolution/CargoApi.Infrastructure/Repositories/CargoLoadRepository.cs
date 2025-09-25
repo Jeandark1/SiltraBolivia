@@ -2,9 +2,6 @@ using CargoApi.Domain.Entities;
 using CargoApi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using CargoApi.Application.Interfaces.Repositories;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace CargoApi.Infrastructure.Repositories
 {

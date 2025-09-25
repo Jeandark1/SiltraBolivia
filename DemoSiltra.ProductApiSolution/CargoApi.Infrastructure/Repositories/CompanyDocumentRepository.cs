@@ -2,6 +2,7 @@ using CargoApi.Domain.Entities;
 using CargoApi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using static CargoApi.Domain.Enums.DocumentEnums;
+using static CargoApi.Domain.Enums.UserEnums;
 using CargoApi.Application.Interfaces.Repositories;
 
 namespace CargoApi.Infrastructure.Repositories
@@ -40,9 +41,28 @@ namespace CargoApi.Infrastructure.Repositories
         public async Task<bool> SoftDeleteAsync(int id)
         {
             var doc = await _dbSet.FindAsync(id);
-            if (doc == null) return false; 
+            if (doc == null) return false;
             await _context.SaveChangesAsync();
             return true;
+        }
+        
+        public async Task<IEnumerable<CompanyDocument>> GetExpiredDocumentsAsync()
+        {
+            var currentDate = DateTime.UtcNow;
+            return await _dbSet
+                .Where(d => d.ExpiryDate.HasValue && d.ExpiryDate < currentDate)
+                .Include(d => d.Company)
+                .Include(d => d.VerifiedBy)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<CompanyDocument>> GetDocumentsByVerificationStatusAsync(VerificationStatus status)
+        {
+            return await _dbSet
+                .Where(d => d.VerificationStatus == status)
+                .Include(d => d.Company)
+                .Include(d => d.VerifiedBy)
+                .ToListAsync();
         }
     }
 }

@@ -12,5 +12,8 @@ namespace CargoApi.Application.Interfaces.Services
         Task UpdateAsync(int id, UpdateCompanyDocumentRequestDto dto);
         Task DeleteAsync(int id);
         Task SoftDeleteAsync(int id);
+        Task UpdateVerificationStatusAsync(int id, UpdateDocumentVerificationStatusRequestDto dto);
+        Task UpdateExpiredDocumentsAsync();
+        Task<IEnumerable<CompanyDocumentResponseDto>> GetExpiredDocumentsAsync();
     }
 }

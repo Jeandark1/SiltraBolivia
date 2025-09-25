@@ -4,6 +4,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CargoApi.Application.DTOs
 {
+    // =============================
+    // DTO GENERICO
+    // =============================
     // DTO para crear un nuevo documento de la empresa
     public class CreateCompanyDocumentRequestDto
     {
@@ -73,4 +76,15 @@ namespace CargoApi.Application.DTOs
 
         public string? RejectionReason { get; set; }
     }
+    
+    // DTO para actualizar el estado de verificación del documento
+    public class UpdateDocumentVerificationStatusRequestDto
+    {
+        [Required] public VerificationStatus VerificationStatus { get; set; }
+
+        public string? RejectionReason { get; set; }
+
+        public int? VerifiedById { get; set; }
+    }
+
 }

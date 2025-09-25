@@ -12,7 +12,7 @@ namespace CargoApi.Presentation.Controllers
 {
 
     /// <summary>
-    /// Controlador para la gestión de usuarios del sistema
+    /// Controlador para la gestión de usuarios del sistema de transporte Siltra Bolivia
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
@@ -27,21 +27,18 @@ namespace CargoApi.Presentation.Controllers
             _logger = logger;
         }
 
-        /// <summary>
+         /// <summary>
         /// Obtiene un usuario por su ID
         /// </summary>
         /// <param name="id">ID del usuario</param>
         /// <returns>Información completa del usuario</returns>
         /// <remarks>
-        /// Este endpoint devuelve la información completa del usuario, incluyendo detalles adicionales. 
+        /// Este endpoint devuelve la información completa del usuario, incluyendo detalles adicionales 
+        /// según su tipo (Cliente, Chofer, Empresa) con toda la información extendida.
         /// </remarks>
         /// <response code="200">Usuario encontrado exitosamente</response>
         /// <response code="404">Usuario no encontrado</response>
         /// <response code="500">Error interno del servidor</response>
-        /// 
-        /// <example>
-        /// GET /api/Users/1
-        /// </example>
         [HttpGet("{id}")]
         [ProducesResponseType(typeof(ApiResponse<UserResponseDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status404NotFound)]
@@ -65,19 +62,18 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
-        /// <summary>
+       /// <summary>
         /// Obtiene un usuario por su email
         /// </summary>
         /// <param name="email">Email del usuario</param>
         /// <returns>Información del usuario</returns>
-        /// <remarks> Este endpoint devuelve la información del usuario basado en su email.</remarks>
+        /// <remarks> 
+        /// Este endpoint devuelve la información del usuario basado en su email.
+        /// El email debe estar en formato válido y el usuario debe existir en el sistema.
+        /// </remarks>
         /// <response code="200">Usuario encontrado exitosamente</response>
         /// <response code="404">Usuario no encontrado</response>
         /// <response code="500">Error interno del servidor</response>
-        /// <example>
-        /// GET /api/Users/email/juan.perez@email.com
-        /// </example>
-
         [HttpGet("email/{email}")]
         [ProducesResponseType(typeof(ApiResponse<UserResponseDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status404NotFound)]
@@ -101,16 +97,17 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
-        /// <summary>
+       /// <summary>
         /// Obtiene todos los usuarios con detalles completos
         /// </summary>
         /// <returns>Lista de todos los usuarios</returns>
-        /// <remarks> Este endpoint devuelve una lista de todos los usuarios con su información completa.</remarks>
+        /// <remarks> 
+        /// Este endpoint devuelve una lista de todos los usuarios con su información completa.
+        /// Incluye datos extendidos según el tipo de usuario (Cliente, Chofer, Empresa).
+        /// Si no hay usuarios registrados, retorna una lista vacía.
+        /// </remarks>
         /// <response code="200">Usuarios obtenidos exitosamente</response>
         /// <response code="500">Error interno del servidor</response>
-        /// <example>
-        /// GET /api/Users
-        /// </example>
         [HttpGet]
         [ProducesResponseType(typeof(ApiResponse<IEnumerable<UserResponseDto>>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status500InternalServerError)]
@@ -170,13 +167,22 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
-
         /// <summary>
-        /// Obtiene usuarios por estado general
+        /// Obtiene lista de usuarios por estado general
         /// </summary>
-        /// <param name="status">Estado del usuario (0 = Pendiente, 1 = Activo, 2 = Inactivo, 3 = Eliminado)</param>
+        /// <param name="status">Estado del usuario (0 = Pendiente, 1 = Activo, 2 = Inactivo, 3 = Suspendido, 4 = Rechazado, 5 = Eliminado )</param>
         /// <returns>Lista de usuarios filtrados por estado</returns>
-        /// <remarks> Este endpoint devuelve una lista de usuarios filtrados por su estado general.</remarks>
+        /// <remarks> 
+        /// Este endpoint devuelve una lista de usuarios filtrados por su estado general.
+        /// 
+        /// **Estados disponibles:**
+        /// - **0 - Pendiente**: Usuario registrado pero sin completar información
+        /// - **1 - Activo**: Usuario activo y operativo
+        /// - **2 - Inactivo**: Usuario temporalmente desactivado
+        /// - **3 - Suspendido**: Usuario suspendido por incumplimiento de normas
+        /// - **4 - Rechazado**: Usuario rechazado por el administrador
+        /// - **5 - Eliminado**: Usuario marcado como eliminado (soft delete)
+        /// </remarks>
         /// <response code="200">Usuarios obtenidos exitosamente</response>
         /// <response code="500">Error interno del servidor</response>
         /// <example>
@@ -204,16 +210,24 @@ namespace CargoApi.Presentation.Controllers
         /// </summary>
         /// <param name="userDto">Datos del usuario a crear</param>
         /// <returns>Usuario creado</returns>
-        /// <remarks> Este endpoint crea un nuevo usuario con los datos proporcionados. 
-        ///  
+        /// <remarks> Este endpoint crea un nuevo usuario con los datos proporcionados (Fase 1 del registro).
+        /// Después de crear el usuario básico, se debe completar el registro según el tipo de usuario.
+        /// **Notas importantes:**
+        /// - El campo `position` es obligatorio solo para usuarios de tipo Empresa
+        /// - El `externalUserId` debe ser único en el sistema
+        /// - El email debe tener formato válido
         /// </remarks>
         /// <response code="201">Usuario creado exitosamente</response>
         /// <response code="400">Datos de entrada inválidos</response>
         /// <response code="409">El usuario ya existe</response>
         /// <response code="500">Error interno del servidor</response>
-        /// <example>
-        /// POST /api/Users
-        /// {
+        /// <remarks>
+        /// <h2>POST /api/Users</h2>
+        /// 
+        /// <h3>1. Cuerpo:</h3>
+        /// 
+        /// <code>
+        ///  {
         ///   "externalUserId": 12345,
         ///   "name": "Juan",
         ///   "fSurname": "Pérez",
@@ -226,7 +240,11 @@ namespace CargoApi.Presentation.Controllers
         ///  "nationality": "Boliviana",
         ///  "position": "Gerente" 
         /// }   el campo "position": "Gerente" (solo si es empresa) or null (si es chofer o cliente)
-        /// </example>
+        ///
+        /// </code>
+        /// <h3> Fin </h3>
+        /// <br/>
+        /// </remarks>
         [HttpPost]
         [ProducesResponseType(typeof(ApiResponse<UserResponseDto>), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status400BadRequest)]
@@ -258,12 +276,16 @@ namespace CargoApi.Presentation.Controllers
         /// <param name="id">ID del usuario a actualizar</param>
         /// <param name="userDto">Datos actualizados del usuario</param>
         /// <returns>Resultado de la operación</returns>
-        /// <remarks> Este endpoint actualiza los datos de un usuario existente con la información proporcionada. </remarks>
-        /// <response code="200">Usuario actualizado exitosamente</response>
-        /// <response code="404">Usuario no encontrado</response>
-        /// <response code="500">Error interno del servidor</response>
-        /// <example>
-        /// PUT /api/Users/1
+        /// <remarks> Este endpoint actualiza los datos de un usuario existente con la información proporcionada. 
+        /// Solo se actualizan los campos que se envían en el request.
+        /// **Nota sobre el campo position:**
+        /// - Para usuarios Empresa: campo obligatorio
+        /// - Para usuarios Cliente/Chofer: puede ser null
+        /// </remarks>
+        /// <remarks>
+        /// <h2>PUT /api/Users/1</h2>
+        /// 
+        /// <code>
         /// {
         ///   "name": "Juan",
         ///   "fSurname": "Pérez",
@@ -275,8 +297,16 @@ namespace CargoApi.Presentation.Controllers
         ///   "nationality": "Boliviana",
         ///   "position": "Gerente" (solo si es empresa) or null (si es chofer o cliente)
         /// }
-        /// </example>
+        /// </code>
+        /// </remarks>
+        /// <response code="200">Usuario actualizado exitosamente</response>
+        /// <response code="404">Usuario no encontrado</response>
+        /// <response code="500">Error interno del servidor</response>
         [HttpPut("{id}")]
+        [ProducesResponseType(typeof(ApiResponse<UserResponseDto>), StatusCodes.Status201Created)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status409Conflict)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<ApiResponse>> UpdateUser(int id, [FromBody] UpdateUserRequestDto userDto)
         {
             try
@@ -297,11 +327,15 @@ namespace CargoApi.Presentation.Controllers
         }
 
         /// <summary>
-        /// Elimina un usuario permanentemente (administrativo)
+        /// Elimina un usuario permanentemente (operación administrativo)
         /// </summary>
         /// <param name="id">ID del usuario a eliminar</param>
         /// <returns>Resultado de la operación</returns>
-        /// <remarks> Este endpoint elimina permanentemente un usuario del sistema. (administrador) </remarks>
+        /// <remarks> Este endpoint elimina permanentemente un usuario del sistema. (administrador) 
+        /// ⚠️ **ADVERTENCIA**: Este endpoint elimina permanentemente un usuario del sistema.
+        /// Esta operación no se puede deshacer y elimina todos los datos asociados al usuario.
+        /// Para una eliminación reversible, use el endpoint de soft-delete.
+        /// </remarks>
         /// <response code="200">Usuario eliminado exitosamente</response>
         /// <response code="404">Usuario no encontrado</response>
         /// <response code="500">Error interno del servidor</response>
@@ -309,7 +343,9 @@ namespace CargoApi.Presentation.Controllers
         /// DELETE /api/Users/1
         /// </example>
         [HttpDelete("{id}")]
-        public async Task<ActionResult<ApiResponse>> DeleteUser(int id)
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status500InternalServerError)]  public async Task<ActionResult<ApiResponse>> DeleteUser(int id)
         {
             try
             {
@@ -333,14 +369,18 @@ namespace CargoApi.Presentation.Controllers
         /// </summary>
         /// <param name="id">ID del usuario</param>
         /// <returns>Resultado de la operación</returns>
-        /// <remarks> Este endpoint marca un usuario como eliminado sin borrar sus datos de la base de datos. </remarks>
+        /// <remarks> 
+        /// Este endpoint marca un usuario como eliminado sin borrar sus datos de la base de datos.
+        /// El usuario queda en estado "Eliminado" pero puede ser reactivado posteriormente.
+        /// Los datos permanecen en el sistema para propósitos de auditoría.
+        /// </remarks>
         /// <response code="200">Usuario eliminado lógicamente</response>
         /// <response code="404">Usuario no encontrado</response>
         /// <response code="500">Error interno del servidor</response>
-        /// <example>
-        /// PATCH /api/Users/1/soft-delete
-        /// </example>
         [HttpPatch("{id}/soft-delete")]
+         [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<ApiResponse>> SoftDeleteUser(int id)
         {
             try
@@ -364,9 +404,18 @@ namespace CargoApi.Presentation.Controllers
         /// Cambia el estado de un usuario
         /// </summary>
         /// <param name="id">ID del usuario</param>
-        /// <param name="status">Nuevo estado (0 = Pendiente, 1 = Activo, 2 = Inactivo, 3 = Eliminado)</param>
+        /// <param name="status">Nuevo estado (0 = Pendiente, 1 = Activo, 2 = Inactivo, 3 = Suspendido, 4 = Rechazado, 5 = Eliminado )</param>
         /// <returns>Resultado de la operación</returns>
-        /// <remarks> Este endpoint cambia el estado general de un usuario. </remarks>
+        /// <remarks> 
+        /// Este endpoint cambia el estado general de un usuario.
+        /// **Transiciones de estado permitidas:**
+        /// - Pendiente  (solo administradores)
+        /// - Activo  (solo administradores)
+        /// - Inactivo  (solo administradores)
+        /// - Suspendido  (solo administradores)
+        /// - Rechazado  (solo administradores)
+        /// - Eliminado  (solo administradores)
+        /// </remarks>
         /// <response code="200">Estado cambiado exitosamente</response>
         /// <response code="404">Usuario no encontrado</response>
         /// <response code="500">Error interno del servidor</response>
@@ -375,6 +424,9 @@ namespace CargoApi.Presentation.Controllers
         /// 1
         /// </example>
         [HttpPatch("{id}/status")]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<ApiResponse>> ChangeUserStatus(int id, [FromBody] UserStatus status)
         {
             try
@@ -394,19 +446,32 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
-       /// <summary>
-        /// Completa el registro de un usuario fase2 de acuerdo su tipo ( Cliente, Chofer, Empresa) 
+        /// <summary>
+        /// Completa el registro de un usuario fase2 de acuerdo su tipo (Cliente, Chofer, Empresa)
         /// </summary>
         /// <param name="id">ID del usuario</param>
         /// <param name="registrationDto">Datos para completar el registro</param>
         /// <returns>Resultado de la operación</returns>
-        /// <remarks> Este endpoint completa el registro de un usuario existente con información adicional según su tipo (Cliente, Chofer, Empresa). </remarks>
-        /// <response code="200">Registro completado exitosamente</response>
-        /// <response code="400">Tipo de usuario inválido</response>
-        /// <response code="404">Usuario no encontrado</response>
-        /// <response code="500">Error interno del servidor</response>
-        /// <example>
-        /// POST /api/Users/1/complete-registration  (chofer)
+        /// <remarks>
+        /// <h2>Ejemplos de uso:</h2>
+        /// <h3>1. Registro de Cliente: </h3>
+        /// <code>
+        /// POST /api/Users/1/complete-registration  
+        /// {
+        ///   "userType": "Cliente",
+        ///   "termsAccepted": true,
+        ///   "politicsAccepted": true
+        /// }
+        /// </code>
+        /// 
+        /// <h1> : </h1>
+        /// <h2> : </h2>
+        /// <h3> : </h3>
+        /// 
+        /// <h3>2. Registro de Chofer:</h3>
+        /// 
+        /// <code>
+        /// POST /api/Users/1/complete-registration
         /// {
         ///   "userType": "Chofer",
         ///   "driverType": "Independiente",
@@ -414,36 +479,50 @@ namespace CargoApi.Presentation.Controllers
         ///   "politicsAccepted": true,
         ///   "licenseNumber": "LIC123456",
         ///   "licenseCategory": "C",
-        ///   "licenseExpiry": "2025-09-12T00:20:05.231Z",
+        ///   "licenseExpiry": "2025-12-31T23:59:59.999Z",
         ///   "emergencyContactName": "María Pérez",
         ///   "emergencyContactPhone": "+59176543210"
         /// }
-        /// POST /api/Users/1/complete-registration  (cliente)
+        /// </code>
+        ///
+        /// <h3>3. Registro de Empresa:</h3>
+        /// <code>
+        /// POST /api/Users/1/complete-registration
         /// {
-        ///   "userType": "Cliente",   
-        ///  "termsAccepted": true,
+        ///   "userType": "Empresa",
+        ///   "termsAccepted": true,
         ///   "politicsAccepted": true,
-        ///  }
-        /// POST /api/Users/1/complete-registration  (empresa)
-        /// {
-        ///  "userType": "Empresa",
-        ///  "termsAccepted": true,
-        ///  "politicsAccepted": true,
-        ///  "companyName": "pepsi",
-        ///  "comercialName": "pepsi",
-        ///  "nitId": "3215645465",
-        ///  "seprecRegistration": "dolaricjnses",
-        ///  "companyType": "entregas",
-        ///  "mainActivity": "refrescos",
-        ///  "legalAddress": "av siempre viva",
-        ///  "operatingCities": "la paz, cochabamba, santa cruz",
-        ///  "officePhone": "879651",
-        ///  "corporateEmail": "pepsi@gmail.com",
-        ///  "website": "pepsi.com"
+        ///   "companyName": "Pepsi Bolivia S.A.",
+        ///   "comercialName": "Pepsi",
+        ///   "nitId": "1234567890123",
+        ///   "seprecRegistration": "SR-2024-001",
+        ///   "companyType": "Sociedad Anónima",
+        ///   "mainActivity": "Producción y distribución de bebidas",
+        ///   "legalAddress": "Av. Siempre Viva 123, La Paz",
+        ///   "operatingCities": "La Paz, Cochabamba, Santa Cruz",
+        ///   "officePhone": "+59122784561",
+        ///   "corporateEmail": "contacto@pepsi.bo",
+        ///   "website": "https://www.pepsi.bo"
         /// }
-        /// </example>
+        /// </code>
+        /// 
+        /// <h3>Parámetros requeridos por tipo:</h3>
+        /// <table border="1">
+        /// <tr><th>Tipo</th><th>Campos requeridos</th><th>Campos opcionales</th></tr>
+        /// <tr><td>Cliente</td><td>userType, termsAccepted</td><td>politicsAccepted</td></tr>
+        /// <tr><td>Chofer</td><td>userType, termsAccepted, licenseNumber, licenseCategory, driverType, politicsAccepted, licenseExpiry, emergencyContactPhone</td><td> emergencyContactName </td></tr>
+        /// <tr><td>Empresa</td><td>userType, termsAccepted, companyName, nitId, legalAddres, politicsAccepted, comercialName, seprecRegistration, companyType, mainActivity, officePhone, corporateEmail</td><td> operatingCities, , website</td></tr>
+        /// </table>
+        /// </remarks>
+        /// <response code="200">Registro completado exitosamente</response>
+        /// <response code="400">Tipo de usuario inválido o datos incorrectos</response>
+        /// <response code="404">Usuario no encontrado</response>
+        /// <response code="500">Error interno del servidor</response>
         [HttpPost("{id}/complete-registration")]
-        
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<ApiResponse>> CompleteRegistration(int id, [FromBody] CompleteRegistrationRequestDto registrationDto)
         {
             try
@@ -476,7 +555,17 @@ namespace CargoApi.Presentation.Controllers
         /// <param name="id">ID del usuario</param>
         /// <param name="userType">Nuevo tipo de usuario (0 = Indefinido, 1 = Cliente, 2 = Chofer, 3 = Empresa)</param>
         /// <returns>Resultado de la operación</returns>
-        /// <remarks> Este endpoint cambia el tipo de un usuario existente. </remarks>
+        /// <remarks> 
+        /// Este endpoint cambia el tipo de un usuario existente.
+        /// 
+        /// **Tipos de usuario disponibles:**
+        /// - **0 - Indefinido**: Usuario sin tipo asignado (estado inicial)
+        /// - **1 - Cliente**: Usuario que utiliza los servicios de transporte
+        /// - **2 - Chofer**: Conductor que presta servicios de transporte
+        /// - **3 - Empresa**: Empresa transportista que gestiona conductores y vehículos
+        /// 
+        /// ⚠️ **Nota**: Cambiar el tipo de usuario puede requerir información adicional específica. (administrador de sistemas)
+        /// </remarks>
         /// <response code="200">Tipo de usuario cambiado exitosamente</response>
         /// <response code="404">Usuario no encontrado</response>
         /// <response code="500">Error interno del servidor</response>
@@ -485,7 +574,7 @@ namespace CargoApi.Presentation.Controllers
         /// 2
         /// </example>
         [HttpPatch("{id}/usertype")]  
-        [ProducesResponseType(typeof(ApiResponse<UserResponseDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<ApiResponse>> updateUserType(int id, [FromBody] UserType userType)

@@ -184,13 +184,13 @@ namespace CargoApi.Application.Services
             if (user.UserType != UserType.Indefinido && user.UserType != GetUserTypeFromString(userType))
                 throw new KeyNotFoundException($"El usuario ya tiene un tipo de registro diferente: {user.UserType}");
 
-
             // Lógica específica según el tipo de usuario
             switch (userType.ToLower())
             {
                 case "cliente":
                     CompleteClientRegistration(user, registrationDto);
                     user.UserType = UserType.Cliente;
+                    user.GeneralStatus = UserStatus.Activo;
                     break;
                 case "empresa":
                     CompleteCompanyRegistration(user, registrationDto);
@@ -207,10 +207,11 @@ namespace CargoApi.Application.Services
 
             //user.GeneralStatus = UserStatus.Pendiente;
             user.UserType = GetUserTypeFromString(userType);
+            
             // Setear información de auditoría
             var currentUserId = _currentUserService.GetCurrentUserId();
             user.UserModification = currentUserId;
-            user.UserRegistry = "system";
+            user.UserRegistry = "Registro completo system";
 
             await _userRepository.UpdateAsync(user);
         }

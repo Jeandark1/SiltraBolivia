@@ -31,9 +31,8 @@ namespace CargoApi.Domain.Entities
 
         // usuario verificado por 
         public int? VerifiedById { get; set; }
-
         public VerificationStatus VerificationStatus { get; set; } = VerificationStatus.Pendiente;
-
+        public DocumentStatus DocumentStatus { get; set; } = DocumentStatus.Inactivo;
         public bool IsActive { get; set; } = true;
         public bool IsVerified { get; set; } = false;
 

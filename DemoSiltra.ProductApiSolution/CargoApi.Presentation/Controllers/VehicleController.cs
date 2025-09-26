@@ -421,7 +421,7 @@ namespace CargoApi.Presentation.Controllers
                 return StatusCode(500, "Error interno del servidor");
             }
         }
-        
+
         /// <summary>
         /// Obtiene los vehículos asignados a un conductor específico.
         /// </summary>
@@ -437,7 +437,7 @@ namespace CargoApi.Presentation.Controllers
                 var vehicles = await _vehicleService.GetVehiclesByAssignedDriverAsync(driverId);
                 if (vehicles == null || !vehicles.Any())
                     return NotFound($"No se encontraron vehículos asignados al conductor con ID {driverId}");
-                
+
                 return Ok(vehicles);
             }
             catch (Exception ex)

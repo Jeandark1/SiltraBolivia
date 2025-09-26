@@ -90,6 +90,92 @@ namespace CargoApi.Application.Services
                 throw new KeyNotFoundException($"Documento de vehículo con ID {id} no encontrado");
         }
 
+        public async Task UpdateVerificationStatusAsync(int id, UpdateVehicleDocumentVerificationStatusRequestDto dto)
+        {
+            var entity = await _repository.GetByIdAsync(id);
+            if (entity == null)
+                throw new KeyNotFoundException($"Documento con ID {id} no encontrado");
+
+            entity.VerificationStatus = dto.VerificationStatus;
+            entity.RejectionReason = dto.RejectionReason;
+
+            if (dto.VerificationStatus == VerificationStatus.Aprobado)
+            {
+                entity.VerifiedAt = DateTime.UtcNow;
+                entity.VerifiedById = dto.VerifiedById;
+                entity.IsVerified = true;
+                entity.DocumentStatus = DocumentStatus.Activo;
+            }
+            else if (dto.VerificationStatus == VerificationStatus.Rechazado)
+            {
+                entity.VerifiedAt = DateTime.UtcNow;
+                entity.VerifiedById = dto.VerifiedById;
+                entity.IsVerified = false;
+                entity.DocumentStatus = DocumentStatus.Inactivo;
+            }
+            else
+            {
+                entity.VerifiedAt = null;
+                entity.VerifiedById = null;
+                entity.RejectionReason = null;
+                entity.IsVerified = false;
+            }
+
+            await _repository.UpdateAsync(entity);
+        }
+
+        public async Task UpdateDocumentStatusAsync(int id, UpdateVehicleDocumentStatusRequestDto dto)
+        {
+            var entity = await _repository.GetByIdAsync(id);
+            if (entity == null)
+                throw new KeyNotFoundException($"Documento con ID {id} no encontrado");
+
+            entity.DocumentStatus = dto.DocumentStatus;
+
+            // Si se marca como expirado, actualizar también VerificationStatus
+            if (dto.DocumentStatus == DocumentStatus.Expirado)
+            {
+                entity.VerificationStatus = VerificationStatus.Rechazado;
+                entity.RejectionReason = "Documento expirado";
+                entity.VerifiedAt = DateTime.UtcNow;
+            }
+
+            await _repository.UpdateAsync(entity);
+        }
+
+        public async Task UpdateExpiredDocumentsAsync()
+        {
+            var expiredDocuments = await _repository.GetExpiredDocumentsAsync();
+            var currentDate = DateTime.UtcNow;
+
+            foreach (var document in expiredDocuments)
+            {
+                if (document.DocumentStatus != DocumentStatus.Expirado)
+                {
+                    document.DocumentStatus = DocumentStatus.Expirado;
+                    document.VerificationStatus = VerificationStatus.Rechazado;
+                    document.VerifiedAt = currentDate;
+                    document.RejectionReason = "Documento marcado como expirado automáticamente por el sistema";
+                    await _repository.UpdateAsync(document);
+                }
+            }
+        }
+
+        public async Task<IEnumerable<VehicleDocumentResponseDto>> GetExpiredDocumentsAsync()
+        {
+            var expiredDocuments = await _repository.GetExpiredDocumentsAsync();
+            return _mapper.Map<IEnumerable<VehicleDocumentResponseDto>>(expiredDocuments);
+        }
+        public async Task<IEnumerable<VehicleDocumentResponseDto>> GetByVerificationStatusAsync(VerificationStatus status)
+        {
+            var documents = await _repository.GetDocumentsByVerificationStatusAsync(status);
+            return _mapper.Map<IEnumerable<VehicleDocumentResponseDto>>(documents);
+        }
+        public async Task<IEnumerable<VehicleDocumentResponseDto>> GetByDocumentStatusAsync(DocumentStatus status)
+        {
+            var documents = await _repository.GetDocumentsByDocumentStatusAsync(status);
+            return _mapper.Map<IEnumerable<VehicleDocumentResponseDto>>(documents);
+        }
     }
 
 }

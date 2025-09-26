@@ -297,6 +297,10 @@ namespace CargoApi.Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("DocumentStatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("DocumentType")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -2788,8 +2792,7 @@ namespace CargoApi.Infrastructure.Migrations
 
             modelBuilder.Entity("CargoApi.Domain.Entities.CargoLoad", b =>
                 {
-                    b.Navigation("Conversations")
-                        .IsRequired();
+                    b.Navigation("Conversations");
 
                     b.Navigation("GpsTrackings");
 

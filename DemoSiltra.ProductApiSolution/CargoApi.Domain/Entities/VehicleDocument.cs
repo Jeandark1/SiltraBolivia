@@ -38,6 +38,7 @@ namespace CargoApi.Domain.Entities
         public int? VerifiedById { get; set; }
 
         public VerificationStatus VerificationStatus { get; set; } = VerificationStatus.Pendiente;
+        public DocumentStatus DocumentStatus { get; set; } = DocumentStatus.Inactivo;
 
         // Razón de rechazo
         [MaxLength(500)]

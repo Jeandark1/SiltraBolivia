@@ -45,12 +45,15 @@ namespace CargoApi.Infrastructure.Repositories
             await _context.SaveChangesAsync();
             return true;
         }
-        
+
         public async Task<IEnumerable<CompanyDocument>> GetExpiredDocumentsAsync()
         {
             var currentDate = DateTime.UtcNow;
             return await _dbSet
-                .Where(d => d.ExpiryDate.HasValue && d.ExpiryDate < currentDate)
+                .Where(d => d.ExpiryDate.HasValue 
+                         && d.ExpiryDate < currentDate
+                         && d.DocumentStatus != DocumentStatus.Expirado
+                         && d.IsActive)
                 .Include(d => d.Company)
                 .Include(d => d.VerifiedBy)
                 .ToListAsync();
@@ -59,7 +62,16 @@ namespace CargoApi.Infrastructure.Repositories
         public async Task<IEnumerable<CompanyDocument>> GetDocumentsByVerificationStatusAsync(VerificationStatus status)
         {
             return await _dbSet
-                .Where(d => d.VerificationStatus == status)
+                .Where(d => d.VerificationStatus == status && d.IsActive)
+                .Include(d => d.Company)
+                .Include(d => d.VerifiedBy)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<CompanyDocument>> GetDocumentsByDocumentStatusAsync(DocumentStatus status)
+        {
+            return await _dbSet
+                .Where(d => d.DocumentStatus == status && d.IsActive)
                 .Include(d => d.Company)
                 .Include(d => d.VerifiedBy)
                 .ToListAsync();

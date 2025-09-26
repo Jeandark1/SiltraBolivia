@@ -2,6 +2,7 @@ using CargoApi.Domain.Entities;
 using CargoApi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using static CargoApi.Domain.Enums.DocumentEnums;
+using static CargoApi.Domain.Enums.UserEnums;
 using CargoApi.Application.Interfaces.Repositories;
 
 namespace CargoApi.Infrastructure.Repositories
@@ -43,6 +44,37 @@ namespace CargoApi.Infrastructure.Repositories
             doc.DateDeletionAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
             return true;
+        }
+
+        public async Task<IEnumerable<VehicleDocument>> GetExpiredDocumentsAsync()
+        {
+            var currentDate = DateTime.UtcNow;
+            return await _dbSet
+                .Where(d => d.ExpiryDate.HasValue 
+                         && d.ExpiryDate < currentDate
+                         && d.DocumentStatus != DocumentStatus.Expirado
+                         && d.IsActive)
+                .Include(d => d.Vehicle)
+                .Include(d => d.VerifiedBy)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<VehicleDocument>> GetDocumentsByVerificationStatusAsync(VerificationStatus status)
+        {
+            return await _dbSet
+                .Where(d => d.VerificationStatus == status && d.IsActive)
+                .Include(d => d.Vehicle)
+                .Include(d => d.VerifiedBy)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<VehicleDocument>> GetDocumentsByDocumentStatusAsync(DocumentStatus status)
+        {
+            return await _dbSet
+                .Where(d => d.DocumentStatus == status && d.IsActive)
+                .Include(d => d.Vehicle)
+                .Include(d => d.VerifiedBy)
+                .ToListAsync();
         }
     }
 }

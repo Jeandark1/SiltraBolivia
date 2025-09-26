@@ -1,4 +1,5 @@
 using CargoApi.Domain.Entities;
+using static CargoApi.Domain.Enums.DocumentEnums;
 using static CargoApi.Domain.Enums.UserEnums;
 
 namespace CargoApi.Application.Interfaces.Repositories
@@ -11,5 +12,6 @@ namespace CargoApi.Application.Interfaces.Repositories
         Task<bool> SoftDeleteAsync(int id);
         Task<IEnumerable<CompanyDocument>> GetExpiredDocumentsAsync();
         Task<IEnumerable<CompanyDocument>> GetDocumentsByVerificationStatusAsync(VerificationStatus status);
+        Task<IEnumerable<CompanyDocument>> GetDocumentsByDocumentStatusAsync(DocumentStatus status);
     }
 }

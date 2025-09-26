@@ -92,21 +92,91 @@ namespace CargoApi.Application.Services
             if (!success)
                 throw new KeyNotFoundException($"Documento con ID {id} no encontrado");
         }
-        
-        // Método auxiliar para convertir string a enum
-        private DocumentTypeDriver ParseDocumentType(string documentType)
+        public async Task UpdateVerificationStatusAsync(int id, UpdateDriverDocumentVerificationStatusRequestDto dto)
         {
-            if (int.TryParse(documentType, out int numericValue))
+            var entity = await _repository.GetByIdAsync(id);
+            if (entity == null)
+                throw new KeyNotFoundException($"Documento con ID {id} no encontrado");
+
+            entity.VerificationStatus = dto.VerificationStatus;
+            entity.RejectionReason = dto.RejectionReason;
+
+            if (dto.VerificationStatus == VerificationStatus.Aprobado)
             {
-                return (DocumentTypeDriver)numericValue;
+                entity.VerifiedAt = DateTime.UtcNow;
+                entity.VerifiedById = dto.VerifiedById;
+                entity.IsVerified = true;
+                entity.DocumentStatus = DocumentStatus.Activo;
             }
-            
-            if (Enum.TryParse<DocumentTypeDriver>(documentType, true, out var enumValue))
+            else if (dto.VerificationStatus == VerificationStatus.Rechazado)
             {
-                return enumValue;
+                entity.VerifiedAt = DateTime.UtcNow;
+                entity.VerifiedById = dto.VerifiedById;
+                entity.IsVerified = false;
+                entity.DocumentStatus = DocumentStatus.Inactivo;
+            }
+            else
+            {
+                entity.VerifiedAt = null;
+                entity.VerifiedById = null;
+                entity.RejectionReason = null;
+                entity.IsVerified = false;
             }
 
-            throw new ArgumentException($"Tipo de documento inválido: {documentType}");
+            await _repository.UpdateAsync(entity);
+        }
+
+        public async Task UpdateDocumentStatusAsync(int id, UpdateDriverDocumentStatusRequestDto dto)
+        {
+            var entity = await _repository.GetByIdAsync(id);
+            if (entity == null)
+                throw new KeyNotFoundException($"Documento con ID {id} no encontrado");
+
+            entity.DocumentStatus = dto.DocumentStatus;
+
+            // Si se marca como expirado, actualizar también VerificationStatus
+            if (dto.DocumentStatus == DocumentStatus.Expirado)
+            {
+                entity.VerificationStatus = VerificationStatus.Rechazado;
+                entity.RejectionReason = "Documento expirado";
+                entity.VerifiedAt = DateTime.UtcNow;
+            }
+
+            await _repository.UpdateAsync(entity);
+        }
+
+        public async Task UpdateExpiredDocumentsAsync()
+        {
+            var expiredDocuments = await _repository.GetExpiredDocumentsAsync();
+            var currentDate = DateTime.UtcNow;
+
+            foreach (var document in expiredDocuments)
+            {
+                if (document.DocumentStatus != DocumentStatus.Expirado)
+                {
+                    document.DocumentStatus = DocumentStatus.Expirado;
+                    document.VerificationStatus = VerificationStatus.Rechazado;
+                    document.VerifiedAt = currentDate;
+                    document.RejectionReason = "Documento marcado como expirado automáticamente por el sistema";
+                    await _repository.UpdateAsync(document);
+                }
+            }
+        }
+
+        public async Task<IEnumerable<DriverDocumentResponseDto>> GetExpiredDocumentsAsync()
+        {
+            var expiredDocuments = await _repository.GetExpiredDocumentsAsync();
+            return _mapper.Map<IEnumerable<DriverDocumentResponseDto>>(expiredDocuments);
+        }
+        public async Task<IEnumerable<DriverDocumentResponseDto>> GetByVerificationStatusAsync(VerificationStatus status)
+        {
+            var documents = await _repository.GetDocumentsByVerificationStatusAsync(status);
+            return _mapper.Map<IEnumerable<DriverDocumentResponseDto>>(documents);
+        }
+        public async Task<IEnumerable<DriverDocumentResponseDto>> GetByDocumentStatusAsync(DocumentStatus status)
+        {
+            var documents = await _repository.GetDocumentsByDocumentStatusAsync(status);
+            return _mapper.Map<IEnumerable<DriverDocumentResponseDto>>(documents);
         }
     }
 }

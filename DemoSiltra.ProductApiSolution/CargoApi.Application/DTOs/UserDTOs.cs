@@ -118,7 +118,7 @@ namespace CargoApi.Application.DTOs
             public bool TermsAccepted { get; set; }
             public bool PoliticsAccepted { get; set; }
             public DateTime TermsAcceptedDate { get; set; }
-            public bool IsActive { get; set; } 
+            public bool IsActive { get; set; } = true;
     }
 
     public class CompanyInfoDto
@@ -140,8 +140,7 @@ namespace CargoApi.Application.DTOs
 
         public bool TermsAccepted { get; set; }
         public bool PoliticsAccepted { get; set; }
-
-        public bool IsActive { get; set; }
+        public bool IsActive { get; set; } = false;
         
      }
 
@@ -157,7 +156,7 @@ namespace CargoApi.Application.DTOs
         public bool TermsAccepted { get; set; }
         public bool PoliticsAccepted { get; set; }
         public VerificationStatus VerificationStatus { get; set; }
-        public bool IsActive { get; set; }
+        public bool IsActive { get; set; } = false;
             
       }
 }   

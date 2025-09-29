@@ -242,8 +242,6 @@ namespace CargoApi.Presentation.Controllers
         /// }   el campo "position": "Gerente" (solo si es empresa) or null (si es chofer o cliente)
         ///
         /// </code>
-        /// <h3> Fin </h3>
-        /// <br/>
         /// </remarks>
         [HttpPost]
         [ProducesResponseType(typeof(ApiResponse<UserResponseDto>), StatusCodes.Status201Created)]

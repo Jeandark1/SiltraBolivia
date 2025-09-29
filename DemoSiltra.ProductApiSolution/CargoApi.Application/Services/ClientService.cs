@@ -3,6 +3,7 @@ using CargoApi.Application.DTOs;
 using CargoApi.Application.Interfaces.Repositories;
 using CargoApi.Application.Interfaces.Services;
 using CargoApi.Domain.Entities;
+using CargoApi.Domain.Interfaces.Services;
 
 
 namespace CargoApi.Application.Services
@@ -12,12 +13,14 @@ namespace CargoApi.Application.Services
         private readonly IClientRepository _clientRepository;
         private readonly IUserRepository _userRepository;
         private readonly IMapper _mapper;
+        private readonly ICurrentUserService _currentUserService;
 
-        public ClientService(IClientRepository clientRepository, IUserRepository userRepository, IMapper mapper)
+        public ClientService(IClientRepository clientRepository, IUserRepository userRepository, IMapper mapper, ICurrentUserService currentUserService)
         {
             _clientRepository = clientRepository;
             _userRepository = userRepository;
             _mapper = mapper;
+            _currentUserService = currentUserService;
         }
 
         public async Task<ClientResponseDto> GetClientByIdAsync(int id)
@@ -73,9 +76,14 @@ namespace CargoApi.Application.Services
             if (existingClient != null)
                 throw new InvalidOperationException("Ya existe un cliente para este usuario");
 
+            var currentUserId = _currentUserService.GetCurrentUserId(); // usuario que realiza la acción
+
             var client = _mapper.Map<DataClient>(clientDto);
             client.TermsAcceptedDate = DateTime.UtcNow;
             client.IsActive = true;
+            client.Status = "CREADO Y ACTIVO";
+            client.UserRegistry = currentUserId ?? "system";
+            client.CreatedAt = DateTime.UtcNow;
 
             var createdClient = await _clientRepository.AddAsync(client);
             
@@ -89,6 +97,12 @@ namespace CargoApi.Application.Services
             var client = await _clientRepository.GetByIdAsync(id);
             if (client == null)
                 throw new KeyNotFoundException($"Cliente con ID {id} no encontrado");
+
+            // Setear información de auditoría
+            var currentUserId = _currentUserService.GetCurrentUserId();
+            client.UserModification = currentUserId ?? "system";
+            client.UpdatedAt = DateTime.UtcNow;
+            client.Status = "ACTUALIZADO";
 
             _mapper.Map(clientDto, client);
             await _clientRepository.UpdateAsync(client);

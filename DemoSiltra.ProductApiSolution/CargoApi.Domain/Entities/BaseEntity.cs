@@ -13,7 +13,7 @@ namespace CargoApi.Domain.Entities
         public string? UserModification { get; set; }
         public string? UserDeletion { get; set; }
        
-        public string? Status { get; set; }
+        public string? Status { get; set; } // CREADO, ACTUALIZADO, ELIMINADO LOGICAMENTE, OTRO DEPEDIENDO A LA TABLA 
 
     }
 }

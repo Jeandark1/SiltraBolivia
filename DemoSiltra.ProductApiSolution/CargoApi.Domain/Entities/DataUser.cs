@@ -43,8 +43,8 @@ namespace CargoApi.Domain.Entities
         public DateTime? DateBirth { get; set; }
          public string? Nationality { get; set; }
          public string? Position { get; set; }   
-        public UserStatus GeneralStatus { get; set; } = UserStatus.Pendiente;
-        public UserType UserType { get; set; }
+         public UserType UserType { get; set; } // Chofer, Cliente, Empresa
+        public UserStatus GeneralStatus { get; set; } = UserStatus.Pendiente; // Nuevo, Activo, Inactivo, Suspendido, eliminado
 
         // Relaciones
         public virtual DataClient DataClient { get; set; }

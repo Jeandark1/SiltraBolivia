@@ -110,6 +110,7 @@ namespace CargoApi.Application.Services
             // Setear información de auditoría
             var currentUserId = _currentUserService.GetCurrentUserId();
             user.UserRegistry = currentUserId ?? "system";
+            user.Status = "CREADO PARCIAL";
 
             var createdUser = await _userRepository.AddAsync(user);
             return _mapper.Map<UserResponseDto>(createdUser);
@@ -126,8 +127,9 @@ namespace CargoApi.Application.Services
 
             // Setear información de auditoría
             var currentUserId = _currentUserService.GetCurrentUserId();
-            user.UserModification = currentUserId;
+            user.UserModification = currentUserId ?? "system";
             user.UpdatedAt = DateTime.UtcNow;
+            user.Status = "ACTUALIZADO";
 
             await _userRepository.UpdateAsync(user);
         }
@@ -147,8 +149,19 @@ namespace CargoApi.Application.Services
         // Eliminar usuario de forma lógica (soft delete)
         public async Task SoftDeleteUserAsync(int id)
         {
+
+            var user = await _userRepository.GetByIdAsync(id);
+            if (user == null)
+                throw new KeyNotFoundException($"Usuario con ID {id} no encontrado");
+
             var currentUserId = _currentUserService.GetCurrentUserId();
-            var success = await _userRepository.SoftDeleteAsync(id, currentUserId);
+
+            user.DateDeletionAt = DateTime.UtcNow;
+            user.UserDeletion = currentUserId ?? "system";;
+            user.GeneralStatus = UserStatus.Inactivo;
+            user.Status = "ELIMINADO LOGICAMENTE";
+
+            var success = await _userRepository.SoftDeleteAsync(id);
 
             if (!success)
                 throw new KeyNotFoundException($"Usuario con ID {id} no encontrado");
@@ -162,11 +175,12 @@ namespace CargoApi.Application.Services
                 throw new KeyNotFoundException($"Usuario con ID {id} no encontrado");
 
             user.GeneralStatus = status;
-
+            
             // Setear información de auditoría
             var currentUserId = _currentUserService.GetCurrentUserId();
-            user.UserModification = currentUserId;
+            user.UserModification = currentUserId ?? "system";
             user.UpdatedAt = DateTime.UtcNow;
+            user.Status = "CAMBIO DE ESTADO A " + status.ToString().ToUpper();
 
             await _userRepository.UpdateAsync(user);
         }
@@ -210,8 +224,8 @@ namespace CargoApi.Application.Services
             
             // Setear información de auditoría
             var currentUserId = _currentUserService.GetCurrentUserId();
-            user.UserModification = currentUserId;
-            user.UserRegistry = "Registro completo system";
+            user.UserRegistry = currentUserId ?? "system";
+            user.Status = "CREADO COMPLETO";
 
             await _userRepository.UpdateAsync(user);
         }
@@ -225,7 +239,8 @@ namespace CargoApi.Application.Services
                 TermsAccepted = registrationDto.TermsAccepted,
                 PoliticsAccepted = registrationDto.PoliticsAccepted,
                 TermsAcceptedDate = DateTime.UtcNow,
-                IsActive = true
+                IsActive = true,
+                Status = "CREADO Y ACTIVO"
             };
         }
 
@@ -251,7 +266,8 @@ namespace CargoApi.Application.Services
                 TermsAcceptedDate = DateTime.UtcNow,
                 // estado de verificacion
                 VerificationStatus = VerificationStatus.Pendiente,
-                IsActive = false
+                IsActive = false,
+                Status = "CREADO Y PENDIENTE DE ACTIVACION"
             };
         }
 
@@ -273,7 +289,8 @@ namespace CargoApi.Application.Services
                 TermsAcceptedDate = DateTime.UtcNow,
                 // estado de verificacion
                 VerificationStatus = VerificationStatus.Pendiente,
-                IsActive = false
+                IsActive = false,
+                Status = "CREADO Y PENDIENTE DE ACTIVACION"
             };
         }
 
@@ -296,7 +313,11 @@ namespace CargoApi.Application.Services
 
             user.UserType = userType;
             // Setear información de auditoría
+            var currentUserId = _currentUserService.GetCurrentUserId();
+            
+            user.UserModification = currentUserId ?? "system";
             user.UpdatedAt = DateTime.UtcNow;
+            user.Status = "CAMBIO DE TIPO DE USUARIO A " + userType.ToString().ToUpper();
 
             return await _userRepository.UpdateUserType(id, userType);
         }

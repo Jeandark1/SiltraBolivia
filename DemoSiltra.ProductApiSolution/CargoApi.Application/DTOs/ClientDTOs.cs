@@ -12,6 +12,7 @@ namespace CargoApi.Application.DTOs
     public class UpdateClientRequestDto
     {
         public bool? IsActive { get; set; }
+
     }
 
     public class ClientResponseDto

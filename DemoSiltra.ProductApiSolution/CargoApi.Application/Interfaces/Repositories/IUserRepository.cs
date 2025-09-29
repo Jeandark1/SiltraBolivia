@@ -15,7 +15,7 @@ namespace CargoApi.Application.Interfaces.Repositories
         Task<DataUser> GetUserWithDetailsAsync(int id);
 
         // eliminar usuario (soft delete)
-        Task<bool> SoftDeleteAsync(int id, string userDeletion);
+        Task<bool> SoftDeleteAsync(int id);
 
         // Nuevos métodos para obtener usuarios con relaciones
         Task<IEnumerable<DataUser>> GetAllUsersWithDetailsAsync();

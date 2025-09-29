@@ -61,14 +61,10 @@ namespace CargoApi.Infrastructure.Repositories
             return user;
         }
 
-        public async Task<bool> SoftDeleteAsync(int id, string userDeletion)
+        public async Task<bool> SoftDeleteAsync(int id)
         {
             var user = await GetByIdAsync(id);
             if (user == null) return false;
-
-            user.DateDeletionAt = DateTime.UtcNow;
-            user.UserDeletion = userDeletion;
-            user.GeneralStatus = UserStatus.Inactivo;
 
             await UpdateAsync(user);
             return true;

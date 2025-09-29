@@ -1,4 +1,7 @@
 using CargoApi.Application.DTOs;
+using static CargoApi.Domain.Enums.DocumentEnums;
+using static CargoApi.Domain.Enums.UserEnums;
+
 
 namespace CargoApi.Application.Interfaces.Services
 {
@@ -12,5 +15,11 @@ namespace CargoApi.Application.Interfaces.Services
         Task UpdateAsync(int id, UpdateCompanyDocumentRequestDto dto);
         Task DeleteAsync(int id);
         Task SoftDeleteAsync(int id);
+        Task UpdateVerificationStatusAsync(int id, UpdateCompanyDocumentVerificationStatusRequestDto dto);
+        Task UpdateDocumentStatusAsync(int id, UpdateCompanyDocumentStatusRequestDto dto);
+        Task UpdateExpiredDocumentsAsync();
+        Task<IEnumerable<CompanyDocumentResponseDto>> GetExpiredDocumentsAsync();
+        Task<IEnumerable<CompanyDocumentResponseDto>> GetByVerificationStatusAsync(VerificationStatus  status);
+         Task<IEnumerable<CompanyDocumentResponseDto>> GetByDocumentStatusAsync(DocumentStatus status);
     }
 }

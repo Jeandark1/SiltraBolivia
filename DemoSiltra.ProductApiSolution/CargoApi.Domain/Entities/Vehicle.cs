@@ -88,14 +88,14 @@ namespace CargoApi.Domain.Entities
         public bool IsActive { get; set; } = true;
 
         // Relaciones
-        public virtual ICollection<VehicleDocument> Documents { get; set; }
-        public virtual ICollection<CargoLoad> CargoLoads { get; set; }
-        public virtual ICollection<PackageLoad> PackageLoads { get; set; }
-        public virtual ICollection<GpsTracking> GpsTrackings { get; set; }
-        public virtual ICollection<RouteOptimization> RouteOptimizations { get; set; }
-        public virtual ICollection<VehicleRental> VehicleRentals { get; set; }
+        public required virtual ICollection<VehicleDocument> Documents { get; set; }
+        public required virtual ICollection<CargoLoad> CargoLoads { get; set; }
+        public required virtual ICollection<PackageLoad> PackageLoads { get; set; }
+        public required virtual ICollection<GpsTracking> GpsTrackings { get; set; }
+        public required virtual ICollection<RouteOptimization> RouteOptimizations { get; set; }
+        public required virtual ICollection<VehicleRental> VehicleRentals { get; set; }
 
         [ForeignKey("DriverId")]
-        public virtual Driver Driver { get; set; }
+        public required virtual Driver Driver { get; set; }
     }
 }

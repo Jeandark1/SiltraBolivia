@@ -26,11 +26,11 @@ namespace CargoApi.Domain.Entities
         // Consolidación y desconsolidación, carga fraccionada
         [Required]
         [MaxLength(50)]
-        public string CargoType { get; set; }
+        public required string CargoType { get; set; }
 
         [Required]
         [MaxLength(50)]
-        public string LoadCode { get; set; }
+        public required string LoadCode { get; set; }
 
         public decimal? TotalPrice { get; set; }
 
@@ -65,21 +65,21 @@ namespace CargoApi.Domain.Entities
 
         // Relaciones
         [ForeignKey("VehicleId")]
-        public virtual Vehicle Vehicle { get; set; }
+        public virtual Vehicle? Vehicle { get; set; }
 
         [ForeignKey("DriverId")]
-        public virtual Driver Driver { get; set; }
+        public virtual Driver? Driver { get; set; }
 
         [ForeignKey("CancelledById")]
-        public virtual DataUser CancelledBy { get; set; }
+        public virtual DataUser? CancelledBy { get; set; }
 
-        public virtual Conversation Conversations { get; set; }
+        public virtual Conversation? Conversations { get; set; }
 
         [ForeignKey("SharingGroupId")]
-        public virtual CargoSharingGroup SharingGroup { get; set; }
+        public virtual CargoSharingGroup? SharingGroup { get; set; }
 
-        public virtual ICollection<PackageLoad> PackageLoads { get; set; }
-        public virtual ICollection<GpsTracking> GpsTrackings { get; set; }
-        public virtual ICollection<RouteOptimization> RouteOptimizations { get; set; }
+        public virtual ICollection<PackageLoad>? PackageLoads { get; set; }
+        public virtual ICollection<GpsTracking>? GpsTrackings { get; set; }
+        public virtual ICollection<RouteOptimization>? RouteOptimizations { get; set; }
     }
 }

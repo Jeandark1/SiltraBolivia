@@ -27,7 +27,4 @@ namespace CargoApi.Domain.Enums
         public enum DocumentStatus { Activo, Inactivo, Expirado, PorVencer, Eliminado }
 
     }
-
-
-   
 }

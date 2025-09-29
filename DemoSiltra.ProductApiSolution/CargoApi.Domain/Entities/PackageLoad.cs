@@ -21,11 +21,11 @@ namespace CargoApi.Domain.Entities
 
         [Required]
         [MaxLength(50)]
-        public string PackageCode { get; set; }
+        public required string PackageCode { get; set; }
 
         [Required]
         [MaxLength(500)]
-        public string OriginAddress { get; set; }
+        public required string OriginAddress { get; set; }
 
         public decimal OriginLatitude { get; set; }
 
@@ -58,7 +58,7 @@ namespace CargoApi.Domain.Entities
 
         [Required]
         [MaxLength(500)]
-        public string CargoDescription { get; set; }
+        public required string CargoDescription { get; set; }
 
         public decimal? CargoWeight { get; set; }
 
@@ -92,18 +92,18 @@ namespace CargoApi.Domain.Entities
 
         // Relaciones
         [ForeignKey("CargoLoadId")]
-        public virtual CargoLoad CargoLoad { get; set; }
+        public virtual CargoLoad? CargoLoad { get; set; }
 
         [ForeignKey("ClientId")]
-        public virtual DataUser Client { get; set; }
+        public virtual DataUser? Client { get; set; }
 
         [ForeignKey("VehicleId")]
-        public virtual Vehicle Vehicle { get; set; }
+        public virtual Vehicle? Vehicle { get; set; }
 
         [ForeignKey("SharingGroupId")]
-        public virtual CargoSharingGroup SharingGroup { get; set; }
+        public virtual CargoSharingGroup? SharingGroup { get; set; }
 
-        public virtual ICollection<Transaction> Transactions { get; set; }
-        public virtual ICollection<Invoice> Invoices { get; set; }
+        public virtual ICollection<Transaction>? Transactions { get; set; }
+        public virtual ICollection<Invoice>? Invoices { get; set; }
     }
 }

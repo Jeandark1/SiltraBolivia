@@ -15,7 +15,7 @@ namespace CargoApi.Domain.Entities
 
         [Required]
         [MaxLength(200)]
-        public string DocumentName { get; set; }
+        public required string DocumentName { get; set; }
 
         [MaxLength(500)]
         public string? DocumentDescription { get; set; }
@@ -31,9 +31,8 @@ namespace CargoApi.Domain.Entities
 
         // usuario verificado por 
         public int? VerifiedById { get; set; }
-
         public VerificationStatus VerificationStatus { get; set; } = VerificationStatus.Pendiente;
-
+        public DocumentStatus DocumentStatus { get; set; } = DocumentStatus.Inactivo;
         public bool IsActive { get; set; } = true;
         public bool IsVerified { get; set; } = false;
 
@@ -42,9 +41,9 @@ namespace CargoApi.Domain.Entities
 
         // Navegación
         [ForeignKey("CompanyId")]
-        public virtual DataCompany Company { get; set; }
+        public virtual DataCompany? Company { get; set; }
         
         [ForeignKey("VerifiedById")]
-        public virtual DataUser VerifiedBy { get; set; }
+        public virtual DataUser? VerifiedBy { get; set; }
     }
 }

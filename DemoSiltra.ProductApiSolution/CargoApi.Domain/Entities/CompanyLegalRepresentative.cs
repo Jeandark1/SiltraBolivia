@@ -37,6 +37,6 @@ namespace CargoApi.Domain.Entities
 
         // Navegación
         [ForeignKey("CompanyId")]
-        public virtual DataCompany Company { get; set; }
+        public virtual DataCompany? Company { get; set; }
     }
 }

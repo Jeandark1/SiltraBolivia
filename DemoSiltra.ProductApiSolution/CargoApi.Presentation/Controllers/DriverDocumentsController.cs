@@ -6,9 +6,17 @@ using CargoApi.Application.Common;
 using System.ComponentModel.DataAnnotations;
 using CargoApi.Application.Interfaces.Services;
 using static CargoApi.Domain.Enums.UserEnums;
+using static CargoApi.Domain.Enums.DocumentEnums;
 
 namespace CargoApi.Presentation.Controllers
 {
+    /// <summary>
+    /// Endpoints para gestionar el catálogo de documentos de conductores.
+    /// </summary>
+    /// <remarks>
+    /// Incluye operaciones de creación, actualización, eliminación y filtrado por distintos criterios.
+    /// (CI, LicenciaConducir, CurriculumVitae, Formulario, FotografiaPerfil, Otro.).
+    /// </remarks>
     [ApiController]
     [Route("api/[controller]")]
 
@@ -55,11 +63,23 @@ namespace CargoApi.Presentation.Controllers
         /// Retorna la lista completa de documentos de todos los conductores registrados en el sistema.
         /// </remarks>
         /// <response code="200">Listado de documentos</response>
+        /// <response code="404">No se encontraron documentos registrados</response>
+        /// <response code="500">Error interno del servidor</response>
         [HttpGet]
         public async Task<ActionResult<ApiResponse<IEnumerable<DriverDocumentResponseDto>>>> GetAll()
         {
-            var docs = await _service.GetAllAsync();
-            return Ok(ApiResponse<IEnumerable<DriverDocumentResponseDto>>.SuccessResponse("Documentos obtenidos correctamente", docs));
+            try
+            {
+                var docs = await _service.GetAllAsync();
+
+                return Ok(ApiResponse<IEnumerable<DriverDocumentResponseDto>>.SuccessResponse("Documentos obtenidos correctamente", docs));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al obtener todos los documentos");
+                return StatusCode(500, "Error interno del servidor");
+            }
+
         }
         /// <summary>
         /// Obtiene todos los documentos asociados a un conductor específico.
@@ -78,6 +98,22 @@ namespace CargoApi.Presentation.Controllers
         /// Crea un nuevo documento de conductor.
         /// </summary>
         /// <param name="dto">Datos del documento a registrar</param>
+        /// <remarks>
+        /// <h2>Ejemplos de uso:</h2>
+        /// <h3>1. Registro de Documento de Vehiculo:</h3>
+        /// <code>
+        /// POST 
+        /// {
+        ///     "driverId": 1,
+        ///     "documentType": "1",
+        ///     "documentName": "Licencia de Conducir",
+        ///     "documentDescription": "Licencia tipo A",
+        ///     "filePath": "/documents/driver1/licencia.pdf",
+        ///     "mimeType": "application/pdf",
+        ///      "expiryDate": "2025-12-31"
+        /// }
+        /// </code>
+        /// </remarks>
         /// <response code="201">Documento creado correctamente</response>
         /// <response code="400">Error de validación en los datos</response>
         /// <response code="500">Error interno del servidor</response>
@@ -155,7 +191,7 @@ namespace CargoApi.Presentation.Controllers
         /// <response code="404">Documento no encontrado</response>
         /// <response code="500">Error interno del servidor</response>
         [HttpPatch("{id}/soft-delete")]
-        public async Task<ActionResult<ApiResponse>> SoftDelete(int id )
+        public async Task<ActionResult<ApiResponse>> SoftDelete(int id)
         {
             try
             {
@@ -171,6 +207,124 @@ namespace CargoApi.Presentation.Controllers
             {
                 _logger.LogError(ex, "Error al eliminar lógicamente documento con ID {Id}", id);
                 return StatusCode(500, ApiResponse.ErrorResponse("Error interno del servidor"));
+            }
+        }
+        
+        /// <summary>
+        /// Actualiza el estado de verificación de un documento
+        /// </summary>
+        [HttpPut("{id}/verification-status")]
+        public async Task<ActionResult<ApiResponse>> UpdateVerificationStatus(int id, [FromBody] UpdateDriverDocumentVerificationStatusRequestDto dto)
+        {
+            try
+            {
+                await _service.UpdateVerificationStatusAsync(id, dto);
+                return Ok(ApiResponse.SuccessResponse("Estado de verificación actualizado correctamente"));
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Documento con ID {Id} no encontrado", id);
+                return NotFound(ApiResponse.ErrorResponse(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al actualizar estado de verificación del documento con ID {Id}", id);
+                return StatusCode(500, ApiResponse.ErrorResponse("Error interno del servidor"));
+            }
+        }
+
+        /// <summary>
+        /// Actualiza el estado del documento
+        /// </summary>
+        [HttpPut("{id}/document-status")]
+        public async Task<ActionResult<ApiResponse>> UpdateDocumentStatus(int id, [FromBody] UpdateDriverDocumentStatusRequestDto dto)
+        {
+            try
+            {
+                await _service.UpdateDocumentStatusAsync(id, dto);
+                return Ok(ApiResponse.SuccessResponse("Estado del documento actualizado correctamente"));
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Documento con ID {Id} no encontrado", id);
+                return NotFound(ApiResponse.ErrorResponse(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al actualizar estado del documento con ID {Id}", id);
+                return StatusCode(500, ApiResponse.ErrorResponse("Error interno del servidor"));
+            }
+        }
+
+        /// <summary>
+        /// Actualiza automáticamente los documentos expirados
+        /// </summary>
+        [HttpPut("update-expired")]
+        public async Task<ActionResult<ApiResponse>> UpdateExpiredDocuments()
+        {
+            try
+            {
+                await _service.UpdateExpiredDocumentsAsync();
+                return Ok(ApiResponse.SuccessResponse("Documentos expirados actualizados correctamente"));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al actualizar documentos expirados");
+                return StatusCode(500, ApiResponse.ErrorResponse("Error interno del servidor"));
+            }
+        }
+
+        /// <summary>
+        /// Obtiene documentos expirados
+        /// </summary>
+        [HttpGet("expired")]
+        public async Task<ActionResult<ApiResponse<IEnumerable<DriverDocumentResponseDto>>>> GetExpiredDocuments()
+        {
+            try
+            {
+                var expiredDocuments = await _service.GetExpiredDocumentsAsync();
+                return Ok(ApiResponse<IEnumerable<DriverDocumentResponseDto>>.SuccessResponse("Documentos expirados obtenidos correctamente", expiredDocuments));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al obtener documentos expirados");
+                return StatusCode(500, ApiResponse<IEnumerable<DriverDocumentResponseDto>>.ErrorResponse("Error interno del servidor"));
+            }
+        }
+
+        /// <summary>
+        /// Obtiene documentos por estado de verificación
+        /// </summary>
+        [HttpGet("verification-status/{status}")]
+        public async Task<ActionResult<ApiResponse<IEnumerable<DriverDocumentResponseDto>>>> GetByVerificationStatus(VerificationStatus status)
+        {
+            try
+            {
+                var documents = await _service.GetByVerificationStatusAsync(status);
+                return Ok(ApiResponse<IEnumerable<DriverDocumentResponseDto>>.SuccessResponse($"Documentos con estado de verificación {status} obtenidos correctamente", documents));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al obtener documentos con estado de verificación {Status}", status);
+                return StatusCode(500, ApiResponse<IEnumerable<DriverDocumentResponseDto>>.ErrorResponse("Error interno del servidor"));
+            }
+        }
+
+        /// <summary>
+        /// Obtiene documentos por estado del documento
+        /// </summary>
+        [HttpGet("document-status/{status}")]
+        public async Task<ActionResult<ApiResponse<IEnumerable<DriverDocumentResponseDto>>>> GetByDocumentStatus(DocumentStatus status)
+        {
+            try
+            {
+                var documents = await _service.GetByDocumentStatusAsync(status);
+                return Ok(ApiResponse<IEnumerable<DriverDocumentResponseDto>>.SuccessResponse($"Documentos con estado {status} obtenidos correctamente", documents));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al obtener documentos con estado {Status}", status);
+                return StatusCode(500, ApiResponse<IEnumerable<DriverDocumentResponseDto>>.ErrorResponse("Error interno del servidor"));
             }
         }
 

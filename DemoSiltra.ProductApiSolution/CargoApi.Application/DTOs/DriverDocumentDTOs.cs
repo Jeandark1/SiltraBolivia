@@ -9,8 +9,7 @@ namespace CargoApi.Application.DTOs
     {
         [Required] public required int DriverId { get; set; }
 
-        [Required]
-        public DocumentTypeDriver DocumentType { get; set; }
+        [Required] public DocumentTypeDriver DocumentType { get; set; }
 
         [Required] public required string DocumentName { get; set; }
 
@@ -73,16 +72,14 @@ namespace CargoApi.Application.DTOs
     // DTO para actualizar el estado de verificación del documento
     public class UpdateDriverDocumentVerificationStatusRequestDto
     {
-        [Required] 
-        public VerificationStatus VerificationStatus { get; set; }
+        [Required] public VerificationStatus VerificationStatus { get; set; }
         public string? RejectionReason { get; set; }
         public int? VerifiedById { get; set; }
     }
 
     public class UpdateDriverDocumentStatusRequestDto
     {
-        [Required]
-        public DocumentStatus DocumentStatus { get; set; }
+        [Required] public DocumentStatus DocumentStatus { get; set; }
     }
 }
 

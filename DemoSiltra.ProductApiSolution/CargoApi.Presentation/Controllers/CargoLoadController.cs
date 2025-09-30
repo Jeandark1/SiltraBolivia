@@ -118,7 +118,7 @@ namespace CargoApi.Presentation.Controllers
         /// <response code="400">Datos de entrada inválidos</response>
         /// <response code="500">Error interno del servidor</response>
         [HttpPost]
-        public async Task<ActionResult<CargoLoadResponseDto>> Create([FromBody] CreateCargoLoadRequestDto dto)
+        public async Task<ActionResult<CargoLoadResponseDto>> Create([FromQuery] CreateCargoLoadRequestDto dto)
         {
             var entity = await _service.CreateAsync(dto);
             return CreatedAtAction(nameof(GetById), new { id = entity.Id }, entity);

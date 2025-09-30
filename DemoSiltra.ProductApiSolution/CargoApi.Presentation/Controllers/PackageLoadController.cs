@@ -39,7 +39,7 @@ namespace CargoApi.Presentation.Controllers
         }
 
         /// <summary>
-        /// Obtiene todas las cargas de paquetes con opciones de filtrado.
+        /// Obtiene todas las cargas de paquetes.
         /// </summary>
         /// <param name="filter">Criterios de filtrado para la búsqueda</param>
         /// <response code="200">Lista de cargas de paquetes obtenida exitosamente</response>
@@ -60,7 +60,7 @@ namespace CargoApi.Presentation.Controllers
         /// <response code="400">Datos de entrada inválidos</response>
         /// <response code="500">Error interno del servidor</response>
         [HttpPost]
-        public async Task<ActionResult<PackageLoadDetailResponseDto>> Create([FromBody] CreatePackageLoadRequestDto dto)
+        public async Task<ActionResult<PackageLoadDetailResponseDto>> Create([FromQuery] CreatePackageLoadRequestDto dto)
         {
             var created = await _service.CreateAsync(dto);
             return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
@@ -157,6 +157,23 @@ namespace CargoApi.Presentation.Controllers
         public async Task<ActionResult> UpdateLocation(int id, [FromBody] UpdatePackageLocationRequestDto dto)
         {
             await _service.UpdateLocationAsync(id, dto);
+            return Ok();
+        }
+
+        /// <summary>
+        /// Elimina lógicamente un paquete (soft delete).
+        /// </summary>
+        /// <remarks>
+        /// El paquete no se elimina físicamente de la base de datos, solo se marca como eliminada.
+        /// </remarks>
+        /// <param name="id">ID del paquete a eliminar lógicamente</param>
+        /// <response code="200">Paquete legal marcado como eliminada</response>
+        /// <response code="404">Paquete legal no encontrado</response>
+        /// <response code="500">Error interno del servidor</response>
+        [HttpPatch("{id}/soft-delete")]
+        public async Task<ActionResult> SoftDelete(int id)
+        {
+            await _service.SoftDeleteAsync(id);
             return Ok();
         }
     }

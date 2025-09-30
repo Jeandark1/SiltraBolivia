@@ -12,16 +12,16 @@ namespace CargoApi.Application.Services
     public class VehicleService : IVehicleService
     {
         private readonly IVehicleRepository _vehicleRepository;
-
         private readonly IDriverRepository _driverRepository;
-
+        private readonly IVehicleDocumentRepository _vehicleDocumentRepository;
         private readonly IMapper _mapper;
 
         // Constructor
-        public VehicleService(IVehicleRepository vehicleRepository, IDriverRepository driverRepository, IMapper mapper)
+        public VehicleService(IVehicleRepository vehicleRepository, IDriverRepository driverRepository, IVehicleDocumentRepository vehicleDocumentRepository, IMapper mapper)
         {
             _vehicleRepository = vehicleRepository;
             _driverRepository = driverRepository;
+            _vehicleDocumentRepository = vehicleDocumentRepository;
             _mapper = mapper;
         }
 
@@ -114,6 +114,37 @@ namespace CargoApi.Application.Services
             await _vehicleRepository.DeleteAsync(vehicle);
         }
 
+        // Eliminar logicamente el Documento de la empresa
+        public async Task SoftDeleteAsync(int id)
+        {
+            var entity = await _vehicleRepository.GetByIdAsync(id);
+            if (entity == null)
+                throw new KeyNotFoundException($"Vehiculo con ID {id} no encontrado");
+
+            entity.DateDeletionAt = DateTime.UtcNow;
+            entity.UserDeletion = "system";
+            entity.Status = "VEHICULO ELIMINADO LOGICAMENTE";
+
+            await _vehicleRepository.UpdateAsync(entity);
+            
+            if (entity.Documents != null && entity.Documents.Any())
+            {
+                foreach (var document in entity.Documents.Where(d => d.DateDeletionAt == null))
+                {
+                    document.DateDeletionAt = DateTime.UtcNow;
+                    document.UserDeletion = "system";
+                    document.Status = "DOCUMENTO ELIMINADO POR ELIMINACION DE VEHICULO";
+                    document.IsActive = false;
+                    
+                    await _vehicleDocumentRepository.UpdateAsync(document);
+                }
+            }
+
+            var success = await _vehicleRepository.SoftDeleteAsync(id);
+            if (!success)
+                throw new KeyNotFoundException($"Vehiculo con ID: {id} no encontrado");
+        }
+
         // Obtener vehiculo por placa
         public async Task<VehicleResponseDto> GetByLicensePlateAsync(string licensePlate)
         {
@@ -134,6 +165,7 @@ namespace CargoApi.Application.Services
             return _mapper.Map<VehicleResponseDto>(vehicle);
         }
 
+        // Obtener vehiculo por cantidad de pasajeros
         public async Task<VehicleResponseDto> GetByPassengerCapacityAsync(int passengerCapacity)
         {
             var vehicle = await _vehicleRepository.GetByPassengerCapacityAsync(passengerCapacity);
@@ -149,6 +181,8 @@ namespace CargoApi.Application.Services
             var vehicles = await _vehicleRepository.GetAllVehiclesByTypeAsync(vehicleType);
             return _mapper.Map<IEnumerable<VehicleResponseDto>>(vehicles);
         }
+
+        // Actualizar el estado operacional de un vehiculo
         public async Task<VehicleResponseDto> UpdateOperationalStatusAsync(int id, OperationalStatus status)
         {
             var vehicle = await _vehicleRepository.GetByIdAsync(id);
@@ -166,6 +200,7 @@ namespace CargoApi.Application.Services
             return _mapper.Map<VehicleResponseDto>(vehicle);
         }
         
+        //Asignacion de vehiculo a un conductor temporal
         public async Task<VehicleResponseDto> AssignDriverToVehicleAsync(int vehicleId, int driverId)
         {
             // Obtener el vehículo para verificar el dueño original
@@ -178,17 +213,18 @@ namespace CargoApi.Application.Services
             {
                 throw new ArgumentException("No se puede asignar el vehículo temporalmente al mismo dueño del vehículo.");
             }
-            
+
             // Validar que el conductor existe
             await ValidateDriverAsync(driverId);
-            
+
             var success = await _vehicleRepository.AssignDriverToVehicleAsync(vehicleId, driverId);
             if (!success)
                 throw new Exception("No se pudo asignar el conductor al vehículo");
-            
+
             return _mapper.Map<VehicleResponseDto>(vehicle);
         }
 
+        // Obtener vehiculos que se encuentran asignados a otros conductores
         public async Task<IEnumerable<VehicleResponseDto>> GetVehiclesByAssignedDriverAsync(int driverId)
         {
             var vehicles = await _vehicleRepository.GetVehiclesByAssignedDriverAsync(driverId);

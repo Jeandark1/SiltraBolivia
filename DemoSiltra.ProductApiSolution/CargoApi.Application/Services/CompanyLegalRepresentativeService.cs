@@ -20,6 +20,7 @@ namespace CargoApi.Application.Services
             _mapper = mapper;
         }
 
+        // Obtener representante legal por su ID
         public async Task<CompanyLegalRepresentativeResponseDto> GetByIdAsync(int id)
         {
             var representative = await _repository.GetByIdAsync(id);
@@ -29,22 +30,28 @@ namespace CargoApi.Application.Services
             return _mapper.Map<CompanyLegalRepresentativeResponseDto>(representative);
         }
 
+        // Obtener todos los representates legales registrados
         public async Task<IEnumerable<CompanyLegalRepresentativeResponseDto>> GetAllAsync()
         {
             var representatives = await _repository.GetAllAsync();
             return _mapper.Map<IEnumerable<CompanyLegalRepresentativeResponseDto>>(representatives);
         }
 
+        // Obtener representante legal por medio del id de una empresa
         public async Task<IEnumerable<CompanyLegalRepresentativeResponseDto>> GetByCompanyIdAsync(int companyId)
         {
             var representatives = await _repository.GetByCompanyIdAsync(companyId);
             return _mapper.Map<IEnumerable<CompanyLegalRepresentativeResponseDto>>(representatives);
         }
+
+        // Obtener representantes legales activos por medio del id de una empresa
         public async Task<IEnumerable<CompanyLegalRepresentativeResponseDto>> GetActiveByCompanyIdAsync(int companyId)
         {
             var representatives = await _repository.GetActiveRepresentativesAsync(companyId);
             return _mapper.Map<IEnumerable<CompanyLegalRepresentativeResponseDto>>(representatives);
         }
+
+        // Crear un nuevo representante legal de una empresa
         public async Task<CompanyLegalRepresentativeResponseDto> CreateAsync(CreateCompanyLegalRepresentativeRequestDto dto)
         {
             // Validar que el número de identificación sea único
@@ -67,6 +74,7 @@ namespace CargoApi.Application.Services
             return _mapper.Map<CompanyLegalRepresentativeResponseDto>(createdRepresentative);
         }
 
+        // Actualizar representante legal 
         public async Task<CompanyLegalRepresentativeResponseDto> UpdateAsync(int id, UpdateCompanyLegalRepresentativeRequestDto dto)
         {
             var representative = await _repository.GetByIdAsync(id);
@@ -88,12 +96,17 @@ namespace CargoApi.Application.Services
                     await _repository.UpdateAsync(currentPrimary);
                 }
             }
+            
+            representative.UpdatedAt = DateTime.UtcNow;
+            representative.UserModification = "system";
+            representative.Status = "MODIFICADO POR USUARIO";
 
             _mapper.Map(dto, representative);
             await _repository.UpdateAsync(representative);
             return _mapper.Map<CompanyLegalRepresentativeResponseDto>(representative);
         }
 
+        // Eliminar un repesentante de una empresa por su id
         public async Task DeleteAsync(int id)
         {
             var representative = await _repository.GetByIdAsync(id);
@@ -102,7 +115,25 @@ namespace CargoApi.Application.Services
 
             await _repository.DeleteAsync(representative);
         }
+
+        // Eliminar logicamente el Documento de la empresa
+        public async Task SoftDeleteAsync(int id)
+        {
+            var document = await _repository.GetByIdAsync(id);
+            if (document == null)
+                throw new KeyNotFoundException($"Representante con ID {id} no encontrado");
+            
+            document.DateDeletionAt = DateTime.UtcNow;
+            document.UserDeletion = "system";
+            document.IsActive = false;
+            document.Status = "DOCUMENTO ELIMINADO LOGICAMENTE";
+
+            var success = await _repository.SoftDeleteAsync(id);
+            if (!success)
+                throw new KeyNotFoundException($"Documento con ID: {id} no encontrado");
+        }
         
+        // Obtener representante legal principal por medio del id de una empresa
         public async Task<CompanyLegalRepresentativeResponseDto> GetPrimaryByCompanyIdAsync(int companyId)
         {
             var primary = await _repository.GetPrimaryRepresentativeAsync(companyId);

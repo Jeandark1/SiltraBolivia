@@ -93,7 +93,7 @@ namespace CargoApi.Presentation.Controllers
         /// <response code="201">Documento creado exitosamente.</response>
         /// <response code="500">Error interno del servidor.</response>
         [HttpPost]
-        public async Task<ActionResult<ApiResponse<CompanyDocumentResponseDto>>> Create([FromBody] CreateCompanyDocumentRequestDto dto)
+        public async Task<ActionResult<ApiResponse<CompanyDocumentResponseDto>>> Create([FromQuery] CreateCompanyDocumentRequestDto dto)
         {
             try
             {
@@ -279,5 +279,21 @@ namespace CargoApi.Presentation.Controllers
             }
         }
         
+        /// <summary>
+        /// Elimina lógicamente un documento de una empresa (soft delete).
+        /// </summary>
+        /// <remarks>
+        /// El documento no se elimina físicamente de la base de datos, solo se marca como eliminada.
+        /// </remarks>
+        /// <param name="id">ID del documento a eliminar lógicamente</param>
+        /// <response code="200">Documento marcada como eliminada</response>
+        /// <response code="404">Documento no encontrada</response>
+        /// <response code="500">Error interno del servidor</response>
+        [HttpPatch("{id}/soft-delete")]
+        public async Task<ActionResult> SoftDelete(int id)
+        {
+            await _service.SoftDeleteAsync(id);
+            return Ok();
+        }
     }
 }

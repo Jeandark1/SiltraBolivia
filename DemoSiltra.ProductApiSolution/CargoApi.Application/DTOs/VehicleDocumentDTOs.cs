@@ -62,14 +62,12 @@ namespace CargoApi.Application.DTOs
     // DTO para actualizar el estado de verificación del documento
     public class UpdateVehicleDocumentVerificationStatusRequestDto
     {
-        [Required] 
-        public VerificationStatus VerificationStatus { get; set; }
+        [Required] public VerificationStatus VerificationStatus { get; set; }
         public string? RejectionReason { get; set; }
         public int? VerifiedById { get; set; }
     }
     public class UpdateVehicleDocumentStatusRequestDto
     {
-        [Required]
-        public DocumentStatus DocumentStatus { get; set; }
+        [Required] public DocumentStatus DocumentStatus { get; set; }
     }
 }

@@ -11,7 +11,7 @@ namespace CargoApi.Application.Interfaces.Services
         Task<PackageLoadDetailResponseDto> CreateAsync(CreatePackageLoadRequestDto dto);
         Task UpdateAsync(int id, UpdatePackageLoadRequestDto dto);
         Task DeleteAsync(int id);
-
+        Task SoftDeleteAsync(int id);
         Task AssignVehicleAsync(int packageId, AssignVehicleToPackageRequestDto dto);
         Task UpdateStatusAsync(int packageId, UpdatePackageStatusRequestDto dto);
         Task MarkAsPaidAsync(int packageId, MarkPackageAsPaidRequestDto dto);

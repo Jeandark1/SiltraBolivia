@@ -44,8 +44,6 @@ namespace CargoApi.Infrastructure.Repositories
         {
             var doc = await _dbSet.FindAsync(id);
             if (doc == null) return false;
-            doc.UserDeletion = "system"; // Aquí deberías obtener el usuario actual
-            doc.DateDeletionAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
             return true;
         }

@@ -74,6 +74,11 @@ namespace CargoApi.Application.Services
             var entity = await _repository.GetByIdAsync(id);
             if (entity == null)
                 throw new KeyNotFoundException($"Documento con ID {id} no encontrado");
+
+            entity.UpdatedAt = DateTime.UtcNow;
+            entity.UserModification = "system";
+            entity.Status = "MODIFICADO POR USUARIO";
+
             _mapper.Map(dto, entity);
             await _repository.UpdateAsync(entity);
         }
@@ -88,9 +93,18 @@ namespace CargoApi.Application.Services
 
         public async Task SoftDeleteAsync(int id)
         {
+            var document = await _repository.GetByIdAsync(id);
+            if (document == null)
+                throw new KeyNotFoundException($"Documento con ID {id} no encontrado");
+            
+            document.DateDeletionAt = DateTime.UtcNow;
+            document.UserDeletion = "system";
+            document.IsActive = false;
+            document.Status = "DOCUMENTO ELIMINADO LOGICAMENTE";
+
             var success = await _repository.SoftDeleteAsync(id);
             if (!success)
-                throw new KeyNotFoundException($"Documento con ID {id} no encontrado");
+                throw new KeyNotFoundException($"Documento con ID: {id} no encontrado");
         }
         public async Task UpdateVerificationStatusAsync(int id, UpdateDriverDocumentVerificationStatusRequestDto dto)
         {

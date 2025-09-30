@@ -113,7 +113,7 @@ namespace CargoApi.Presentation.Controllers
         /// <response code="400">Error de validación en los datos</response>
         /// <response code="500">Error interno del servidor</response>
         [HttpPost]
-        public async Task<ActionResult<VehicleDocumentResponseDto>> Create([FromBody] CreateVehicleDocumentRequestDto dto)
+        public async Task<ActionResult<VehicleDocumentResponseDto>> Create([FromQuery] CreateVehicleDocumentRequestDto dto)
         {
             try
             {
@@ -143,7 +143,7 @@ namespace CargoApi.Presentation.Controllers
         /// <response code="400">Datos inválidos</response>
         /// <response code="500">Error interno del servidor</response>
         [HttpPut("{id}")]
-        public async Task<ActionResult> Update(int id, [FromBody] UpdateVehicleDocumentRequestDto dto)
+        public async Task<ActionResult> Update(int id, [FromQuery] UpdateVehicleDocumentRequestDto dto)
         {
             try
             {
@@ -223,7 +223,7 @@ namespace CargoApi.Presentation.Controllers
         /// Actualiza el estado de verificación de un documento
         /// </summary>
         [HttpPut("{id}/verification-status")]
-        public async Task<ActionResult<ApiResponse>> UpdateVerificationStatus(int id, [FromBody] UpdateVehicleDocumentVerificationStatusRequestDto dto)
+        public async Task<ActionResult<ApiResponse>> UpdateVerificationStatus(int id, [FromQuery] UpdateVehicleDocumentVerificationStatusRequestDto dto)
         {
             try
             {
@@ -246,7 +246,7 @@ namespace CargoApi.Presentation.Controllers
         /// Actualiza el estado del documento
         /// </summary>
         [HttpPut("{id}/document-status")]
-        public async Task<ActionResult<ApiResponse>> UpdateDocumentStatus(int id, [FromBody] UpdateVehicleDocumentStatusRequestDto dto)
+        public async Task<ActionResult<ApiResponse>> UpdateDocumentStatus(int id, [FromQuery] UpdateVehicleDocumentStatusRequestDto dto)
         {
             try
             {
@@ -336,5 +336,7 @@ namespace CargoApi.Presentation.Controllers
                 return StatusCode(500, ApiResponse<IEnumerable<VehicleDocumentResponseDto>>.ErrorResponse("Error interno del servidor"));
             }
         }
+
+        
     }
 }

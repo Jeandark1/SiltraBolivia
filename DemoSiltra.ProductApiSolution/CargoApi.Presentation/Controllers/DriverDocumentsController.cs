@@ -118,7 +118,7 @@ namespace CargoApi.Presentation.Controllers
         /// <response code="400">Error de validación en los datos</response>
         /// <response code="500">Error interno del servidor</response>
         [HttpPost]
-        public async Task<ActionResult<ApiResponse<DriverDocumentResponseDto>>> Create([FromBody] CreateDriverDocumentRequestDto dto)
+        public async Task<ActionResult<ApiResponse<DriverDocumentResponseDto>>> Create([FromQuery] CreateDriverDocumentRequestDto dto)
         {
             var doc = await _service.CreateAsync(dto);
             return CreatedAtAction(nameof(GetById), new { id = doc.Id }, ApiResponse<DriverDocumentResponseDto>.SuccessResponse("Documento creado correctamente", doc));
@@ -134,7 +134,7 @@ namespace CargoApi.Presentation.Controllers
         /// <response code="400">Datos inválidos</response>
         /// <response code="500">Error interno del servidor</response>
         [HttpPut("{id}")]
-        public async Task<ActionResult<ApiResponse>> Update(int id, [FromBody] UpdateDriverDocumentRequestDto dto)
+        public async Task<ActionResult<ApiResponse>> Update(int id, [FromQuery] UpdateDriverDocumentRequestDto dto)
         {
             try
             {
@@ -214,7 +214,7 @@ namespace CargoApi.Presentation.Controllers
         /// Actualiza el estado de verificación de un documento
         /// </summary>
         [HttpPut("{id}/verification-status")]
-        public async Task<ActionResult<ApiResponse>> UpdateVerificationStatus(int id, [FromBody] UpdateDriverDocumentVerificationStatusRequestDto dto)
+        public async Task<ActionResult<ApiResponse>> UpdateVerificationStatus(int id, [FromQuery] UpdateDriverDocumentVerificationStatusRequestDto dto)
         {
             try
             {
@@ -237,7 +237,7 @@ namespace CargoApi.Presentation.Controllers
         /// Actualiza el estado del documento
         /// </summary>
         [HttpPut("{id}/document-status")]
-        public async Task<ActionResult<ApiResponse>> UpdateDocumentStatus(int id, [FromBody] UpdateDriverDocumentStatusRequestDto dto)
+        public async Task<ActionResult<ApiResponse>> UpdateDocumentStatus(int id, [FromQuery] UpdateDriverDocumentStatusRequestDto dto)
         {
             try
             {

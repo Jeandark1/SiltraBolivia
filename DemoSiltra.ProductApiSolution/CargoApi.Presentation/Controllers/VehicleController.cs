@@ -281,7 +281,7 @@ namespace CargoApi.Presentation.Controllers
         /// <response code="400">Datos inválidos o duplicados</response>
         /// <response code="500">Error interno del servidor</response>
         [HttpPost]
-        public async Task<ActionResult<VehicleResponseDto>> Create([FromBody] CreateVehicleRequestDto dto)
+        public async Task<ActionResult<VehicleResponseDto>> Create([FromQuery] CreateVehicleRequestDto dto)
         {
             try
             {
@@ -310,7 +310,7 @@ namespace CargoApi.Presentation.Controllers
         /// <response code="400">Datos inválidos</response>
         /// <response code="500">Error interno del servidor</response>
         [HttpPut("{id}")]
-        public async Task<ActionResult<VehicleResponseDto>> Update(int id, [FromBody] UpdateVehicleRequestDto dto)
+        public async Task<ActionResult<VehicleResponseDto>> Update(int id, [FromQuery] UpdateVehicleRequestDto dto)
         {
             try
             {
@@ -370,7 +370,7 @@ namespace CargoApi.Presentation.Controllers
         /// <response code="404">Vehículo no encontrado</response>
         /// <response code="500">Error interno del servidor</response>
         [HttpPatch("{id}/operational-status")]
-        public async Task<ActionResult<VehicleResponseDto>> UpdateOperationalStatus(int id, [FromBody] UpdateOperationalStatusVehicleRequestDto dto)
+        public async Task<ActionResult<VehicleResponseDto>> UpdateOperationalStatus(int id, [FromQuery] UpdateOperationalStatusVehicleRequestDto dto)
         {
             try
             {
@@ -445,6 +445,23 @@ namespace CargoApi.Presentation.Controllers
                 _logger.LogError(ex, "Error al obtener vehículos asignados al conductor {DriverId}", driverId);
                 return StatusCode(500, "Error interno del servidor");
             }
+        }
+
+        /// <summary>
+        /// Elimina lógicamente un vehiculo (soft delete).
+        /// </summary>
+        /// <remarks>
+        /// El vehiculo no se elimina físicamente de la base de datos, solo se marca como eliminada.
+        /// </remarks>
+        /// <param name="id">ID del vehiculo a eliminar lógicamente</param>
+        /// <response code="200">Vehiculo legal marcado como eliminada</response>
+        /// <response code="404">Vehiculo legal no encontrado</response>
+        /// <response code="500">Error interno del servidor</response>
+        [HttpPatch("{id}/soft-delete")]
+        public async Task<ActionResult> SoftDelete(int id)
+        {
+            await _vehicleService.SoftDeleteAsync(id);
+            return Ok();
         }
     }
 }

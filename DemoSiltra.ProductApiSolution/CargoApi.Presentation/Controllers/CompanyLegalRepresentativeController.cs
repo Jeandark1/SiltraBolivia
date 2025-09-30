@@ -115,7 +115,7 @@ namespace CargoApi.Presentation.Controllers
         /// <response code="400">Error de validación en los datos enviados.</response>
         /// <response code="500">Error interno del servidor.</response>
         [HttpPost]
-        public async Task<ActionResult<CompanyLegalRepresentativeResponseDto>> Create([FromBody] CreateCompanyLegalRepresentativeRequestDto dto)
+        public async Task<ActionResult<CompanyLegalRepresentativeResponseDto>> Create([FromQuery] CreateCompanyLegalRepresentativeRequestDto dto)
         {
             try
             {
@@ -144,7 +144,7 @@ namespace CargoApi.Presentation.Controllers
         /// <response code="404">Si el representante no existe.</response>
         /// <response code="500">Error interno del servidor.</response>
         [HttpPut("{id}")]
-        public async Task<ActionResult<CompanyLegalRepresentativeResponseDto>> Update(int id, [FromBody] UpdateCompanyLegalRepresentativeRequestDto dto)
+        public async Task<ActionResult<CompanyLegalRepresentativeResponseDto>> Update(int id, [FromQuery] UpdateCompanyLegalRepresentativeRequestDto dto)
         {
             try
             {
@@ -241,6 +241,23 @@ namespace CargoApi.Presentation.Controllers
                 _logger.LogError(ex, "Error al obtener representante principal de la compañía {CompanyId}", companyId);
                 return StatusCode(500, "Error interno del servidor");
             }
+        }
+
+        /// <summary>
+        /// Elimina lógicamente un representante legal de una empresa (soft delete).
+        /// </summary>
+        /// <remarks>
+        /// El representante legal no se elimina físicamente de la base de datos, solo se marca como eliminada.
+        /// </remarks>
+        /// <param name="id">ID del representante legal a eliminar lógicamente</param>
+        /// <response code="200">Representante legal marcado como eliminada</response>
+        /// <response code="404">Representante legal no encontrado</response>
+        /// <response code="500">Error interno del servidor</response>
+        [HttpPatch("{id}/soft-delete")]
+        public async Task<ActionResult> SoftDelete(int id)
+        {
+            await _service.SoftDeleteAsync(id);
+            return Ok();
         }
     }
 }

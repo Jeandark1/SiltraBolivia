@@ -76,6 +76,13 @@ namespace CargoApi.Infrastructure.Repositories
                 .ThenInclude(d => d.User)
                 .ToListAsync();
         }
+        public async Task<bool> SoftDeleteAsync(int id)
+        {
+            var doc = await _dbSet.FindAsync(id);
+            if (doc == null) return false;
+            await _context.SaveChangesAsync();
+            return true;
+        }
 
         public async Task<bool> LicensePlateExistsAsync(string licensePlate)
         {

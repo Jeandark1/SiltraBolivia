@@ -16,13 +16,13 @@ namespace CargoApi.Infrastructure.Repositories
             if (userId <= 0)
                 throw new ArgumentException("El ID de usuario debe ser mayor que cero.", nameof(userId));
 
-                var client = await _context.DataClients
-                    .FirstOrDefaultAsync(c => c.UserId == userId);
+            var client = await _context.DataClients
+                .FirstOrDefaultAsync(c => c.UserId == userId);
 
-                if (client == null)
-                    throw new KeyNotFoundException($"No se encontró un cliente con el ID {userId}");
+            if (client == null)
+                throw new KeyNotFoundException($"No se encontró un cliente con el ID {userId}");
 
-                return client;
+            return client;
 
         }
 
@@ -50,7 +50,16 @@ namespace CargoApi.Infrastructure.Repositories
             if (client == null)
                 throw new KeyNotFoundException($"No se encontró un cliente con el ID {id}");
 
-                return client;
+            return client;
+        }
+
+        public async Task<bool> SoftDeleteClientAsync(int id)
+        {
+            var client = await GetByIdAsync(id);
+            if (client == null) return false;
+
+            await UpdateAsync(client);
+            return true;
         }
 
     }

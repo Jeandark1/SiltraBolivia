@@ -22,5 +22,10 @@ public interface ICompanyService
         Task UpdateCompanyAsync(int id, UpdateCompanyRequestDto companyDto);
         Task DeleteCompanyAsync(int id);
         
-       // Task UpdateVerificationStatusAsync(int id, VerificationStatus status, string rejectionReason = null);
+        // eliminar logica de una empresa
+        Task SoftDeleteCompanyAsync(int id);
+
+        // Task UpdateVerificationStatusAsync(int id, VerificationStatus status, string rejectionReason = null);
+
+
 }

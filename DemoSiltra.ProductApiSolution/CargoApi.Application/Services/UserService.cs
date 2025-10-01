@@ -311,13 +311,14 @@ namespace CargoApi.Application.Services
             if (user == null)
                 throw new KeyNotFoundException($"Usuario con ID {id} no encontrado");
 
+            var typebefore = user.UserType;
             user.UserType = userType;
             // Setear información de auditoría
             var currentUserId = _currentUserService.GetCurrentUserId();
             
             user.UserModification = currentUserId ?? "system";
             user.UpdatedAt = DateTime.UtcNow;
-            user.Status = "CAMBIO DE TIPO DE USUARIO A " + userType.ToString().ToUpper();
+            user.Status = "ANTES"+ typebefore + "CAMBIO DE TIPO USER A " + userType.ToString().ToUpper();
 
             return await _userRepository.UpdateUserType(id, userType);
         }

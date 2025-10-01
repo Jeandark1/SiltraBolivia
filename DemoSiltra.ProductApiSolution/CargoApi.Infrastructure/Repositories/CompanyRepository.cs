@@ -15,13 +15,13 @@ namespace CargoApi.Infrastructure.Repositories
         // Obtenemos una empresa por su ID de usuario
         public async Task<DataCompany> GetByUserIdAsync(int userId)
         {
-                var company = await _context.DataCompanies
-                    .FirstOrDefaultAsync(c => c.UserId == userId);
-                    
-                if (company == null)
+            var company = await _context.DataCompanies
+                .FirstOrDefaultAsync(c => c.UserId == userId);
+
+            if (company == null)
                 throw new KeyNotFoundException($"No se encontró un usuario tipo empresa con el ID {userId}");
 
-                return company;
+            return company;
         }
 
         // Obtenemos una empresa por su NIT
@@ -34,7 +34,7 @@ namespace CargoApi.Infrastructure.Repositories
             if (company == null)
                 throw new KeyNotFoundException($"No se encontró una compañia con el NIT {nitId}");
 
-                return company;   
+            return company;
         }
 
         // Obtenemos las empresas por el estado de verificacion
@@ -64,7 +64,17 @@ namespace CargoApi.Infrastructure.Repositories
             if (company == null)
                 throw new KeyNotFoundException($"No se encontró una compañia con el id usuario {id}");
 
-                return company;   
+            return company;
         }
+
+        public async Task<bool> SoftDeleteCompanyAsync(int id)
+        {
+            var company = await GetByIdAsync(id);
+            if (company == null) return false;
+
+            await UpdateAsync(company);
+            return true;
+        }
+
     }
 }

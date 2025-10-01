@@ -5,8 +5,8 @@ namespace CargoApi.Application.Interfaces.Services
 {
     public interface IClientService
     {
- 
-         Task<ClientResponseDto> GetClientByIdAsync(int id);
+
+        Task<ClientResponseDto> GetClientByIdAsync(int id);
         Task<ClientResponseDto> GetClientByUserIdAsync(int userId);
         Task<IEnumerable<ClientResponseDto>> GetAllClientsAsync();
         Task<IEnumerable<ClientResponseDto>> GetActiveClientsAsync();
@@ -15,6 +15,9 @@ namespace CargoApi.Application.Interfaces.Services
         Task DeleteClientAsync(int id);
         Task ToggleClientStatusAsync(int id, bool isActive);
 
+        // Eliminacion logica de un cliente
+        Task SoftDeleteClientAsync(int id);
+        
     }
 }
 

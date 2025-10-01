@@ -15,5 +15,6 @@ namespace CargoApi.Application.Interfaces.Repositories
 
         // obtener cliente por id con detalles
         Task<DataClient> GetWithUserDetailsAsync(int id);
+         Task<bool> SoftDeleteClientAsync(int id);
     }
 }

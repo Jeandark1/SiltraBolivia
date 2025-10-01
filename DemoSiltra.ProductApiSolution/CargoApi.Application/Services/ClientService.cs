@@ -119,6 +119,29 @@ namespace CargoApi.Application.Services
                 throw new InvalidOperationException("No se pudo eliminar el cliente");
         }
 
+        // Eliminar cliente de forma lógica (soft delete)
+        public async Task SoftDeleteClientAsync(int id)
+        {
+            var client = await _clientRepository.GetByIdAsync(id);
+            if (client == null)
+                throw new KeyNotFoundException($"cliente con ID {id} no encontrado");
+
+            var currentUserId = _currentUserService.GetCurrentUserId();// usuario que realiza la acción
+
+            client.DateDeletionAt = DateTime.UtcNow;
+            client.UserDeletion = currentUserId ?? "system";
+            client.IsActive = false;
+            client.Status = "ELIMINADO LOGICAMENTE";
+
+            var success = await _clientRepository.SoftDeleteClientAsync(id);
+
+            if (!success)
+                throw new KeyNotFoundException($"Cliente con ID {id} no encontrado");
+        }
+
+
+
+        // Nuevo método para activar/desactivar un cliente
         public async Task ToggleClientStatusAsync(int id, bool isActive)
         {
             var client = await _clientRepository.GetByIdAsync(id);

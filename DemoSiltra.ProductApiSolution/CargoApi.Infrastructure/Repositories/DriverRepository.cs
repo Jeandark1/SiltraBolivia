@@ -15,14 +15,14 @@ namespace CargoApi.Infrastructure.Repositories
 
         public async Task<Driver> GetByUserIdAsync(int userId)
         {
-    
+
             var driver = await _context.Drivers
                     .FirstOrDefaultAsync(d => d.UserId == userId);
-            
+
             if (driver == null)
                 throw new KeyNotFoundException($"No se encontró un conductor con el ID de usuario {userId}");
 
-                return driver;
+            return driver;
         }
 
         public async Task<Driver> GetByLicenseNumberAsync(string licenseNumber)
@@ -63,12 +63,22 @@ namespace CargoApi.Infrastructure.Repositories
             var driver = await _context.Drivers
                 .Include(d => d.User)
                 .FirstOrDefaultAsync(d => d.Id == id);
-            
+
             if (driver == null)
                 throw new KeyNotFoundException($"No se encontró un conductor con el ID {id}");
 
             return driver;
 
         }
+        
+        public async Task<bool> SoftDeleteDriverAsync(int id)
+        {
+            var driver = await GetByIdAsync(id);
+            if (driver == null) return false;
+
+            await UpdateAsync(driver);
+            return true;
+        }
+
     }
 }

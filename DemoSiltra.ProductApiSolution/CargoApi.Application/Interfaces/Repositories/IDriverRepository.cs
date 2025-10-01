@@ -24,5 +24,9 @@ namespace CargoApi.Application.Interfaces.Repositories
 
         // Obtenemos un conductor con detalles del usuario
         Task<Driver> GetWithUserDetailsAsync(int id);
+
+        // Eliminacion logica de un conductor
+        Task<bool> SoftDeleteDriverAsync(int id);
+        
     }
 }

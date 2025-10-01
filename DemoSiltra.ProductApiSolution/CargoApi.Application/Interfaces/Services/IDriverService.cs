@@ -16,8 +16,11 @@ public interface IDriverService
         Task UpdateDriverAsync(int id, UpdateDriverRequestDto driverDto);
         Task DeleteDriverAsync(int id);
         Task ChangeDriverStatusAsync(int id, bool isActive);
-       // Task UpdateVerificationStatusAsync(int id, VerificationStatus status, string rejectionReason = null);
+        // Task UpdateVerificationStatusAsync(int id, VerificationStatus status, string rejectionReason = null);
         Task ChangeVerificationStatusAsync(int id, VerificationStatus status);
         Task ToggleAvailabilityAsync(int id, bool isAvailable);
+        
+        // Eliminacion logica de un conductor
+        Task SoftDeleteDriverAsync(int id);
 }
 

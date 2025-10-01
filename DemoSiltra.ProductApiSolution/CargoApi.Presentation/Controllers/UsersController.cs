@@ -16,6 +16,7 @@ namespace CargoApi.Presentation.Controllers
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
+    [Produces("application/json")]
     public class UsersController : ControllerBase
     {
         private readonly IUserService _userService;
@@ -27,7 +28,7 @@ namespace CargoApi.Presentation.Controllers
             _logger = logger;
         }
 
-         /// <summary>
+        /// <summary>
         /// Obtiene un usuario por su ID
         /// </summary>
         /// <param name="id">ID del usuario</param>
@@ -62,7 +63,7 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
-       /// <summary>
+        /// <summary>
         /// Obtiene un usuario por su email
         /// </summary>
         /// <param name="email">Email del usuario</param>
@@ -97,7 +98,7 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
-       /// <summary>
+        /// <summary>
         /// Obtiene todos los usuarios con detalles completos
         /// </summary>
         /// <returns>Lista de todos los usuarios</returns>
@@ -343,7 +344,8 @@ namespace CargoApi.Presentation.Controllers
         [HttpDelete("{id}")]
         [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status404NotFound)]
-        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status500InternalServerError)]  public async Task<ActionResult<ApiResponse>> DeleteUser(int id)
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status500InternalServerError)]
+        public async Task<ActionResult<ApiResponse>> DeleteUser(int id)
         {
             try
             {
@@ -376,7 +378,7 @@ namespace CargoApi.Presentation.Controllers
         /// <response code="404">Usuario no encontrado</response>
         /// <response code="500">Error interno del servidor</response>
         [HttpPatch("{id}/soft-delete")]
-         [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<ApiResponse>> SoftDeleteUser(int id)
@@ -527,7 +529,7 @@ namespace CargoApi.Presentation.Controllers
             {
                 await _userService.CompleteRegistrationAsync(id, registrationDto.UserType, registrationDto);
                 return Ok(ApiResponse.SuccessResponse("Registro completado correctamente"));
-                
+
             }
             catch (KeyNotFoundException ex)
             {
@@ -571,7 +573,7 @@ namespace CargoApi.Presentation.Controllers
         /// PATCH /api/Users/1/usertype
         /// 2
         /// </example>
-        [HttpPatch("{id}/usertype")]  
+        [HttpPatch("{id}/usertype")]
         [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status500InternalServerError)]

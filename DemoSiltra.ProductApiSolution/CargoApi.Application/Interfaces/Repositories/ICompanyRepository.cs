@@ -20,5 +20,8 @@ namespace CargoApi.Application.Interfaces.Repositories
 
         // obtener empresa por id con detalles del usuario
         Task<DataCompany> GetWithUserDetailsAsync(int id);
+        
+        // Eliminar empresa de forma lógica (soft delete)
+        Task<bool> SoftDeleteCompanyAsync(int id);
     }
 }

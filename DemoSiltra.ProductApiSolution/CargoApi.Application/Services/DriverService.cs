@@ -3,7 +3,7 @@ using CargoApi.Application.DTOs;
 using CargoApi.Application.Interfaces.Repositories;
 using CargoApi.Application.Interfaces.Services;
 using CargoApi.Domain.Entities;
-
+using CargoApi.Domain.Interfaces.Services;
 using static CargoApi.Domain.Enums.UserEnums;
 
 
@@ -15,12 +15,14 @@ namespace CargoApi.Application.Services
         private readonly IDriverRepository _driverRepository;
         private readonly IUserRepository _userRepository;
         private readonly IMapper _mapper;
+        private readonly ICurrentUserService _currentUserService;
 
-        public DriverService(IDriverRepository driverRepository, IUserRepository userRepository, IMapper mapper)
+        public DriverService(IDriverRepository driverRepository, IUserRepository userRepository, IMapper mapper, ICurrentUserService currentUserService = null)
         {
             _driverRepository = driverRepository;
             _userRepository = userRepository;
             _mapper = mapper;
+            _currentUserService = currentUserService;
         }
 
         public async Task<DriverResponseDto> GetDriverByIdAsync(int id)
@@ -164,6 +166,26 @@ namespace CargoApi.Application.Services
 
             await _driverRepository.UpdateAsync(driver);
         }
+
+        public async Task SoftDeleteDriverAsync(int id)
+        {
+            var driver = await _driverRepository.GetByIdAsync(id);
+            if (driver == null)
+                throw new KeyNotFoundException($"Conductor con ID {id} no encontrado");
+
+            var currentUserId = _currentUserService.GetCurrentUserId();// usuario que realiza la acción
+
+            driver.DateDeletionAt = DateTime.UtcNow;
+            driver.UserDeletion = currentUserId ?? "system";
+            driver.IsActive = false;
+            driver.Status = "ELIMINADO LOGICAMENTE";
+
+            var success = await _driverRepository.SoftDeleteDriverAsync(id);
+
+            if (!success)
+                throw new KeyNotFoundException($"Conductor con ID {id} no encontrado");
+        }
+
         /*
         public async Task UpdateVerificationStatusAsync(int id, VerificationStatus status, string rejectionReason = null)
 

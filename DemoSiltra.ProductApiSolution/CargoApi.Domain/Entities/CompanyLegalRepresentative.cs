@@ -14,18 +14,18 @@ namespace CargoApi.Domain.Entities
 
         [Required]
         [MaxLength(200)]
-        public string FullName { get; set; }
+        public string? FullName { get; set; }
 
         [Required]
         [MaxLength(50)]
-        public string IdentityNumber { get; set; }
+        public string? IdentityNumber { get; set; }
 
         [Required]
         [MaxLength(100)]
-        public string Position { get; set; }
+        public string? Position { get; set; }
 
         [MaxLength(20)]
-        public string ContactPhone { get; set; }
+        public string? ContactPhone { get; set; }
 
         [EmailAddress]
         [MaxLength(255)]
@@ -37,6 +37,6 @@ namespace CargoApi.Domain.Entities
 
         // Navegación
         [ForeignKey("CompanyId")]
-        public virtual DataCompany Company { get; set; }
+        public virtual DataCompany? Company { get; set; }
     }
 }

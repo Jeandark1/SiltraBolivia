@@ -8,6 +8,5 @@ namespace CargoApi.Domain.Enums
         public enum VehicleType { Camion, Camioneta, Moto, Minibus }
         public enum OperationalStatus { Disponible, Ocupado, FueraDeServicio }
         public enum OwnerType { Propio, Alquilado, Otro }
-
     }
 }

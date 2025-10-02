@@ -7,7 +7,7 @@ namespace CargoApi.Domain.Entities
     {
         public int CompanyId { get; set; }
         public AgreementType AgreementType { get; set; }
-        public string ContractTerms { get; set; }
+        public bool ContractTerms { get; set; }
         public decimal? MonthlyFee { get; set; }
         public decimal? DiscountPercentage { get; set; }
         public DateTime ContractStartDate { get; set; }

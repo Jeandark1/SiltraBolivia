@@ -16,12 +16,12 @@ namespace CargoApi.Domain.Entities
         public decimal? KmRate { get; set; }
         // costo estimado
         public decimal EstimatedTotalCost { get; set; }
-        public decimal ActualTotalCost { get; set; }
+        public decimal? ActualTotalCost { get; set; }
         // deposito de seguridad
-        public decimal SecurityDeposit { get; set; }
+        public decimal? SecurityDeposit { get; set; }
         public RentalStatus RentalStatus { get; set; }
-        public string RentalTerms { get; set; }
-        public string CancellationReason { get; set; }
+        public string? RentalTerms { get; set; }
+        public string? CancellationReason { get; set; }
 
 
         // Relaciones

@@ -3,9 +3,10 @@ using CargoApi.Application.DTOs;
 using CargoApi.Application.Interfaces.Repositories;
 using CargoApi.Application.Interfaces.Services;
 using CargoApi.Domain.Entities;
-using CargoApi.Domain.Interfaces;
 using CargoApi.Domain.Interfaces.Services;
 using static CargoApi.Domain.Enums.UserEnums;
+using static CargoApi.Domain.Enums.GeneralEnums;
+using CargoApi.Application.Common.Utils;
   
 namespace CargoApi.Application.Services
 {
@@ -27,6 +28,7 @@ namespace CargoApi.Application.Services
         public async Task<UserResponseDto> GetUserByIdAsync(int id)
         {
             var user = await _userRepository.GetUserWithDetailsAsync(id);
+
             if (user == null)
                 throw new KeyNotFoundException($"Usuario con ID {id} no encontrado");
 
@@ -34,9 +36,10 @@ namespace CargoApi.Application.Services
         }
 
         // Obtener usuario por External ID
-        public async Task<UserResponseDto> GetUserByExternalIdAsync(string externalId)
+        public async Task<UserResponseDto> GetUserByExternalIdAsync(int externalId)
         {
             var user = await _userRepository.GetByExternalIdAsync(externalId);
+
             if (user == null)
                 throw new KeyNotFoundException($"Usuario con External ID {externalId} no encontrado");
 
@@ -67,16 +70,42 @@ namespace CargoApi.Application.Services
             return _mapper.Map<IEnumerable<UserResponseDto>>(users);
         }
 
+        // Obtener usuario por External ID con detalles 
+        public async Task<UserResponseDto> GetUserByExternalWithDetailsIdAsync(int externalId)
+        {
+            var user = await _userRepository.GetByExternalIdWithDetailsAsync(externalId);
+            if (user == null)
+                throw new KeyNotFoundException($"Usuario con External ID {externalId} no encontrado");
+
+            return _mapper.Map<UserResponseDto>(user);
+        }
+
+        // Obtener todos los usuarios con detalles
+        public async Task<IEnumerable<UserResponseDto>> GetAllUsersWithDetailsAsync()
+        {
+            var users = await _userRepository.GetAllUsersWithDetailsAsync();
+            return _mapper.Map<IEnumerable<UserResponseDto>>(users);
+        }
+
+        // Obtener usuarios por estado con detalles
+        public async Task<IEnumerable<UserResponseDto>> GetUsersByStatusWithDetailsAsync(UserStatus status)
+        {
+            var users = await _userRepository.GetUsersByStatusWithDetailsAsync(status);
+            return _mapper.Map<IEnumerable<UserResponseDto>>(users);
+        }
+
+
         // Crear nuevo usuario
         public async Task<UserResponseDto> CreateUserAsync(CreateUserRequestDto userDto)
         {
             // Verificar si el usuario ya existe
             var existingUser = await _userRepository.GetByExternalIdAsync(userDto.ExternalUserId);
             if (existingUser != null)
-                throw new InvalidOperationException("El usuario ya existe");
+                throw new InvalidOperationException("El usuario esterno ya existe");
 
             var user = _mapper.Map<DataUser>(userDto);
             user.GeneralStatus = UserStatus.Pendiente;
+            user.UserType = UserType.Indefinido;
 
             // Setear información de auditoría
             var currentUserId = _currentUserService.GetCurrentUserId();
@@ -146,31 +175,42 @@ namespace CargoApi.Application.Services
         public async Task CompleteRegistrationAsync(int userId, string userType, CompleteRegistrationRequestDto registrationDto)
         {
             var user = await _userRepository.GetByIdAsync(userId);
+
+            //Verificar la existencia del usuario
             if (user == null)
                 throw new KeyNotFoundException($"Usuario con ID {userId} no encontrado");
+
+            //Verificar si el usuario ya tiene un tipo de usuario asignado
+            if (user.UserType != UserType.Indefinido && user.UserType != GetUserTypeFromString(userType))
+                throw new KeyNotFoundException($"El usuario ya tiene un tipo de registro diferente: {user.UserType}");
+
 
             // Lógica específica según el tipo de usuario
             switch (userType.ToLower())
             {
-                case "client":
+                case "cliente":
                     CompleteClientRegistration(user, registrationDto);
+                    user.UserType = UserType.Cliente;
                     break;
-                case "company":
+                case "empresa":
                     CompleteCompanyRegistration(user, registrationDto);
+                    user.UserType = UserType.Empresa;
                     break;
-                case "driver":
+                case "chofer":
                     CompleteDriverRegistration(user, registrationDto);
+                    user.UserType = UserType.Chofer;
                     break;
                 default:
-                    throw new ArgumentException("Tipo de usuario inválido");
+                    throw new ArgumentException("Tipo de usuario inválido avisar a los de sistemas");
             }
 
-            user.GeneralStatus = UserStatus.Activo;
 
+            //user.GeneralStatus = UserStatus.Pendiente;
+            user.UserType = GetUserTypeFromString(userType);
             // Setear información de auditoría
             var currentUserId = _currentUserService.GetCurrentUserId();
             user.UserModification = currentUserId;
-            user.UpdatedAt = DateTime.UtcNow;
+            user.UserRegistry = "system";
 
             await _userRepository.UpdateAsync(user);
         }
@@ -182,6 +222,7 @@ namespace CargoApi.Application.Services
             {
                 UserId = user.Id,
                 TermsAccepted = registrationDto.TermsAccepted,
+                PoliticsAccepted = registrationDto.PoliticsAccepted,
                 TermsAcceptedDate = DateTime.UtcNow,
                 IsActive = true
             };
@@ -193,10 +234,23 @@ namespace CargoApi.Application.Services
             {
                 UserId = user.Id,
                 CompanyName = registrationDto.CompanyName,
+                ComercialName = registrationDto.ComercialName,
                 NitId = registrationDto.NitId,
+                SeprecRegistration = registrationDto.SeprecRegistration,
+                CompanyType = registrationDto.CompanyType,
+                MainActivity = registrationDto.MainActivity,
                 LegalAddress = registrationDto.LegalAddress,
+                OperatingCities = registrationDto.OperatingCities,
+                OfficePhone = registrationDto.OfficePhone,
+                CorporateEmail = registrationDto.CorporateEmail,
+                Website = registrationDto.Website,
+                // Terminos
+                TermsAccepted = registrationDto.TermsAccepted,
+                PoliticsAccepted = registrationDto.PoliticsAccepted,
+                TermsAcceptedDate = DateTime.UtcNow,
+                // estado de verificacion
                 VerificationStatus = VerificationStatus.Pendiente,
-                IsActive = true
+                IsActive = false
             };
         }
 
@@ -205,15 +259,45 @@ namespace CargoApi.Application.Services
             user.Driver = new Driver
             {
                 UserId = user.Id,
-                IdentityNumber = registrationDto.IdentityNumber,
+                DriverType = registrationDto.DriverType.ToEnum(Drivertype.Independiente),
                 LicenseNumber = registrationDto.LicenseNumber,
                 LicenseCategory = registrationDto.LicenseCategory,
+                LicenseExpiry = registrationDto.LicenseExpiry,
+                EmergencyContactName = registrationDto.EmergencyContactName,
+                EmergencyContactPhone = registrationDto.EmergencyContactPhone,
+
+                // Terminos
                 TermsAccepted = registrationDto.TermsAccepted,
                 PoliticsAccepted = registrationDto.PoliticsAccepted,
                 TermsAcceptedDate = DateTime.UtcNow,
+                // estado de verificacion
                 VerificationStatus = VerificationStatus.Pendiente,
-                IsActive = true
+                IsActive = false
             };
+        }
+
+        private UserType GetUserTypeFromString(string userType)
+        {
+            return userType.ToLower() switch
+            {
+                "cliente" => UserType.Cliente,
+                "empresa" => UserType.Empresa,
+                "chofer" => UserType.Chofer,
+                _ => UserType.Indefinido
+            };
+        }
+
+        public async Task<bool> UpdateUserType(int id, UserType userType)
+        {
+            var user = await _userRepository.GetByIdAsync(id);
+            if (user == null)
+                throw new KeyNotFoundException($"Usuario con ID {id} no encontrado");
+
+            user.UserType = userType;
+            // Setear información de auditoría
+            user.UpdatedAt = DateTime.UtcNow;
+
+            return await _userRepository.UpdateUserType(id, userType);
         }
     }
 }

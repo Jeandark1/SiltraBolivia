@@ -8,11 +8,12 @@ namespace CargoApi.Application.Mapping
     { 
         public CompanyMappingProfile() 
         {
-          /*  CreateMap<DataCompany, CompanyResponseDto>();
+           CreateMap<DataCompany, CompanyResponseDto>();
             CreateMap<CreateCompanyRequestDto, DataCompany>();
             CreateMap<UpdateCompanyRequestDto, DataCompany>();
-            CreateMap<CompanyDocument, CompanyDocumentDto>();
-            CreateMap<CompanyLegalRepresentative, LegalRepresentativeDto>();*/
+            /*
+             CreateMap<CompanyDocument, CompanyDocumentDto>();
+            CreateMap<CompanyLegalRepresentative, CompanyLegalRepresentativeResponseDto>();*/
         }
     }
 }

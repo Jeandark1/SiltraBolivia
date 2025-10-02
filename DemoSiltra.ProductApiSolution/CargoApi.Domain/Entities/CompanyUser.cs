@@ -18,7 +18,7 @@ namespace CargoApi.Domain.Entities
 
         [Required]
         [MaxLength(50)]
-        public string Role { get; set; }
+        public string? Role { get; set; }
 
         // Navegación
         [ForeignKey("CompanyId")]

@@ -4,11 +4,11 @@ namespace CargoApi.Domain.Entities
 {
     public class RouteOptimization : BaseEntity
     {
-        public int CargoLoadId { get; set; }
+        public int? CargoLoadId { get; set; }
         public string Origin { get; set; }
         public string Destination { get; set; }
         public string? Route { get; set; }
-        public int VehicleId { get; set; }
+        public int? VehicleId { get; set; }
 
         // ruta de optimizacion  jason
         public string? OptimizedRouteJson { get; set; }

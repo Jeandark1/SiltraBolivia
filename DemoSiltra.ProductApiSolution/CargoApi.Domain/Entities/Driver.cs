@@ -3,29 +3,28 @@ using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using static CargoApi.Domain.Enums.UserEnums;
+using static CargoApi.Domain.Enums.GeneralEnums;
 
 namespace CargoApi.Domain.Entities
 {
 
     [Table("Drivers")]
-    [Index(nameof(IdentityNumber), IsUnique = true)]
     [Index(nameof(LicenseNumber), IsUnique = true)]
     public class Driver : BaseEntity
     {
+
+         public Drivertype DriverType { get; set; } = Drivertype.Independiente;
+
         [Required]
         public int UserId { get; set; }
 
         [Required]
         [MaxLength(50)]
-        public string IdentityNumber { get; set; }
-
-        [Required]
-        [MaxLength(50)]
-        public string LicenseNumber { get; set; }
+        public string? LicenseNumber { get; set; }
 
         [Required]
         [MaxLength(10)]
-        public string LicenseCategory { get; set; }
+        public string? LicenseCategory { get; set; }
 
         public DateTime? LicenseExpiry { get; set; }
 
@@ -38,12 +37,13 @@ namespace CargoApi.Domain.Entities
 
         public VerificationStatus VerificationStatus { get; set; } = VerificationStatus.Pendiente;
 
+       
        // public DateTime? VerifiedAt { get; set; }
 
         // Verificado por usuario
         //public int? VerifiedById { get; set; }
 
-        public bool IsActive { get; set; } = true;
+        public bool IsActive { get; set; } = false;
 
         [MaxLength(100)]
         public string? EmergencyContactName { get; set; }
@@ -53,7 +53,7 @@ namespace CargoApi.Domain.Entities
 
         public decimal? SalaryPerKm { get; set; }
 
-        public bool IsAvailableForSharing { get; set; }
+        public bool IsAvailableForSharing { get; set; } = true;
 
         public decimal Rating { get; set; } = 0;
 

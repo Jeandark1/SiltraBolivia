@@ -13,50 +13,58 @@ namespace CargoApi.Domain.Entities
 
         [Required]
         public int UserId { get; set; }
-
+      
         [Required]
         [MaxLength(200)]
-        public string CompanyName { get; set; }
+        public string? CompanyName { get; set; }
 
         [MaxLength(200)]
-        public string ComercialName { get; set; }
+        public string? ComercialName { get; set; }
+
+        
+        [MaxLength(50)]
+        public string? NitId { get; set; }
+
+        [MaxLength(50)]
+        public string? SeprecRegistration { get; set; }
 
         [Required]
-        [MaxLength(50)]
-        public string NitId { get; set; }
-
-        [MaxLength(50)]
-        public string SeprecRegistration { get; set; }
-
         [MaxLength(100)]
-        public string CompanyType { get; set; }
+        public string? CompanyType { get; set; } = "Empresa sin definir";
 
         [MaxLength(200)]
-        public string MainActivity { get; set; }
+        public string? MainActivity { get; set; }
 
         [Required]
         [MaxLength(500)]
-        public string LegalAddress { get; set; }
+        public string? LegalAddress { get; set; }
 
         [MaxLength(300)]
-        public string OperatingCities { get; set; }
+        public string? OperatingCities { get; set; }
 
         [MaxLength(20)]
-        public string OfficePhone { get; set; }
+        public string? OfficePhone { get; set; }
 
         [EmailAddress]
         [MaxLength(255)]
-        public string CorporateEmail { get; set; }
+        public string? CorporateEmail { get; set; }
 
         [MaxLength(255)]
-        public string Website { get; set; }
+        public string? Website { get; set; }
         public VerificationStatus VerificationStatus { get; set; } = VerificationStatus.Pendiente;
 
         // USER ID verificado por 
         //public int? VerifiedById { get; set; }
         //public DateTime? VerifiedAt { get; set; }
 
-        public bool IsActive { get; set; } = true;
+        public bool IsActive { get; set; } = false;
+
+          // Políticas y términos 
+        public bool TermsAccepted { get; set; }
+
+        public bool PoliticsAccepted { get; set; }
+
+        public DateTime? TermsAcceptedDate { get; set; }
 
         // Relaciones
 

@@ -71,6 +71,9 @@ namespace CargoApi.Application.Services
             var entity = await _repository.GetByIdAsync(id);
             if (entity == null)
                 throw new KeyNotFoundException($"Documento con ID {id} no encontrado");
+            entity.UpdatedAt = DateTime.UtcNow;
+            entity.UserModification = "system";
+            entity.Status = "MODIFICADO POR USUARIO";
             _mapper.Map(dto, entity);
             await _repository.UpdateAsync(entity);
         }
@@ -85,13 +88,23 @@ namespace CargoApi.Application.Services
         }
 
         // Eliminar logicamente el Documento de la empresa
-
         public async Task SoftDeleteAsync(int id)
         {
+            var document = await _repository.GetByIdAsync(id);
+            if (document == null)
+                throw new KeyNotFoundException($"Documento con ID {id} no encontrado");
+            
+            document.DateDeletionAt = DateTime.UtcNow;
+            document.UserDeletion = "system";
+            document.IsActive = false;
+            document.Status = "DOCUMENTO ELIMINADO LOGICAMENTE";
+
             var success = await _repository.SoftDeleteAsync(id);
             if (!success)
-                throw new KeyNotFoundException($"Documento con ID {id} no encontrado");
+                throw new KeyNotFoundException($"Documento con ID: {id} no encontrado");
         }
+
+        // Actualizar el estado de verificacion del documento
         public async Task UpdateVerificationStatusAsync(int id, UpdateCompanyDocumentVerificationStatusRequestDto dto)
         {
             var entity = await _repository.GetByIdAsync(id);
@@ -126,6 +139,7 @@ namespace CargoApi.Application.Services
             await _repository.UpdateAsync(entity);
         }
 
+        // Actualizar el estado de documento expirado
         public async Task UpdateDocumentStatusAsync(int id, UpdateCompanyDocumentStatusRequestDto dto)
         {
             var entity = await _repository.GetByIdAsync(id);
@@ -145,6 +159,7 @@ namespace CargoApi.Application.Services
             await _repository.UpdateAsync(entity);
         }
 
+        // Actualizar todos lo documentos expirados
         public async Task UpdateExpiredDocumentsAsync()
         {
             var expiredDocuments = await _repository.GetExpiredDocumentsAsync();
@@ -162,17 +177,22 @@ namespace CargoApi.Application.Services
                 }
             }
         }
-
+        
+        // Obtener todos los documentos expirados
         public async Task<IEnumerable<CompanyDocumentResponseDto>> GetExpiredDocumentsAsync()
         {
             var expiredDocuments = await _repository.GetExpiredDocumentsAsync();
             return _mapper.Map<IEnumerable<CompanyDocumentResponseDto>>(expiredDocuments);
         }
+
+        // Obtener todos los documentos filtrados por estado de verificacion
         public async Task<IEnumerable<CompanyDocumentResponseDto>> GetByVerificationStatusAsync(VerificationStatus status)
         {
             var documents = await _repository.GetDocumentsByVerificationStatusAsync(status);
             return _mapper.Map<IEnumerable<CompanyDocumentResponseDto>>(documents);
         }
+
+        // Obtener todos los documentos filtrados por estado de documento
         public async Task<IEnumerable<CompanyDocumentResponseDto>> GetByDocumentStatusAsync(DocumentStatus status)
         {
             var documents = await _repository.GetDocumentsByDocumentStatusAsync(status);

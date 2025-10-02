@@ -9,5 +9,6 @@ namespace CargoApi.Application.Interfaces.Repositories
         Task<CompanyLegalRepresentative> GetPrimaryRepresentativeAsync(int companyId);
         Task<IEnumerable<CompanyLegalRepresentative>> GetActiveRepresentativesAsync(int companyId);
         Task<bool> IdentityNumberExistsAsync(string identityNumber, int excludeId = 0);
+        Task<bool> SoftDeleteAsync(int id);
     }
 }

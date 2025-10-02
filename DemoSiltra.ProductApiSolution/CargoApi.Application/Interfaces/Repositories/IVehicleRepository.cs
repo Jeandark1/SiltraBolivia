@@ -14,6 +14,7 @@ namespace CargoApi.Application.Interfaces.Repositories
         Task<Vehicle> GetByChassisNumberAsync(string chassisNumber);
         Task<Vehicle> GetByPassengerCapacityAsync(int passengerCapacity);
         Task<IEnumerable<Vehicle>> GetAllVehiclesByTypeAsync(VehicleType VehicleType);
+        Task<bool> SoftDeleteAsync(int id);
         Task<bool> LicensePlateExistsAsync(string licensePlate);
         Task<bool> LicensePlateExistsAsync(string licensePlate, int excludeVehicleId);
         Task<bool> ChassisNumberExistsAsync(string chassisNumber);

@@ -57,8 +57,6 @@ namespace CargoApi.Infrastructure.Repositories
         {
             var package = await _dbSet.FindAsync(id);
             if (package == null) return false;
-
-            package.Status = null;
             await _context.SaveChangesAsync();
             return true;
         }

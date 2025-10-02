@@ -58,6 +58,9 @@ namespace CargoApi.Application.Services
             if (entity == null)
                 throw new KeyNotFoundException($"Carga con ID {id} no encontrada");
 
+            entity.UpdatedAt = DateTime.UtcNow;
+            entity.UserModification = "system";
+            entity.Status = "MODIFICADO POR USUARIO";
             _mapper.Map(dto, entity);
             await _repository.UpdateAsync(entity);
         }
@@ -98,9 +101,18 @@ namespace CargoApi.Application.Services
 
         public async Task SoftDeleteAsync(int id)
         {
-            var result = await _repository.SoftDeleteAsync(id);
-            if (!result)
+            var result = await _repository.GetByIdAsync(id);
+            if (result == null)
                 throw new KeyNotFoundException($"Carga con ID {id} no encontrada");
+
+            result.DateDeletionAt = DateTime.UtcNow;
+            result.UserDeletion = "system";
+            result.IsActive = false;
+            result.Status = "ELIMINADO CORRECTAMENTE";
+
+            var success = await _repository.SoftDeleteAsync(id);
+            if (!success)
+                throw new KeyNotFoundException($"Carga con ID: {id} no encontrado");
         }
     }
 }

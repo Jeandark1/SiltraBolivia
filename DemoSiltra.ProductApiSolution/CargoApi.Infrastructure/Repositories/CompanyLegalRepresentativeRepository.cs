@@ -43,6 +43,14 @@ namespace CargoApi.Infrastructure.Repositories
                 .Where(clr => clr.CompanyId == companyId && clr.IsActive)
                 .ToListAsync();
         }
+        public async Task<bool> SoftDeleteAsync(int id)
+        {
+            var load = await _dbSet.FindAsync(id);
+            if (load == null) return false;
+            load.IsActive = false;
+            await _context.SaveChangesAsync();
+            return true;
+        }
 
         public async Task<bool> DeactivateAllPrimariesAsync(int companyId, int excludeId = 0)
         {

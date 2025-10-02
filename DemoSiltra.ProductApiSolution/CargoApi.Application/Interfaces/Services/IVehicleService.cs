@@ -16,6 +16,7 @@ namespace CargoApi.Application.Interfaces.Services
         Task<VehicleResponseDto> CreateAsync(CreateVehicleRequestDto dto);
         Task<VehicleResponseDto> UpdateAsync(int id, UpdateVehicleRequestDto dto);
         Task DeleteAsync(int id);
+        Task SoftDeleteAsync(int id);
         Task<VehicleResponseDto> GetByLicensePlateAsync(string licensePlate);
         Task<VehicleResponseDto> GetByChassisNumberAsync(string chassisNumber);
         Task<VehicleResponseDto> GetByPassengerCapacityAsync(int passengerCapacity);

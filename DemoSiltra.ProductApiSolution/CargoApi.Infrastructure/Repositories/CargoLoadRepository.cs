@@ -38,10 +38,9 @@ namespace CargoApi.Infrastructure.Repositories
 
         public async Task<bool> SoftDeleteAsync(int id)
         {
-            var load = await _dbSet.FindAsync(id);
-            if (load == null) return false;
-            load.IsActive = false;
-            await _context.SaveChangesAsync();
+            var cargo = await _dbSet.FindAsync(id);
+            if (cargo == null) return false;
+            await UpdateAsync(cargo);
             return true;
         }
         

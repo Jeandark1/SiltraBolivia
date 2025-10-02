@@ -15,6 +15,7 @@ namespace CargoApi.Application.Interfaces.Services
         Task<CompanyLegalRepresentativeResponseDto> CreateAsync(CreateCompanyLegalRepresentativeRequestDto dto);
         Task<CompanyLegalRepresentativeResponseDto> UpdateAsync(int id, UpdateCompanyLegalRepresentativeRequestDto dto);
         Task DeleteAsync(int id);
+        Task SoftDeleteAsync(int id);
 
     }
 }

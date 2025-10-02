@@ -21,6 +21,7 @@ namespace CargoApi.Application.Services
             _mapper = mapper;
         }
 
+        // Obtener documento de vehiculo por su id
         public async Task<VehicleDocumentResponseDto> GetByIdAsync(int id)
         {
             var doc = await _repository.GetWithDetailsAsync(id);
@@ -29,18 +30,21 @@ namespace CargoApi.Application.Services
             return _mapper.Map<VehicleDocumentResponseDto>(doc);
         }
 
+        // Obtener todos los documentos de vehiculos registrados
         public async Task<IEnumerable<VehicleDocumentResponseDto>> GetAllAsync()
         {
             var docs = await _repository.GetAllAsync();
             return _mapper.Map<IEnumerable<VehicleDocumentResponseDto>>(docs);
         }
 
+        // Obtener Vehiculo por su id
         public async Task<IEnumerable<VehicleDocumentResponseDto>> GetByVehicleIdAsync(int vehicleId)
         {
             var docs = await _repository.GetByVehicleIdAsync(vehicleId);
             return _mapper.Map<IEnumerable<VehicleDocumentResponseDto>>(docs);
         }
 
+        // Crear un documento de vehiculo
         public async Task<VehicleDocumentResponseDto> CreateAsync(CreateVehicleDocumentRequestDto dto)
         {
             var document = new VehicleDocument
@@ -75,6 +79,7 @@ namespace CargoApi.Application.Services
             await _repository.UpdateAsync(entity);
         }
 
+        // Eliminar Documento de vehiculo
         public async Task DeleteAsync(int id)
         {
             var entity = await _repository.GetByIdAsync(id);
@@ -83,13 +88,23 @@ namespace CargoApi.Application.Services
             await _repository.DeleteAsync(entity);
         }
 
+        // Eliminacion logica de un documento
         public async Task SoftDeleteAsync(int id)
         {
+            var entity = await _repository.GetByIdAsync(id);
+            if (entity == null)
+                throw new KeyNotFoundException($"Documento con ID {id} no encontrado");
+
+            entity.DateDeletionAt = DateTime.UtcNow;
+            entity.UserDeletion = "system";
+            entity.Status = "DOCUMENTO ELIMINADO LOGICAMENTE";
+
             var success = await _repository.SoftDeleteAsync(id);
             if (!success)
-                throw new KeyNotFoundException($"Documento de vehículo con ID {id} no encontrado");
+                throw new KeyNotFoundException($"Documento con ID: {id} no encontrado");
         }
 
+        // Actualizar 
         public async Task UpdateVerificationStatusAsync(int id, UpdateVehicleDocumentVerificationStatusRequestDto dto)
         {
             var entity = await _repository.GetByIdAsync(id);
@@ -143,6 +158,7 @@ namespace CargoApi.Application.Services
             await _repository.UpdateAsync(entity);
         }
 
+        // Actualizar todos los 
         public async Task UpdateExpiredDocumentsAsync()
         {
             var expiredDocuments = await _repository.GetExpiredDocumentsAsync();

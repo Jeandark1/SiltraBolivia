@@ -682,5 +682,44 @@ namespace CargoApi.Presentation.Controllers
                     ApiResponse.ErrorResponse("Error interno del servidor"));
             }
         }
+        /// <summary>
+        /// Actualiza la ruta del archivo del documento
+        /// </summary>
+        /// <param name="id">ID del documento</param>
+        /// <param name="dto">Datos con la nueva ruta del archivo</param>
+        /// <returns>Resultado de la opreacion</returns>
+        /// <remarks>
+        /// Ejemplo:
+        /// {
+        ///     "filePath": "/nueva/ruta/documento.pdf"
+        ///     "mimeType": "application/pdf"
+        /// }
+        /// 
+        /// Nota: Al actualizar la ruta del archivo, es estado de verificacion se reinicia en "Pendiente"
+        /// </remarks>
+        [HttpPatch("{id:int}/file-path")]
+        public async Task<ActionResult<ApiResponse>> UpdateFilePath(int id, [FromQuery] UpdateCompanyDocumentFilePathRequestDto dto)
+        {
+            try
+            {
+                await _service.UpdateFilePathAsync(id, dto);
+                return Ok(ApiResponse.SuccessResponse("Ruta del documento actualizada correctamente. El estado de verificacion se ha reiniciado"));
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Documento con id: {id} no encontrado", id);
+                return NotFound(ApiResponse.ErrorResponse(ex.Message));
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning(ex, "No se puede modificar un documento ya aprobado {id}", id);
+                return BadRequest(ApiResponse.ErrorResponse(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al actualizar la ruta del documento con ID {id}", id);
+                return StatusCode(500, ApiResponse.ErrorResponse("Error interno del servidor"));
+            }
+        }
     }
 }

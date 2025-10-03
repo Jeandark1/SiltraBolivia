@@ -19,7 +19,8 @@ namespace CargoApi.Application.Interfaces.Services
         Task UpdateDocumentStatusAsync(int id, UpdateCompanyDocumentStatusRequestDto dto);
         Task UpdateExpiredDocumentsAsync();
         Task<IEnumerable<CompanyDocumentResponseDto>> GetExpiredDocumentsAsync();
-        Task<IEnumerable<CompanyDocumentResponseDto>> GetByVerificationStatusAsync(VerificationStatus  status);
-         Task<IEnumerable<CompanyDocumentResponseDto>> GetByDocumentStatusAsync(DocumentStatus status);
+        Task<IEnumerable<CompanyDocumentResponseDto>> GetByVerificationStatusAsync(VerificationStatus status);
+        Task<IEnumerable<CompanyDocumentResponseDto>> GetByDocumentStatusAsync(DocumentStatus status);
+        Task UpdateFilePathAsync(int id, UpdateCompanyDocumentFilePathRequestDto dto); 
     }
 }

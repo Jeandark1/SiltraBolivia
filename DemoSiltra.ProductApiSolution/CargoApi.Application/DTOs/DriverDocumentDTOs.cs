@@ -77,9 +77,17 @@ namespace CargoApi.Application.DTOs
         public int? VerifiedById { get; set; }
     }
 
+    // DTO para la actualizacion de estado del documento de un conductor
     public class UpdateDriverDocumentStatusRequestDto
     {
         [Required] public DocumentStatus DocumentStatus { get; set; }
+    }
+
+    // DTO para la actualizacion de la ruta del archivo del documento de un conductor
+    public class UpdateDriverDocumentFilePathRequestDto
+    {
+        [Required] public required string FilePath { get; set; }
+        [Required] public required string MimeType { get; set; }
     }
 }
 

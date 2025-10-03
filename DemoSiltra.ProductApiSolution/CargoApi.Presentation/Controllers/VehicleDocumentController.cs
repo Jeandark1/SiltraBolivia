@@ -40,7 +40,7 @@ namespace CargoApi.Presentation.Controllers
         [ProducesResponseType(typeof(ApiResponse<VehicleDocumentResponseDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status500InternalServerError)]
-         public async Task<ActionResult<ApiResponse<VehicleDocumentResponseDto>>> GetById(int id)
+        public async Task<ActionResult<ApiResponse<VehicleDocumentResponseDto>>> GetById(int id)
         {
             try
             {
@@ -55,7 +55,7 @@ namespace CargoApi.Presentation.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al obtener documento de vehículo con ID {DocumentId}", id);
-                return StatusCode(StatusCodes.Status500InternalServerError, 
+                return StatusCode(StatusCodes.Status500InternalServerError,
                     ApiResponse<VehicleDocumentResponseDto>.ErrorResponse("Error interno del servidor"));
             }
         }
@@ -79,21 +79,21 @@ namespace CargoApi.Presentation.Controllers
             try
             {
                 var docs = await _service.GetAllAsync();
-                
+
                 if (docs == null || !docs.Any())
                 {
                     return Ok(ApiResponse<IEnumerable<VehicleDocumentResponseDto>>.SuccessResponse(
-                        "No se encontraron documentos de vehículos", 
+                        "No se encontraron documentos de vehículos",
                         Enumerable.Empty<VehicleDocumentResponseDto>()));
                 }
-                
+
                 return Ok(ApiResponse<IEnumerable<VehicleDocumentResponseDto>>.SuccessResponse(
                     "Documentos de vehículos obtenidos correctamente", docs));
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al obtener todos los documentos de vehículos");
-                return StatusCode(StatusCodes.Status500InternalServerError, 
+                return StatusCode(StatusCodes.Status500InternalServerError,
                     ApiResponse<IEnumerable<VehicleDocumentResponseDto>>.ErrorResponse("Error interno del servidor"));
             }
         }
@@ -119,13 +119,13 @@ namespace CargoApi.Presentation.Controllers
             try
             {
                 var docs = await _service.GetByVehicleIdAsync(vehicleId);
-                
+
                 if (docs == null || !docs.Any())
                 {
                     return NotFound(ApiResponse<IEnumerable<VehicleDocumentResponseDto>>.ErrorResponse(
                         "No se encontraron documentos para el vehículo especificado"));
                 }
-                
+
                 return Ok(ApiResponse<IEnumerable<VehicleDocumentResponseDto>>.SuccessResponse(
                     "Documentos del vehículo obtenidos correctamente", docs));
             }
@@ -137,7 +137,7 @@ namespace CargoApi.Presentation.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al obtener documentos para vehículo con ID {VehicleId}", vehicleId);
-                return StatusCode(StatusCodes.Status500InternalServerError, 
+                return StatusCode(StatusCodes.Status500InternalServerError,
                     ApiResponse<IEnumerable<VehicleDocumentResponseDto>>.ErrorResponse("Error interno del servidor"));
             }
         }
@@ -202,10 +202,10 @@ namespace CargoApi.Presentation.Controllers
                         .SelectMany(v => v.Errors)
                         .Select(e => e.ErrorMessage)
                         .ToList();
-                    
-                    _logger.LogWarning("Validación fallida al crear documento de vehículo: {Errors}", 
+
+                    _logger.LogWarning("Validación fallida al crear documento de vehículo: {Errors}",
                         string.Join(", ", errors));
-                    
+
                     return BadRequest(ApiResponse<VehicleDocumentResponseDto>.ErrorResponse(
                         "Datos de entrada inválidos", errors));
                 }
@@ -232,7 +232,7 @@ namespace CargoApi.Presentation.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al crear documento de vehículo");
-                return StatusCode(StatusCodes.Status500InternalServerError, 
+                return StatusCode(StatusCodes.Status500InternalServerError,
                     ApiResponse<VehicleDocumentResponseDto>.ErrorResponse("Error interno del servidor"));
             }
         }
@@ -273,7 +273,7 @@ namespace CargoApi.Presentation.Controllers
                         .SelectMany(v => v.Errors)
                         .Select(e => e.ErrorMessage)
                         .ToList();
-                    
+
                     return BadRequest(ApiResponse.ErrorResponse("Datos de entrada inválidos", errors));
                 }
 
@@ -292,15 +292,15 @@ namespace CargoApi.Presentation.Controllers
             }
             catch (InvalidOperationException ex)
             {
-                _logger.LogWarning(ex, 
-                    "Operación inválida al actualizar documento de vehículo con ID {DocumentId}: {Message}", 
+                _logger.LogWarning(ex,
+                    "Operación inválida al actualizar documento de vehículo con ID {DocumentId}: {Message}",
                     id, ex.Message);
                 return Conflict(ApiResponse.ErrorResponse(ex.Message));
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al actualizar documento de vehículo con ID {DocumentId}", id);
-                return StatusCode(StatusCodes.Status500InternalServerError, 
+                return StatusCode(StatusCodes.Status500InternalServerError,
                     ApiResponse.ErrorResponse("Error interno del servidor"));
             }
         }
@@ -343,15 +343,15 @@ namespace CargoApi.Presentation.Controllers
             }
             catch (InvalidOperationException ex)
             {
-                _logger.LogWarning(ex, 
-                    "No se puede eliminar el documento de vehículo con ID {DocumentId}: {Message}", 
+                _logger.LogWarning(ex,
+                    "No se puede eliminar el documento de vehículo con ID {DocumentId}: {Message}",
                     id, ex.Message);
                 return Conflict(ApiResponse.ErrorResponse(ex.Message));
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al eliminar documento de vehículo con ID {DocumentId}", id);
-                return StatusCode(StatusCodes.Status500InternalServerError, 
+                return StatusCode(StatusCodes.Status500InternalServerError,
                     ApiResponse.ErrorResponse("Error interno del servidor"));
             }
         }
@@ -393,15 +393,15 @@ namespace CargoApi.Presentation.Controllers
             }
             catch (InvalidOperationException ex)
             {
-                _logger.LogWarning(ex, 
-                    "No se puede eliminar lógicamente el documento de vehículo con ID {DocumentId}: {Message}", 
+                _logger.LogWarning(ex,
+                    "No se puede eliminar lógicamente el documento de vehículo con ID {DocumentId}: {Message}",
                     id, ex.Message);
                 return Conflict(ApiResponse.ErrorResponse(ex.Message));
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al eliminar lógicamente el documento de vehículo con ID {DocumentId}", id);
-                return StatusCode(StatusCodes.Status500InternalServerError, 
+                return StatusCode(StatusCodes.Status500InternalServerError,
                     ApiResponse.ErrorResponse("Error interno del servidor"));
             }
         }
@@ -447,7 +447,7 @@ namespace CargoApi.Presentation.Controllers
                         .SelectMany(v => v.Errors)
                         .Select(e => e.ErrorMessage)
                         .ToList();
-                    
+
                     return BadRequest(ApiResponse.ErrorResponse("Datos de verificación inválidos", errors));
                 }
 
@@ -466,15 +466,15 @@ namespace CargoApi.Presentation.Controllers
             }
             catch (InvalidOperationException ex)
             {
-                _logger.LogWarning(ex, 
-                    "No se puede actualizar el estado de verificación del documento con ID {DocumentId}: {Message}", 
+                _logger.LogWarning(ex,
+                    "No se puede actualizar el estado de verificación del documento con ID {DocumentId}: {Message}",
                     id, ex.Message);
                 return Conflict(ApiResponse.ErrorResponse(ex.Message));
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al actualizar estado de verificación del documento con ID {DocumentId}", id);
-                return StatusCode(StatusCodes.Status500InternalServerError, 
+                return StatusCode(StatusCodes.Status500InternalServerError,
                     ApiResponse.ErrorResponse("Error interno del servidor"));
             }
         }
@@ -516,7 +516,7 @@ namespace CargoApi.Presentation.Controllers
                         .SelectMany(v => v.Errors)
                         .Select(e => e.ErrorMessage)
                         .ToList();
-                    
+
                     return BadRequest(ApiResponse.ErrorResponse("Datos de estado inválidos", errors));
                 }
 
@@ -535,15 +535,15 @@ namespace CargoApi.Presentation.Controllers
             }
             catch (InvalidOperationException ex)
             {
-                _logger.LogWarning(ex, 
-                    "No se puede actualizar el estado del documento con ID {DocumentId}: {Message}", 
+                _logger.LogWarning(ex,
+                    "No se puede actualizar el estado del documento con ID {DocumentId}: {Message}",
                     id, ex.Message);
                 return Conflict(ApiResponse.ErrorResponse(ex.Message));
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al actualizar estado del documento con ID {DocumentId}", id);
-                return StatusCode(StatusCodes.Status500InternalServerError, 
+                return StatusCode(StatusCodes.Status500InternalServerError,
                     ApiResponse.ErrorResponse("Error interno del servidor"));
             }
         }
@@ -580,7 +580,7 @@ namespace CargoApi.Presentation.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al actualizar documentos expirados de vehículos");
-                return StatusCode(StatusCodes.Status500InternalServerError, 
+                return StatusCode(StatusCodes.Status500InternalServerError,
                     ApiResponse.ErrorResponse("Error interno del servidor"));
             }
         }
@@ -608,21 +608,21 @@ namespace CargoApi.Presentation.Controllers
             try
             {
                 var expiredDocuments = await _service.GetExpiredDocumentsAsync();
-                
+
                 if (expiredDocuments == null || !expiredDocuments.Any())
                 {
                     return Ok(ApiResponse<IEnumerable<VehicleDocumentResponseDto>>.SuccessResponse(
-                        "No se encontraron documentos expirados", 
+                        "No se encontraron documentos expirados",
                         Enumerable.Empty<VehicleDocumentResponseDto>()));
                 }
-                
+
                 return Ok(ApiResponse<IEnumerable<VehicleDocumentResponseDto>>.SuccessResponse(
                     "Documentos expirados obtenidos correctamente", expiredDocuments));
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al obtener documentos expirados de vehículos");
-                return StatusCode(StatusCodes.Status500InternalServerError, 
+                return StatusCode(StatusCodes.Status500InternalServerError,
                     ApiResponse<IEnumerable<VehicleDocumentResponseDto>>.ErrorResponse("Error interno del servidor"));
             }
         }
@@ -651,21 +651,21 @@ namespace CargoApi.Presentation.Controllers
             try
             {
                 var documents = await _service.GetByVerificationStatusAsync(status);
-                
+
                 if (documents == null || !documents.Any())
                 {
                     return Ok(ApiResponse<IEnumerable<VehicleDocumentResponseDto>>.SuccessResponse(
-                        $"No se encontraron documentos con estado de verificación {status}", 
+                        $"No se encontraron documentos con estado de verificación {status}",
                         Enumerable.Empty<VehicleDocumentResponseDto>()));
                 }
-                
+
                 return Ok(ApiResponse<IEnumerable<VehicleDocumentResponseDto>>.SuccessResponse(
                     $"Documentos con estado de verificación {status} obtenidos correctamente", documents));
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al obtener documentos con estado de verificación {Status}", status);
-                return StatusCode(StatusCodes.Status500InternalServerError, 
+                return StatusCode(StatusCodes.Status500InternalServerError,
                     ApiResponse<IEnumerable<VehicleDocumentResponseDto>>.ErrorResponse("Error interno del servidor"));
             }
         }
@@ -695,22 +695,62 @@ namespace CargoApi.Presentation.Controllers
             try
             {
                 var documents = await _service.GetByDocumentStatusAsync(status);
-                
+
                 if (documents == null || !documents.Any())
                 {
                     return Ok(ApiResponse<IEnumerable<VehicleDocumentResponseDto>>.SuccessResponse(
-                        $"No se encontraron documentos con estado {status}", 
+                        $"No se encontraron documentos con estado {status}",
                         Enumerable.Empty<VehicleDocumentResponseDto>()));
                 }
-                
+
                 return Ok(ApiResponse<IEnumerable<VehicleDocumentResponseDto>>.SuccessResponse(
                     $"Documentos con estado {status} obtenidos correctamente", documents));
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al obtener documentos con estado {Status}", status);
-                return StatusCode(StatusCodes.Status500InternalServerError, 
+                return StatusCode(StatusCodes.Status500InternalServerError,
                     ApiResponse<IEnumerable<VehicleDocumentResponseDto>>.ErrorResponse("Error interno del servidor"));
+            }
+        }
+        
+        /// <summary>
+        /// Actualiza la ruta del archivo del documento
+        /// </summary>
+        /// <param name="id">ID del documento</param>
+        /// <param name="dto">Datos con la nueva ruta del archivo</param>
+        /// <returns>Resultado de la opreacion</returns>
+        /// <remarks>
+        /// Ejemplo:
+        /// {
+        ///     "filePath": "/nueva/ruta/documento.pdf"
+        ///     "mimeType": "application/pdf"
+        /// }
+        /// 
+        /// Nota: Al actualizar la ruta del archivo, es estado de verificacion se reinicia en "Pendiente"
+        /// </remarks>
+        [HttpPatch("{id:int}/file-path")]
+        public async Task<ActionResult<ApiResponse>> UpdateFilePath(int id, [FromQuery] UpdateVehicleDocumentFilePathRequestDto dto)
+        {
+            try
+            {
+                await _service.UpdateFilePathAsync(id, dto);
+                return Ok(ApiResponse.SuccessResponse("Ruta del documento actualizada correctamente. El estado de verificacion se ha reiniciado"));
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Documento con id: {id} no encontrado", id);
+                return NotFound(ApiResponse.ErrorResponse(ex.Message));
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning(ex, "No se puede modificar un documento ya aprobado {id}", id);
+                return BadRequest(ApiResponse.ErrorResponse(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al actualizar la ruta del documento con ID {id}", id);
+                return StatusCode(500, ApiResponse.ErrorResponse("Error interno del servidor"));
             }
         }
 

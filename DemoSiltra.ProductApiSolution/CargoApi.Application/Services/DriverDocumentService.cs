@@ -177,6 +177,31 @@ namespace CargoApi.Application.Services
             }
         }
 
+        // Actualizar la ruta del documento de un conductor
+        public async Task UpdateFilePathAsync(int id, UpdateDriverDocumentFilePathRequestDto dto)
+        {
+            var document = await _repository.GetByIdAsync(id);
+            if (document == null)
+                throw new KeyNotFoundException($"Documento con Id {id} no encontrado");
+
+            // Validar que el documento no este verificado para permitir cambios
+            if (document.VerificationStatus == VerificationStatus.Aprobado)
+                throw new InvalidOperationException("No se puede modificar un documento que ya ha sido aprobado");
+
+            // Actualizar la informacion del documento
+            document.FilePath = dto.FilePath;
+            document.MimeType = dto.MimeType;
+
+            // Reiniciar estado de verificacion cuando se sube un nuevo documento
+            document.VerificationStatus = VerificationStatus.Pendiente;
+            document.VerifiedAt = null;
+            document.VerifiedBy = null;
+            document.RejectionReason = null;
+            document.IsVerified = false;
+
+            await _repository.UpdateAsync(document);
+        }
+
         public async Task<IEnumerable<DriverDocumentResponseDto>> GetExpiredDocumentsAsync()
         {
             var expiredDocuments = await _repository.GetExpiredDocumentsAsync();

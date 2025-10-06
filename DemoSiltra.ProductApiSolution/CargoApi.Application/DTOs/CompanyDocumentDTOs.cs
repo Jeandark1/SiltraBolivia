@@ -23,6 +23,7 @@ namespace CargoApi.Application.DTOs
         [Required] public required string MimeType { get; set; }
 
         public DateTime? ExpiryDate { get; set; }
+        public bool IsActive { get; set; }
     }
 
     // DTO para actualizar un documento de la empresa

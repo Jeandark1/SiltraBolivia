@@ -48,6 +48,7 @@ namespace CargoApi.Domain.Entities
         public decimal? CargoVolume { get; set; }
 
         public OperationalStatus OperationalStatus { get; set; }
+        public VerificationStatus VerificationStatus { get; set; }
 
         // Ubicación actual
         public decimal? CurrentLatitude { get; set; }

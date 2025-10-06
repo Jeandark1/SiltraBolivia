@@ -692,7 +692,7 @@ namespace CargoApi.Presentation.Controllers
                     ApiResponse<IEnumerable<DriverDocumentResponseDto>>.ErrorResponse("Error interno del servidor"));
             }
         }
-        
+
         /// <summary>
         /// Actualiza la ruta del archivo del documento
         /// </summary>
@@ -730,6 +730,64 @@ namespace CargoApi.Presentation.Controllers
             {
                 _logger.LogError(ex, "Error al actualizar la ruta del documento con ID {id}", id);
                 return StatusCode(500, ApiResponse.ErrorResponse("Error interno del servidor"));
+            }
+        }
+        
+        /// <summary>
+        /// Verifica todos los documentos de un conductor y actualiza su estado de verificación
+        /// </summary>
+        [HttpPut("driver/{driverId}/verify-documents")]
+        public async Task<ActionResult<ApiResponse>> VerifyDriverDocuments(int driverId, [FromBody] VerifyDriverDocumentsRequestDto request)
+        {
+            try
+            {
+                var isVerified = await _service.VerifyDriverDocumentsAndUpdateStatusAsync(driverId);
+                
+                if (isVerified)
+                {
+                    return Ok(ApiResponse.SuccessResponse(
+                        "Todos los documentos han sido verificados y el conductor ha sido aprobado"));
+                }
+                else
+                {
+                    return Ok(ApiResponse.SuccessResponse(
+                        "Verificación completada. El conductor requiere documentos adicionales o tiene documentos pendientes"));
+                }
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Conductor con ID {DriverId} no encontrado", driverId);
+                return NotFound(ApiResponse.ErrorResponse(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error verificando documentos de conductor {DriverId}", driverId);
+                return StatusCode(500, ApiResponse.ErrorResponse("Error interno del servidor"));
+            }
+        }
+
+        /// <summary>
+        /// Obtiene el estado de verificación de un conductor
+        /// </summary>
+        [HttpGet("driver/{driverId}/verification-status")]
+        public async Task<ActionResult<ApiResponse<DriverVerificationStatusDto>>> GetDriverVerificationStatus(int driverId)
+        {
+            try
+            {
+                var status = await _service.GetDriverVerificationStatusAsync(driverId);
+                return Ok(ApiResponse<DriverVerificationStatusDto>.SuccessResponse(
+                    "Estado de verificación obtenido correctamente", status));
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Conductor con ID {DriverId} no encontrado", driverId);
+                return NotFound(ApiResponse<DriverVerificationStatusDto>.ErrorResponse(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error obteniendo estado de verificación de conductor {DriverId}", driverId);
+                return StatusCode(500, ApiResponse<DriverVerificationStatusDto>.ErrorResponse(
+                    "Error interno del servidor"));
             }
         }
 

@@ -721,5 +721,63 @@ namespace CargoApi.Presentation.Controllers
                 return StatusCode(500, ApiResponse.ErrorResponse("Error interno del servidor"));
             }
         }
+
+        /// <summary>
+        /// Verifica todos los documentos de una empresa y actualiza su estado de verificación
+        /// </summary>
+        [HttpPut("company/{companyId}/verify-documents")]
+        public async Task<ActionResult<ApiResponse>> VerifyCompanyDocuments(int companyId, [FromBody] VerifyCompanyDocumentsRequestDto request)
+        {
+            try
+            {
+                var isVerified = await _service.VerifyCompanyDocumentsAndUpdateStatusAsync(companyId);
+                
+                if (isVerified)
+                {
+                    return Ok(ApiResponse.SuccessResponse(
+                        "Todos los documentos han sido verificados y la empresa ha sido aprobada"));
+                }
+                else
+                {
+                    return Ok(ApiResponse.SuccessResponse(
+                        "Verificación completada. La empresa requiere documentos adicionales o tiene documentos pendientes"));
+                }
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Empresa con ID {CompanyId} no encontrada", companyId);
+                return NotFound(ApiResponse.ErrorResponse(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error verificando documentos de empresa {CompanyId}", companyId);
+                return StatusCode(500, ApiResponse.ErrorResponse("Error interno del servidor"));
+            }
+        }
+
+        /// <summary>
+        /// Obtiene el estado de verificación de una empresa
+        /// </summary>
+        [HttpGet("company/{companyId}/verification-status")]
+        public async Task<ActionResult<ApiResponse<CompanyVerificationStatusDto>>> GetCompanyVerificationStatus(int companyId)
+        {
+            try
+            {
+                var status = await _service.GetCompanyVerificationStatusAsync(companyId);
+                return Ok(ApiResponse<CompanyVerificationStatusDto>.SuccessResponse(
+                    "Estado de verificación obtenido correctamente", status));
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Empresa con ID {CompanyId} no encontrada", companyId);
+                return NotFound(ApiResponse<CompanyVerificationStatusDto>.ErrorResponse(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error obteniendo estado de verificación de empresa {CompanyId}", companyId);
+                return StatusCode(500, ApiResponse<CompanyVerificationStatusDto>.ErrorResponse(
+                    "Error interno del servidor"));
+            }
+        }
     }
 }

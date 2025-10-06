@@ -417,10 +417,10 @@ namespace CargoApi.Presentation.Controllers
         /// Solo usuarios verificadores o administrativos pueden realizar esta operación.
         /// 
         /// **Estados de verificación disponibles:**
-        /// - **Pendiente**: Documento pendiente de revisión
-        /// - **Verificado**: Documento verificado y aprobado
-        /// - **Rechazado**: Documento rechazado por incumplimiento
-        /// - **EnRevision**: Documento en proceso de revisión
+        /// - **Pendiente (0)**: Documento pendiente de revisión
+        /// - **Aprobado (1)**: Documento verificado y aprobado
+        /// - **Rechazado (2)**: Documento rechazado por incumplimiento
+        /// - **Requiere Informacion (3)**: Documento en proceso de revisión
         /// 
         /// **Campos requeridos para rechazo:**
         /// - Motivo de rechazo (obligatorio cuando se rechaza)
@@ -636,10 +636,10 @@ namespace CargoApi.Presentation.Controllers
         /// Este endpoint devuelve documentos filtrados por su estado de verificación.
         /// 
         /// **Estados de verificación disponibles:**
-        /// - **Pendiente**: Documentos pendientes de revisión
-        /// - **Verificado**: Documentos verificados y aprobados
-        /// - **Rechazado**: Documentos rechazados
-        /// - **EnRevision**: Documentos en proceso de revisión
+        /// - **Pendiente (0)**: Documentos pendientes de revisión
+        /// - **Aprobado (1)**: Documentos verificados y aprobados
+        /// - **Rechazado (2)**: Documentos rechazados
+        /// - **Falta Informacion (3)**: Documentos en proceso de revisión
         /// </remarks>
         /// <response code="200">Documentos obtenidos correctamente</response>
         /// <response code="500">Error interno del servidor</response>
@@ -754,6 +754,62 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
+        /// <summary>
+        /// Verifica todos los documentos de un vehículo y actualiza su estado de verificación
+        /// </summary>
+        [HttpPut("vehicle/{vehicleId}/verify-documents")]
+        public async Task<ActionResult<ApiResponse>> VerifyVehicleDocuments(int vehicleId, [FromBody] VerifyVehicleDocumentsRequestDto request)
+        {
+            try
+            {
+                var isVerified = await _service.VerifyVehicleDocumentsAndUpdateStatusAsync(vehicleId);
+                
+                if (isVerified)
+                {
+                    return Ok(ApiResponse.SuccessResponse(
+                        "Todos los documentos han sido verificados y el vehículo ha sido aprobado"));
+                }
+                else
+                {
+                    return Ok(ApiResponse.SuccessResponse(
+                        "Verificación completada. El vehículo requiere documentos adicionales o tiene documentos pendientes"));
+                }
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Vehículo con ID {VehicleId} no encontrado", vehicleId);
+                return NotFound(ApiResponse.ErrorResponse(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error verificando documentos de vehículo {VehicleId}", vehicleId);
+                return StatusCode(500, ApiResponse.ErrorResponse("Error interno del servidor"));
+            }
+        }
 
+        /// <summary>
+        /// Obtiene el estado de verificación de un vehículo
+        /// </summary>
+        [HttpGet("vehicle/{vehicleId}/verification-status")]
+        public async Task<ActionResult<ApiResponse<VehicleVerificationStatusDto>>> GetVehicleVerificationStatus(int vehicleId)
+        {
+            try
+            {
+                var status = await _service.GetVehicleVerificationStatusAsync(vehicleId);
+                return Ok(ApiResponse<VehicleVerificationStatusDto>.SuccessResponse(
+                    "Estado de verificación obtenido correctamente", status));
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Vehículo con ID {VehicleId} no encontrado", vehicleId);
+                return NotFound(ApiResponse<VehicleVerificationStatusDto>.ErrorResponse(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error obteniendo estado de verificación de vehículo {VehicleId}", vehicleId);
+                return StatusCode(500, ApiResponse<VehicleVerificationStatusDto>.ErrorResponse(
+                    "Error interno del servidor"));
+            }
+        }
     }
 }

@@ -3,8 +3,10 @@ using CargoApi.Application.DTOs;
 using CargoApi.Application.Interfaces.Repositories;
 using CargoApi.Application.Interfaces.Services;
 using CargoApi.Domain.Entities;
+using CargoApi.Domain.Enums;
 using CargoApi.Domain.Interfaces;
 using CargoApi.Domain.Interfaces.Services;
+using Microsoft.Extensions.Logging;
 using static CargoApi.Domain.Enums.DocumentEnums;
 using static CargoApi.Domain.Enums.UserEnums;
 
@@ -13,12 +15,16 @@ namespace CargoApi.Application.Services
     public class VehicleDocumentService : IVehicleDocumentService
     {
         private readonly IVehicleDocumentRepository _repository;
+        private readonly IVehicleRepository _vehicleRepository;
         private readonly IMapper _mapper;
+        private readonly ILogger<VehicleDocumentService> _logger;
 
-        public VehicleDocumentService(IVehicleDocumentRepository repository, IMapper mapper)
+        public VehicleDocumentService(IVehicleDocumentRepository repository, IVehicleRepository vehicleRepository, IMapper mapper, ILogger<VehicleDocumentService> logger)
         {
             _repository = repository;
+            _vehicleRepository = vehicleRepository;
             _mapper = mapper;
+            _logger = logger;
         }
 
         // Obtener documento de vehiculo por su id
@@ -57,7 +63,8 @@ namespace CargoApi.Application.Services
                 MimeType = dto.MimeType,
                 ExpiryDate = dto.ExpiryDate,
                 UserRegistry = "system",
-                VerificationStatus = VerificationStatus.Pendiente
+                VerificationStatus = VerificationStatus.Pendiente,
+                IsActive = dto.IsActive
             };
 
             var createdDocument = await _repository.AddAsync(document);
@@ -217,6 +224,110 @@ namespace CargoApi.Application.Services
             var documents = await _repository.GetDocumentsByDocumentStatusAsync(status);
             return _mapper.Map<IEnumerable<VehicleDocumentResponseDto>>(documents);
         }
+
+        // Verificar todos los documentos de una empresa y actualiza su estado de verificacion 
+        public async Task<bool> VerifyVehicleDocumentsAndUpdateStatusAsync(int vehicleId)
+        {
+            try
+            {
+                var vehicle = await _vehicleRepository.GetByIdAsync(vehicleId);
+                if (vehicle == null)
+                {
+                    _logger.LogWarning("Vehículo con ID {VehicleId} no encontrado", vehicleId);
+                    return false;
+                }
+
+                var documents = await _repository.GetByVehicleIdAsync(vehicleId);
+                var activeDocuments = documents.Where(d => d.IsActive).ToList();
+
+                if (!activeDocuments.Any())
+                {
+                    vehicle.VerificationStatus = VerificationStatus.Pendiente;
+                    await _vehicleRepository.UpdateAsync(vehicle);
+                    _logger.LogInformation("Vehículo {VehicleId} no tiene documentos - Estado: Pendiente", vehicleId);
+                    return false;
+                }
+
+                var currentDate = DateTime.UtcNow;
+                
+                // USAR EL DICCIONARIO DE DOCUMENTOS REQUERIDOS
+                var requiredTypes = RequiredDocuments.VehicleRequiredDocuments.Keys.ToList();
+                var existingTypes = activeDocuments.Select(d => d.DocumentType).ToList();
+
+                var approvedDocuments = activeDocuments.Count(d => 
+                    d.VerificationStatus == VerificationStatus.Aprobado && 
+                    (!d.ExpiryDate.HasValue || d.ExpiryDate >= currentDate));
+
+                var expiredDocuments = activeDocuments.Count(d => 
+                    d.ExpiryDate.HasValue && d.ExpiryDate < currentDate);
+
+                var missingRequiredDocuments = requiredTypes.Except(existingTypes).ToList();
+
+                var hasAllRequiredDocuments = !missingRequiredDocuments.Any();
+                var allRequiredApproved = approvedDocuments >= requiredTypes.Count;
+                var noExpiredDocuments = expiredDocuments == 0;
+
+                var isFullyVerified = hasAllRequiredDocuments && allRequiredApproved && noExpiredDocuments;
+
+                var previousStatus = vehicle.VerificationStatus;
+                vehicle.VerificationStatus = isFullyVerified ? 
+                    VerificationStatus.Aprobado : VerificationStatus.Pendiente;
+
+                await _vehicleRepository.UpdateAsync(vehicle);
+
+                _logger.LogInformation(
+                    "Estado de verificación de vehículo {VehicleId} actualizado: {PreviousStatus} -> {NewStatus}. " +
+                    "Documentos: {Approved}/{Required} aprobados, {Missing} faltantes, {Expired} expirados", 
+                    vehicleId, previousStatus, vehicle.VerificationStatus, 
+                    approvedDocuments, requiredTypes.Count, missingRequiredDocuments.Count, expiredDocuments);
+
+                return isFullyVerified;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error verificando documentos de vehículo {VehicleId}", vehicleId);
+                return false;
+            }
+        }
+
+        public async Task<VehicleVerificationStatusDto> GetVehicleVerificationStatusAsync(int vehicleId)
+        {
+            var vehicle = await _vehicleRepository.GetByIdAsync(vehicleId);
+            if (vehicle == null)
+                throw new KeyNotFoundException($"Vehículo con ID {vehicleId} no encontrado");
+
+            var documents = await _repository.GetByVehicleIdAsync(vehicleId);
+            var activeDocuments = documents.Where(d => d.IsActive).ToList();
+            var currentDate = DateTime.UtcNow;
+
+            // USAR EL DICCIONARIO DE DOCUMENTOS REQUERIDOS
+            var requiredTypes = RequiredDocuments.VehicleRequiredDocuments.Keys.ToList();
+            var existingTypes = activeDocuments.Select(d => d.DocumentType).ToList();
+
+            var approvedDocuments = activeDocuments.Count(d => 
+                d.VerificationStatus == VerificationStatus.Aprobado && 
+                (!d.ExpiryDate.HasValue || d.ExpiryDate >= currentDate));
+
+            var expiredDocuments = activeDocuments.Count(d => 
+                d.ExpiryDate.HasValue && d.ExpiryDate < currentDate);
+
+            var missingRequiredDocuments = requiredTypes.Except(existingTypes)
+                .Select(t => RequiredDocuments.VehicleRequiredDocuments[t])
+                .ToList();
+
+            return new VehicleVerificationStatusDto
+            {
+                VehicleId = vehicleId,
+                VerificationStatus = vehicle.VerificationStatus,
+                IsFullyVerified = vehicle.VerificationStatus == VerificationStatus.Aprobado,
+                TotalRequiredDocuments = requiredTypes.Count,
+                ApprovedDocuments = approvedDocuments,
+                ExpiredDocuments = expiredDocuments,
+                MissingDocuments = missingRequiredDocuments,
+                TotalDocuments = activeDocuments.Count
+            };
+        }
+
     }
 
 }

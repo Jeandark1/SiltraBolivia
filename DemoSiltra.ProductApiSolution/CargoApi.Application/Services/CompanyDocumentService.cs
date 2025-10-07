@@ -3,8 +3,10 @@ using CargoApi.Application.DTOs;
 using CargoApi.Application.Interfaces.Repositories;
 using CargoApi.Application.Interfaces.Services;
 using CargoApi.Domain.Entities;
+using CargoApi.Domain.Enums;
 using CargoApi.Domain.Interfaces;
 using CargoApi.Domain.Interfaces.Services;
+using Microsoft.Extensions.Logging;
 using static CargoApi.Domain.Enums.DocumentEnums;
 using static CargoApi.Domain.Enums.UserEnums;
 
@@ -13,13 +15,16 @@ namespace CargoApi.Application.Services
     public class CompanyDocumentService : ICompanyDocumentService
     {
         private readonly ICompanyDocumentRepository _repository;
-
+        private readonly ICompanyRepository _companyRepository;
         private readonly IMapper _mapper;
+        private readonly ILogger<CompanyDocumentService> _logger;
 
-        public CompanyDocumentService(ICompanyDocumentRepository repository, IMapper mapper)
+        public CompanyDocumentService(ICompanyDocumentRepository repository, ICompanyRepository companyRepository, IMapper mapper, ILogger<CompanyDocumentService> logger)
         {
             _repository = repository;
+            _companyRepository = companyRepository;
             _mapper = mapper;
+            _logger = logger;
         }
 
         // Obtener documentos por ID con detalles
@@ -58,7 +63,8 @@ namespace CargoApi.Application.Services
                 FilePath = dto.FilePath,
                 MimeType = dto.MimeType,
                 ExpiryDate = dto.ExpiryDate,
-                VerificationStatus = VerificationStatus.Pendiente
+                VerificationStatus = VerificationStatus.Pendiente,
+                IsActive = dto.IsActive
             };
 
             var createdDocument = await _repository.AddAsync(document);
@@ -93,7 +99,7 @@ namespace CargoApi.Application.Services
             var document = await _repository.GetByIdAsync(id);
             if (document == null)
                 throw new KeyNotFoundException($"Documento con ID {id} no encontrado");
-            
+
             document.DateDeletionAt = DateTime.UtcNow;
             document.UserDeletion = "system";
             document.IsActive = false;
@@ -177,7 +183,32 @@ namespace CargoApi.Application.Services
                 }
             }
         }
-        
+
+        // Actualizar la ruta del archivo del documento de una empresa
+        public async Task UpdateFilePathAsync(int id, UpdateCompanyDocumentFilePathRequestDto dto)
+        {
+            var document = await _repository.GetByIdAsync(id);
+            if (document == null)
+                throw new KeyNotFoundException($"Documento con Id {id} no encontrado");
+
+            // Validar que el documento no este verificado para permitir cambios
+            if (document.VerificationStatus == VerificationStatus.Aprobado)
+                throw new InvalidOperationException("No se puede modificar un documento que ya ha sido aprobado");
+
+            // Actualizar la informacion del documento
+            document.FilePath = dto.FilePath;
+            document.MimeType = dto.MimeType;
+
+            // Reiniciar estado de verificacion cuando se sube un nuevo documento
+            document.VerificationStatus = VerificationStatus.Pendiente;
+            document.VerifiedAt = null;
+            document.VerifiedBy = null;
+            document.RejectionReason = null;
+            document.IsVerified = false;
+
+            await _repository.UpdateAsync(document);
+        }
+
         // Obtener todos los documentos expirados
         public async Task<IEnumerable<CompanyDocumentResponseDto>> GetExpiredDocumentsAsync()
         {
@@ -198,5 +229,104 @@ namespace CargoApi.Application.Services
             var documents = await _repository.GetDocumentsByDocumentStatusAsync(status);
             return _mapper.Map<IEnumerable<CompanyDocumentResponseDto>>(documents);
         }
+
+        // Verificar todos los documentos de una empresa y actualiza su estado de verificacion
+        public async Task<bool> VerifyCompanyDocumentsAndUpdateStatusAsync(int companyId)
+        {
+            try
+            {
+                var company = await _companyRepository.GetByIdAsync(companyId);
+                if (company == null)
+                {
+                    _logger.LogWarning("Empresa con ID {CompanyId} no encontrada", companyId);
+                    return false;
+                }
+                // Obtener todos los documentos activos de la empresa
+                var documents = await _repository.GetByCompanyIdAsync(companyId);
+                var activeDocuments = documents.Where(d => d.IsActive).ToList();
+
+                if (!activeDocuments.Any())
+                {
+                    company.VerificationStatus = VerificationStatus.Pendiente;
+                    await _companyRepository.UpdateAsync(company);
+                    _logger.LogInformation("Empresa {CompanyId} no tienen documentos - Estado: Pendiente", companyId);
+                    return false;
+                }
+
+                var currentDate = DateTime.UtcNow;
+
+                // Verificar documentos requiredos usando el diccionario de enums
+                var requiredTypes = RequiredDocuments.CompanyRequiredDocuments.Keys.ToList();
+
+                var existingTypes = activeDocuments.Select(d => d.DocumentType).ToList();
+
+                // Verificar documentos aprobados y no expirados
+                var approvedDocuments = activeDocuments.Count(d => d.VerificationStatus == VerificationStatus.Aprobado && (!d.ExpiryDate.HasValue || d.ExpiryDate >= currentDate));
+
+                var expiredDocuments = activeDocuments.Count(d => d.ExpiryDate.HasValue && d.ExpiryDate < currentDate);
+
+                var missingRequiredDocuments = requiredTypes.Except(existingTypes).ToList();
+
+                // Determinar si esta completamente verificado
+
+                var hasAllRequiredDocuments = !missingRequiredDocuments.Any();
+                var allRequiredApproved = approvedDocuments >= requiredTypes.Count;
+                var noExpiredDocuments = expiredDocuments == 0;
+
+                var isFullyVerified = hasAllRequiredDocuments && allRequiredApproved && noExpiredDocuments;
+
+                // Actualizar estado de la empresa
+                var previousStatus = company.VerificationStatus;
+                company.VerificationStatus = isFullyVerified ? VerificationStatus.Aprobado : VerificationStatus.Pendiente;
+
+                await _companyRepository.UpdateAsync(company);
+
+                _logger.LogInformation("Estado de verificacion de empresa {CompanyId} actualizado: {PreviousStatus} -> {NewStatus}." + "Documentos: {Approved}/{Required} aprobados, {Missing} faltantes, {Expired} expirados",
+                    companyId, previousStatus, company.VerificationStatus, approvedDocuments, requiredTypes.Count, missingRequiredDocuments.Count, expiredDocuments);
+
+                return isFullyVerified;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al verificar documentos de empresa {CompanyId}", companyId);
+                return false;
+            }
+        }
+
+        // Obtener el estado de verificacion de una empresa
+        public async Task<CompanyVerificationStatusDto> GetCompanyVerificationStatusAsync(int companyId)
+        {
+            var company = await _companyRepository.GetByIdAsync(companyId);
+            if (company == null)
+                throw new KeyNotFoundException($"Empresa con ID {companyId} no encontrada");
+
+            var documents = await _repository.GetByCompanyIdAsync(companyId);
+            var activeDocuments = documents.Where(d => d.IsActive).ToList();
+            var currentDate = DateTime.UtcNow;
+
+            // Usar el diccionario de documentos requeridos
+            var requiredTypes = RequiredDocuments.CompanyRequiredDocuments.Keys.ToList();
+            var existingTypes = activeDocuments.Select(d => d.DocumentType).ToList();
+            var approvedDocuments = activeDocuments.Count(d => d.VerificationStatus == VerificationStatus.Aprobado && (!d.ExpiryDate.HasValue || d.ExpiryDate >= currentDate));
+
+            var expiredDocuments = activeDocuments.Count(d => d.ExpiryDate.HasValue && d.ExpiryDate < currentDate);
+
+            // Obtener nombres de documentos faltantes
+            var missingRequiredDocuments = requiredTypes.Except(existingTypes)
+                .Select(t => RequiredDocuments.CompanyRequiredDocuments[t])
+                .ToList();
+
+            return new CompanyVerificationStatusDto
+            {
+                CompanyId = companyId,
+                VerificationStatus = company.VerificationStatus,
+                isFullyVerified = company.VerificationStatus == VerificationStatus.Aprobado,
+                TotalRequiredDocuments = requiredTypes.Count,
+                AppovedDocuments = approvedDocuments,
+                ExpiredDocuments = expiredDocuments,
+                MissingDocuments = missingRequiredDocuments,
+                TotalDocuments = activeDocuments.Count
+            };
+        } 
     }
 }

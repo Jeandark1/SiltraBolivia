@@ -19,5 +19,8 @@ namespace CargoApi.Application.Interfaces.Services
         Task<IEnumerable<DriverDocumentResponseDto>> GetExpiredDocumentsAsync();
         Task<IEnumerable<DriverDocumentResponseDto>> GetByVerificationStatusAsync(VerificationStatus status);
         Task<IEnumerable<DriverDocumentResponseDto>> GetByDocumentStatusAsync(DocumentStatus status);
+        Task UpdateFilePathAsync(int id, UpdateDriverDocumentFilePathRequestDto dto);
+        Task<bool> VerifyDriverDocumentsAndUpdateStatusAsync(int driverId);
+        Task<DriverVerificationStatusDto> GetDriverVerificationStatusAsync(int driverId);
     }
 }

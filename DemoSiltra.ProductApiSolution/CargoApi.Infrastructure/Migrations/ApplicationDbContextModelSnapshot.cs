@@ -2082,6 +2082,10 @@ namespace CargoApi.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("VerificationStatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("Year")
                         .IsRequired()
                         .HasColumnType("int");

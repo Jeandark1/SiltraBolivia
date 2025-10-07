@@ -35,7 +35,7 @@ namespace CargoApi.Application.DTOs
         public string? ScheduledDestination { get; set; }
         public decimal? RentalRatePerHour { get; set; }
         public decimal? RentalRatePerKm { get; set; }
-        public bool IsAvailableForRental { get; set; } 
+        public bool IsAvailableForRental { get; set; }
         public string? MaintenanceNotes { get; set; }
         public DateTime? LastMaintenanceDate { get; set; }
         public OwnerType OwnerType { get; set; }
@@ -103,5 +103,24 @@ namespace CargoApi.Application.DTOs
         public string? MaintenanceNotes { get; set; }
         public DateTime? LastMaintenanceDate { get; set; }
         public string? DriverAssingnment { get; set; }
+    }
+
+    // DTO para la verificacion del vehiculo
+    public class VehicleVerificationStatusDto
+    {
+        public int VehicleId { get; set; }
+        public VerificationStatus VerificationStatus { get; set; }
+        public bool IsFullyVerified { get; set; }
+        public int TotalRequiredDocuments { get; set; }
+        public int ApprovedDocuments { get; set; }
+        public int ExpiredDocuments { get; set; }
+        public int TotalDocuments { get; set; }
+        public List<string> MissingDocuments { get; set; } = new();
+        public string VerificationMessage { get; set; } = string.Empty;
+        public DateTime LastVerificationCheck { get; set; } = DateTime.UtcNow;
+    }
+    public class VerifyVehicleDocumentsRequestDto
+    {
+        public bool ForceVerification { get; set; }
     }
 }

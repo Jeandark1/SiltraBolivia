@@ -23,6 +23,7 @@ namespace CargoApi.Application.DTOs
         [Required] public required string MimeType { get; set; }
 
         public DateTime? ExpiryDate { get; set; }
+        public bool IsActive { get; set; }
     }
 
     // DTO para actualizar un documento de la empresa
@@ -77,7 +78,7 @@ namespace CargoApi.Application.DTOs
 
         public string? RejectionReason { get; set; }
     }
-    
+
     // DTO para actualizar el estado de verificación del documento
     public class UpdateCompanyDocumentVerificationStatusRequestDto
     {
@@ -85,10 +86,16 @@ namespace CargoApi.Application.DTOs
         public string? RejectionReason { get; set; }
         public int? VerifiedById { get; set; }
     }
-
+    // DTO para actualizar el estado del documento
     public class UpdateCompanyDocumentStatusRequestDto
     {
         [Required] public DocumentStatus DocumentStatus { get; set; }
     }
 
+    // DTO para actualizar solo la ruta del archivo del documento
+    public class UpdateCompanyDocumentFilePathRequestDto
+    {
+        [Required] public required string FilePath { get; set; }
+        [Required] public required string MimeType { get; set; }
+    }
 }

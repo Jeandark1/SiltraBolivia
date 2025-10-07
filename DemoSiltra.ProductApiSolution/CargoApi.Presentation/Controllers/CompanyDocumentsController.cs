@@ -682,5 +682,102 @@ namespace CargoApi.Presentation.Controllers
                     ApiResponse.ErrorResponse("Error interno del servidor"));
             }
         }
+        /// <summary>
+        /// Actualiza la ruta del archivo del documento
+        /// </summary>
+        /// <param name="id">ID del documento</param>
+        /// <param name="dto">Datos con la nueva ruta del archivo</param>
+        /// <returns>Resultado de la opreacion</returns>
+        /// <remarks>
+        /// Ejemplo:
+        /// {
+        ///     "filePath": "/nueva/ruta/documento.pdf"
+        ///     "mimeType": "application/pdf"
+        /// }
+        /// 
+        /// Nota: Al actualizar la ruta del archivo, es estado de verificacion se reinicia en "Pendiente"
+        /// </remarks>
+        [HttpPatch("{id:int}/file-path")]
+        public async Task<ActionResult<ApiResponse>> UpdateFilePath(int id, [FromQuery] UpdateCompanyDocumentFilePathRequestDto dto)
+        {
+            try
+            {
+                await _service.UpdateFilePathAsync(id, dto);
+                return Ok(ApiResponse.SuccessResponse("Ruta del documento actualizada correctamente. El estado de verificacion se ha reiniciado"));
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Documento con id: {id} no encontrado", id);
+                return NotFound(ApiResponse.ErrorResponse(ex.Message));
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning(ex, "No se puede modificar un documento ya aprobado {id}", id);
+                return BadRequest(ApiResponse.ErrorResponse(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al actualizar la ruta del documento con ID {id}", id);
+                return StatusCode(500, ApiResponse.ErrorResponse("Error interno del servidor"));
+            }
+        }
+
+        /// <summary>
+        /// Verifica todos los documentos de una empresa y actualiza su estado de verificación
+        /// </summary>
+        [HttpPut("company/{companyId}/verify-documents")]
+        public async Task<ActionResult<ApiResponse>> VerifyCompanyDocuments(int companyId, [FromBody] VerifyCompanyDocumentsRequestDto request)
+        {
+            try
+            {
+                var isVerified = await _service.VerifyCompanyDocumentsAndUpdateStatusAsync(companyId);
+                
+                if (isVerified)
+                {
+                    return Ok(ApiResponse.SuccessResponse(
+                        "Todos los documentos han sido verificados y la empresa ha sido aprobada"));
+                }
+                else
+                {
+                    return Ok(ApiResponse.SuccessResponse(
+                        "Verificación completada. La empresa requiere documentos adicionales o tiene documentos pendientes"));
+                }
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Empresa con ID {CompanyId} no encontrada", companyId);
+                return NotFound(ApiResponse.ErrorResponse(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error verificando documentos de empresa {CompanyId}", companyId);
+                return StatusCode(500, ApiResponse.ErrorResponse("Error interno del servidor"));
+            }
+        }
+
+        /// <summary>
+        /// Obtiene el estado de verificación de una empresa
+        /// </summary>
+        [HttpGet("company/{companyId}/verification-status")]
+        public async Task<ActionResult<ApiResponse<CompanyVerificationStatusDto>>> GetCompanyVerificationStatus(int companyId)
+        {
+            try
+            {
+                var status = await _service.GetCompanyVerificationStatusAsync(companyId);
+                return Ok(ApiResponse<CompanyVerificationStatusDto>.SuccessResponse(
+                    "Estado de verificación obtenido correctamente", status));
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Empresa con ID {CompanyId} no encontrada", companyId);
+                return NotFound(ApiResponse<CompanyVerificationStatusDto>.ErrorResponse(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error obteniendo estado de verificación de empresa {CompanyId}", companyId);
+                return StatusCode(500, ApiResponse<CompanyVerificationStatusDto>.ErrorResponse(
+                    "Error interno del servidor"));
+            }
+        }
     }
 }

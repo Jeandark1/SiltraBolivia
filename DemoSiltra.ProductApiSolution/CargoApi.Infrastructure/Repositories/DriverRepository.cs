@@ -47,7 +47,7 @@ namespace CargoApi.Infrastructure.Repositories
         {
             return await _context.Drivers
 
-                .Where(d => d.IsActive && d.IsAvailableForSharing && d.VerificationStatus == VerificationStatus.Aprobado)
+                .Where(d => d.IsActive && d.IsAvailableForSharing && d.VerificationStatus == VerificationStatus.Aprobado  )
                 .ToListAsync();
         }
 

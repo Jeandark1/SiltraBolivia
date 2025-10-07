@@ -187,7 +187,8 @@ namespace CargoApi.Presentation.Controllers
         /// - **0 - Pendiente**: Conductor registrado pero sin verificar
         /// - **1 - Aprobado**: Conductor verificado y activo
         /// - **2 - Rechazado**: Conductor rechazado en verificación
-        /// - **3 - Suspendido**: Conductor suspendido temporalmente
+        /// - **3 - RequiereCompletaroActulizar**: Conductor suspendido temporalmente
+        /// - **4 - Suspendido**: Conductor suspendido temporalmente
         /// </remarks>
         /// <response code="200">Conductores obtenidos exitosamente</response>
         /// <response code="400">Estado de verificación inválido</response>
@@ -275,6 +276,26 @@ namespace CargoApi.Presentation.Controllers
         /// - El número de licencia debe ser único en el sistema
         /// - No debe existir otro conductor asociado al mismo usuario
         /// - La categoría de licencia debe ser válida
+        /// - Driver type debe ser válido
+        /// **Nota**: El conductor se crea con estado "Pendiente" y debe ser verificado por un administrador antes de estar activo.
+        /// 
+        /// **Campos requeridos:**
+        /// - UserId
+        /// - LicenseNumber
+        /// - LicenseCategory
+        /// - DriverType (enum: 0 Independiente, 1 EmpleadoSiltra, 2 Otro)
+        /// - TermsAccepted
+        /// - PoliticsAccepted
+        /// **Campos opcionales:**
+        /// - LicenseExpiry
+        /// - EmergencyContactName
+        /// - EmergencyContactPhone
+        /// - SalaryPerKm
+        /// **Campos con valores por defecto:**
+        /// - VerificationStatus: Pendiente
+        /// - IsActive: false
+        /// - Rating: 0
+        /// - TotalTrips: 0
         /// </remarks>
         /// <response code="201">Conductor creado exitosamente</response>
         /// <response code="400">Datos de entrada inválidos</response>
@@ -507,7 +528,6 @@ namespace CargoApi.Presentation.Controllers
                     VerificationStatus.Pendiente => "marcado como pendiente",
                     VerificationStatus.Aprobado => "aprobado",
                     VerificationStatus.Rechazado => "rechazado",
-                    VerificationStatus.RequiereInformación => "RequiereInformación",
                     _ => "actualizado"
                 };
                 

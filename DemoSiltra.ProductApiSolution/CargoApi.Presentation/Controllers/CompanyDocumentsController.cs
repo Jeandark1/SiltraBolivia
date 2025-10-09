@@ -339,10 +339,10 @@ namespace CargoApi.Presentation.Controllers
         /// Solo usuarios verificadores o administrativos pueden realizar esta operación.
         /// 
         /// **Estados de verificación disponibles:**
-        /// - **Pendiente**: Documento pendiente de revisión
-        /// - **Verificado**: Documento verificado y aprobado
-        /// - **Rechazado**: Documento rechazado por incumplimiento
-        /// - **EnRevision**: Documento en proceso de revisión
+        /// - **Pendiente (0)**: Documento pendiente de revisión
+        /// - **Aprobado (1)**: Documento verificado y aprobado
+        /// - **Rechazado (2)**: Documento rechazado por incumplimiento
+        /// - **Falta Informacion (3)**: Documento necesita mas informacion
         /// 
         /// **Campos requeridos para rechazo:**
         /// - Motivo de rechazo (obligatorio cuando se rechaza)
@@ -412,9 +412,9 @@ namespace CargoApi.Presentation.Controllers
         /// 
         /// **Estados de documento disponibles:**
         /// - **Activo**: Documento activo y válido
-        /// - **Pendiente**: Documento pendiente de procesamiento
+        /// - **Inactivo**: Documento marcado como inactivo
         /// - **Expirado**: Documento ha expirado
-        /// - **Rechazado**: Documento rechazado
+        /// - **Por Vencer**: Documento por expirar
         /// - **Eliminado**: Documento marcado como eliminado
         /// </remarks>
         /// <response code="200">Estado del documento actualizado correctamente</response>

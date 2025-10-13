@@ -81,7 +81,7 @@ namespace CargoApi.Presentation.Controllers
         [ProducesResponseType(typeof(ApiResponse<IEnumerable<PackageLoadListItemDto>>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<IEnumerable<PackageLoadListItemDto>>> GetAll([FromQuery] PackageLoadFilterDto filter)
+        public async Task<ActionResult<IEnumerable<PackageLoadListItemDto>>> GetAll([FromBody] PackageLoadFilterDto filter)
         {
             try
             {
@@ -238,72 +238,6 @@ namespace CargoApi.Presentation.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al eliminar carga de paquetes con ID {PackageLoadId}", id);
-                return StatusCode(StatusCodes.Status500InternalServerError, 
-                    ApiResponse.ErrorResponse("Error interno del servidor"));
-            }
-        }
-
-        /// <summary>
-        /// Asigna un vehículo a una carga de paquetes específica.
-        /// </summary>
-        /// <param name="id">ID de la carga de paquetes</param>
-        /// <param name="dto">Datos de asignación del vehículo</param>
-        /// <returns>Resultado de la operación</returns>
-        /// <remarks>
-        /// Este endpoint asigna un vehículo a una carga de paquetes para su transporte.
-        /// - El vehículo debe existir y estar activo
-        /// - El conductor debe estar asignado al vehículo
-        /// - La carga debe estar en estado "Pendiente" o "Por asignar"
-        /// - El vehículo debe tener capacidad para el paquete
-        /// </remarks>
-        /// <response code="200">Vehículo asignado exitosamente</response>
-        /// <response code="400">Datos de asignación inválidos</response>
-        /// <response code="404">Carga de paquetes o vehículo no encontrado</response>
-        /// <response code="409">No se puede asignar vehículo en el estado actual</response>
-        /// <response code="500">Error interno del servidor</response>
-        [HttpPatch("{id:int}/assign-vehicle")]
-        [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status404NotFound)]
-        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status409Conflict)]
-        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult> AssignVehicle(int id, [FromBody] AssignVehicleToPackageRequestDto dto)
-        {
-            try
-            {
-                if (!ModelState.IsValid)
-                {
-                    var errors = ModelState.Values
-                        .SelectMany(v => v.Errors)
-                        .Select(e => e.ErrorMessage)
-                        .ToList();
-
-                    return BadRequest(ApiResponse.ErrorResponse("Datos de asignación inválidos", errors));
-                }
-
-                await _service.AssignVehicleAsync(id, dto);
-                return Ok(ApiResponse.SuccessResponse("Vehículo asignado correctamente"));
-            }
-            catch (KeyNotFoundException ex)
-            {
-                _logger.LogWarning(ex, "Recurso no encontrado al asignar vehículo a carga {PackageLoadId}", id);
-                return NotFound(ApiResponse.ErrorResponse(ex.Message));
-            }
-            catch (ValidationException ex)
-            {
-                _logger.LogWarning(ex, "Error de validación al asignar vehículo a carga {PackageLoadId}", id);
-                return BadRequest(ApiResponse.ErrorResponse(ex.Message));
-            }
-            catch (InvalidOperationException ex)
-            {
-                _logger.LogWarning(ex,
-                    "Operación inválida al asignar vehículo a carga {PackageLoadId}: {Message}",
-                    id, ex.Message);
-                return Conflict(ApiResponse.ErrorResponse(ex.Message));
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error al asignar vehículo a carga de paquetes con ID {PackageLoadId}", id);
                 return StatusCode(StatusCodes.Status500InternalServerError, 
                     ApiResponse.ErrorResponse("Error interno del servidor"));
             }

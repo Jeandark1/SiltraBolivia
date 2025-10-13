@@ -9,7 +9,8 @@ namespace CargoApi.Domain.Enums
         {
             Alta,
             Media,
-            Baja
+            Baja,
+            Urgente
         }
 
 

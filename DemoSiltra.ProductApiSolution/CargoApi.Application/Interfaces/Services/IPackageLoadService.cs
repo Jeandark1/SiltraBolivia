@@ -12,9 +12,10 @@ namespace CargoApi.Application.Interfaces.Services
         Task UpdateAsync(int id, UpdatePackageLoadRequestDto dto);
         Task DeleteAsync(int id);
         Task SoftDeleteAsync(int id);
-        Task AssignVehicleAsync(int packageId, AssignVehicleToPackageRequestDto dto);
         Task UpdateStatusAsync(int packageId, UpdatePackageStatusRequestDto dto);
         Task MarkAsPaidAsync(int packageId, MarkPackageAsPaidRequestDto dto);
         Task UpdateLocationAsync(int packageId, UpdatePackageLocationRequestDto dto);
+        Task<PackageLoadDetailResponseDto> RecalculatePriceAsync(int packageId);
+        Task<PricingCalcutationResult> GetPricingDetailsAsync(int packageId);
     }
 }

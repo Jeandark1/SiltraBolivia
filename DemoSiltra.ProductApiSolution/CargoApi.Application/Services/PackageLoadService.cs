@@ -12,12 +12,14 @@ namespace CargoApi.Application.Services
         private readonly IPackageLoadRepository _repository;
         private readonly IMapper _mapper;
         private readonly ILogger<PackageLoadService> _logger;
+        private readonly IPricingService _pricingService;
         
-        public PackageLoadService(IPackageLoadRepository repository, IMapper mapper, ILogger<PackageLoadService> logger)
+        public PackageLoadService(IPackageLoadRepository repository, IMapper mapper, ILogger<PackageLoadService> logger, IPricingService pricingService)
         {
             _repository = repository;
             _mapper = mapper;
             _logger = logger;
+            _pricingService = pricingService;
         }
 
         // Obtene un paquete por su id
@@ -71,9 +73,11 @@ namespace CargoApi.Application.Services
             try
             {
                 var entity = _mapper.Map<PackageLoad>(dto);
+
+                entity = await _pricingService.ApplyPricingToPackageAsync(entity);
                 var created = await _repository.AddAsync(entity);
                 
-                _logger.LogInformation("Paquete creado exitosamente con ID {PackageId}", created.Id);
+                _logger.LogInformation("Paquete creado exitosamente con ID {PackageId}, Precio calculado: {Price}", created.Id, created.TotalPrice);
                 return _mapper.Map<PackageLoadDetailResponseDto>(created);
             }
             catch (Exception ex)
@@ -171,29 +175,6 @@ namespace CargoApi.Application.Services
             }
         }
 
-        // Asignar paquete a vehiculo
-        public async Task AssignVehicleAsync(int packageId, AssignVehicleToPackageRequestDto dto)
-        {
-            _logger.LogDebug("Asignando vehículo {VehicleId} al paquete {PackageId}", dto.VehicleId, packageId);
-            
-            try
-            {
-                var success = await _repository.AssignVehicleAsync(packageId, dto.VehicleId, dto.AssignedById);
-                if (!success)
-                {
-                    _logger.LogWarning("No se pudo asignar vehículo {VehicleId} al paquete {PackageId}", dto.VehicleId, packageId);
-                    throw new Exception("No se pudo asignar el vehículo al paquete");
-                }
-
-                _logger.LogInformation("Vehículo {VehicleId} asignado exitosamente al paquete {PackageId}", dto.VehicleId, packageId);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error al asignar vehículo {VehicleId} al paquete {PackageId}", dto.VehicleId, packageId);
-                throw;
-            }
-        }
-
         // Actualizar el estado de un paquete
         public async Task UpdateStatusAsync(int packageId, UpdatePackageStatusRequestDto dto)
         {
@@ -246,7 +227,7 @@ namespace CargoApi.Application.Services
         public async Task UpdateLocationAsync(int packageId, UpdatePackageLocationRequestDto dto)
         {
             _logger.LogDebug("Actualizando ubicación del paquete {PackageId}", packageId);
-            
+
             try
             {
                 var entity = await _repository.GetByIdAsync(packageId);
@@ -269,6 +250,45 @@ namespace CargoApi.Application.Services
                 _logger.LogError(ex, "Error al actualizar ubicación del paquete {PackageId}", packageId);
                 throw;
             }
+        }
+
+        public async Task<PackageLoadDetailResponseDto> RecalculatePriceAsync(int packageId)
+        {
+            _logger.LogDebug("Recalculando precio para paquete {PackageId}", packageId);
+
+            try
+            {
+                var package = await _repository.GetWithDetailsAsync(packageId);
+                if (package == null)
+                {
+                    _logger.LogWarning("Paquete con ID {PackageId} no encontrado", packageId);
+                    throw new KeyNotFoundException($"Paquete con ID {packageId} no encontrado");
+                }
+
+                package = await _pricingService.ApplyPricingToPackageAsync(package);
+                await _repository.UpdateAsync(package);
+
+                _logger.LogInformation("Precio recalculado para paquete {PackageId}: {Price}",
+                    packageId, package.TotalPrice);
+
+                return _mapper.Map<PackageLoadDetailResponseDto>(package);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al recalcular precio para paquete {PackageId}", packageId);
+                throw;
+            }
+        }
+        // Método para obtener cálculo detallado
+        public async Task<PricingCalcutationResult> GetPricingDetailsAsync(int packageId)
+        {
+            var package = await _repository.GetWithDetailsAsync(packageId);
+            if (package == null)
+            {
+                throw new KeyNotFoundException($"Paquete con ID {packageId} no encontrado");
+            }
+
+            return _pricingService.GetDetailedCalculation(package);
         }
     }
 }

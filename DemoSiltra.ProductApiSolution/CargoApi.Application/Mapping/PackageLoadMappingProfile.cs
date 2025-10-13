@@ -15,8 +15,7 @@ namespace CargoApi.Application.Mapping
                 .ForMember(dest => dest.PackStatusProcess, opt => opt.MapFrom(src => src.PackStatusProcess.ToString()));
             CreateMap<PackageLoad, PackageLoadDetailResponseDto>();
             CreateMap<PackageLoad, PackageLoadListItemDto>()
-                .ForMember(dest => dest.ClientName, opt => opt.MapFrom(src => src.Client.Name))
-                .ForMember(dest => dest.VehicleLicensePlate, opt => opt.MapFrom(src => src.Vehicle.LicensePlate));
+                .ForMember(dest => dest.ClientName, opt => opt.MapFrom(src => src.Client.Name));
         }
     }
 }

@@ -48,10 +48,10 @@ namespace CargoApi.Infrastructure.Repositories
 
         public async Task<IEnumerable<CompanyDocument>> GetExpiredDocumentsAsync()
         {
-            var currentDate = DateTime.UtcNow;
+            var currentDate = DateTime.UtcNow.Date;
             return await _dbSet
                 .Where(d => d.ExpiryDate.HasValue 
-                         && d.ExpiryDate < currentDate
+                         && d.ExpiryDate.Value.Date < currentDate
                          && d.DocumentStatus != DocumentStatus.Expirado
                          && d.IsActive)
                 .Include(d => d.Company)

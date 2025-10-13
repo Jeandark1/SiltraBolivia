@@ -13,7 +13,9 @@ namespace CargoApi.Application.DTOs
     {
         [Required] public required int CargoLoadId { get; set; }
         [Required] public required int ClientId { get; set; }
-        public int? VehicleId { get; set; }
+
+        // VehicleId fue eliminado de la entidad
+        //public int? VehicleId { get; set; }
         [Required] public required string PackageCode { get; set; }
         [Required] public required string OriginAddress { get; set; }
         [Required] public required decimal OriginLatitude { get; set; }
@@ -25,10 +27,36 @@ namespace CargoApi.Application.DTOs
         public decimal? TotalPrice { get; set; }
         public decimal? PricePerKm { get; set; }
         public int? SharingGroupId { get; set; }
+
+        // Propiedades requeridas 
+        [Required] public required string Title { get; set; }
+        [Required] public required string ContentType { get; set; }
+        [Required] public required string Pieces { get; set; }
+
+        // Propiedades de caracteristicas del paquete 
+        [Required] public required bool IsFragile { get; set; }
+        [Required] public required bool IsPerishable { get; set; }
+        [Required] public required bool IsDangerous { get; set; }
+        [Required] public required bool RequiresCooling { get; set; }
+        [Required] public required bool IshighValue { get; set; }
+
+        // Propiedad Photo requerida
+        [Required] public required string Photo { get; set; }
         [Required] public required string CargoDescription { get; set; }
-        public decimal? CargoWeight { get; set; }
-        public decimal? CargoVolume { get; set; }
+
+        // Propiedades de dimensiones
+        [Required] public required decimal CargoWeight { get; set; }
+        [Required] public required decimal CargoVolume { get; set; }
+        public decimal? CargoHeight { get; set; }
+        public decimal? CargoWidth { get; set; }
+        public decimal? CargoLength { get; set; }
         public decimal? CargoValue { get; set; }
+        
+        // Fechas adicionales
+        public DateTime? PickupDate { get; set; }
+        public DateTime? DateInit { get; set; }
+        public DateTime? DeliveryDate { get; set; }
+        public DateTime? DateFinal { get; set; }
         public DateTime? EstimatedDeliveryTime { get; set; }
         public string? SpecialInstructions { get; set; }
         public PriorityType Priority { get; set; } = PriorityType.Media;
@@ -39,13 +67,34 @@ namespace CargoApi.Application.DTOs
     // DTO para actualizar un paquete existente
     public class UpdatePackageLoadRequestDto
     {
-        public int? VehicleId { get; set; }
+        // VehicleId fue eliminado de la entidad
+        //public int? VehicleId { get; set; }
         public decimal? DestinationLatitudeFinal { get; set; }
         public decimal? DestinationLongitudeFinal { get; set; }
         public string? DestinationAddress { get; set; }
         public decimal? DistanceFinal { get; set; }
         public decimal? TotalPrice { get; set; }
         public decimal? PricePerKm { get; set; }
+
+        // Propiedades que pueden ser actualizadas
+        public string? Title { get; set; }
+        public string? ContentType { get; set; }
+        public string? Pieces { get; set; }
+        public bool? IsFragile { get; set; }
+        public bool? IsPerishable { get; set; }
+        public bool? IsDangerous { get; set; }
+        public bool? RequiresCooling { get; set; }
+        public bool? IshighValue { get; set; }
+        public string? Photo { get; set; }
+        public string? CargoDescription { get; set; }
+        public decimal? CargoWeight { get; set; }
+        public decimal? CargoVolume { get; set; }
+        public decimal? CargoHeight { get; set; }
+        public decimal? CargoWidth { get; set; }
+        public decimal? CargoLength { get; set; }
+        public decimal? CargoValue { get; set; }
+
+
         public DateTime? PickupDate { get; set; }
         public DateTime? DateInit { get; set; }
         public DateTime? DeliveryDate { get; set; }
@@ -57,12 +106,13 @@ namespace CargoApi.Application.DTOs
         public PriorityType? Priority { get; set; }
     }
 
+    // Vehicle fue eliminado de la entidad PackageLoad
     // DTO para asignar un vehículo a un paquete
-    public class AssignVehicleToPackageRequestDto
-    {
-        [Required] public required int VehicleId { get; set; }
-        [Required] public required int AssignedById { get; set; }
-    }
+    // public class AssignVehicleToPackageRequestDto
+    // {
+    //     [Required] public required int VehicleId { get; set; }
+    //     [Required] public required int AssignedById { get; set; }
+    // }
 
     // DTO para actualizar el estado del proceso del paquete
     public class UpdatePackageStatusRequestDto
@@ -86,7 +136,7 @@ namespace CargoApi.Application.DTOs
         public int Id { get; set; }
         public int CargoLoadId { get; set; }
         public int ClientId { get; set; }
-        public int? VehicleId { get; set; }
+        //public int? VehicleId { get; set; }
         public required string PackageCode { get; set; }
         public required string OriginAddress { get; set; }
         public decimal OriginLatitude { get; set; }
@@ -102,9 +152,22 @@ namespace CargoApi.Application.DTOs
         public decimal? TotalPrice { get; set; }
         public decimal? PricePerKm { get; set; }
         public int? SharingGroupId { get; set; }
+        // Nuevas propiedades añadidas
+        public required string Title { get; set; }
+        public required string ContentType { get; set; }
+        public required string Pieces { get; set; }
+        public bool IsFragile { get; set; }
+        public bool IsPerishable { get; set; }
+        public bool IsDangerous { get; set; }
+        public bool RequiresCooling { get; set; }
+        public bool IshighValue { get; set; }
+        public required string Photo { get; set; }
         public required string CargoDescription { get; set; }
         public decimal? CargoWeight { get; set; }
         public decimal? CargoVolume { get; set; }
+        public decimal? CargoHeight { get; set; }
+        public decimal? CargoWidth { get; set; }
+        public decimal? CargoLength { get; set; }
         public decimal? CargoValue { get; set; }
         public DateTime? PickupDate { get; set; }
         public DateTime? DateInit { get; set; }
@@ -119,7 +182,7 @@ namespace CargoApi.Application.DTOs
         public DateTime? UpdatedAt { get; set; }
         public CargoLoadBasicDto? CargoLoad { get; set; }
         public ClientInformationDto? Client { get; set; }
-        public VehicleInformationDto? Vehicle { get; set; }
+        //public VehicleInformationDto? Vehicle { get; set; }
     }
 
     // DTO detallado con todas las relaciones
@@ -144,8 +207,16 @@ namespace CargoApi.Application.DTOs
         public DateTime? DeliveryDate { get; set; }
         public decimal? TotalPrice { get; set; }
         public bool IsPaid { get; set; }
-        public string? VehicleLicensePlate { get; set; }
+        // Nuevas propiedades para listado
+        public bool IsFragile { get; set; }
+        public bool IsPerishable { get; set; }
+        public bool IsDangerous { get; set; }
+        public bool IshighValue { get; set; }
+        public decimal? CargoWeight { get; set; }
+        public decimal? CargoVolume { get; set; }
+        //public string? VehicleLicensePlate { get; set; }
         public string? ClientName { get; set; }
+        public string? CargoLoadCode { get; set; }
     }
 
     // DTO para tracking de paquetes
@@ -165,6 +236,12 @@ namespace CargoApi.Application.DTOs
         public string? CurrentLocation { get; set; }
         public decimal? CurrentLatitude { get; set; }
         public decimal? CurrentLongitude { get; set; }
+        // Nuevas propiedades para tracking
+        public string? Title { get; set; }
+        public bool IsFragile { get; set; }
+        public bool IsDangerous { get; set; }
+        public string? SpecialInstructions { get; set; }
+        public string? CargoLoadCode { get; set; }
     }
 
     // DTO para estadísticas de paquetes
@@ -178,6 +255,14 @@ namespace CargoApi.Application.DTOs
         public decimal AveragePackageValue { get; set; }
         public int HighPriorityPackages { get; set; }
         public int PaidPackages { get; set; }
+
+        // Nuevas estadísticas
+        public int FragilePackages { get; set; }
+        public int DangerousPackages { get; set; }
+        public int PerishablePackages { get; set; }
+        public int HighValuePackages { get; set; }
+        public decimal TotalWeightCarried { get; set; }
+        public decimal TotalVolumeCarried { get; set; }
     }
 
     // DTO para filtros de búsqueda
@@ -185,7 +270,7 @@ namespace CargoApi.Application.DTOs
     {
         public int? CargoLoadId { get; set; }
         public int? ClientId { get; set; }
-        public int? VehicleId { get; set; }
+        //public int? VehicleId { get; set; }
         public PackStatusProcess? PackStatusProcess { get; set; }
         public PriorityType? Priority { get; set; }
         public string? PackageCode { get; set; }
@@ -195,6 +280,18 @@ namespace CargoApi.Application.DTOs
         public DateTime? DeliveryDateTo { get; set; }
         public bool? IsPaid { get; set; }
         public int? SharingGroupId { get; set; }
+        // Nuevos filtros
+        public bool? IsFragile { get; set; }
+        public bool? IsPerishable { get; set; }
+        public bool? IsDangerous { get; set; }
+        public bool? RequiresCooling { get; set; }
+        public bool? IshighValue { get; set; }
+        public decimal? MinWeight { get; set; }
+        public decimal? MaxWeight { get; set; }
+        public decimal? MinVolume { get; set; }
+        public decimal? MaxVolume { get; set; }
+        public string? ContentType { get; set; }
+        public string? Title { get; set; }
         public int PageNumber { get; set; } = 1;
         public int PageSize { get; set; } = 20;
         public string SortBy { get; set; } = "CreatedAt";
@@ -213,6 +310,7 @@ namespace CargoApi.Application.DTOs
         public string? CargoType { get; set; }
         public string? Status_Cargo { get; set; }
         public DateTime DeliveryDate { get; set; }
+        public DriverInformationDto? Driver { get; set; }
     }
 
     // DTO para información del cliente
@@ -261,6 +359,11 @@ namespace CargoApi.Application.DTOs
         public decimal TotalSpent { get; set; }
         public decimal AveragePackageValue { get; set; }
         public DateTime LastPackageDate { get; set; }
+        // Nuevas métricas
+        public int FragilePackages { get; set; }
+        public int DangerousPackages { get; set; }
+        public int HighValuePackages { get; set; }
+        public decimal TotalWeight { get; set; }
     }
 
     // DTO para actualización de ubicación
@@ -283,5 +386,14 @@ namespace CargoApi.Application.DTOs
         public PriorityType Priority { get; set; }
         public decimal? PricePerKm { get; set; }
         public decimal CalculatedPrice { get; set; }
+        
+        // Nuevos factores de cálculo
+        public decimal FragileSurcharge { get; set; }
+        public decimal DangerousSurcharge { get; set; }
+        public decimal PerishableSurcharge { get; set; }
+        public decimal HighValueSurcharge { get; set; }
+        public decimal CoolingSurcharge { get; set; }
+        public decimal TotalSurcharges { get; set; }
+        public decimal BasePrice { get; set; }
     }
 }

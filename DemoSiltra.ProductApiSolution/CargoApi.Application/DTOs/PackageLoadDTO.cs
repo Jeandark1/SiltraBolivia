@@ -386,7 +386,7 @@ namespace CargoApi.Application.DTOs
         public PriorityType Priority { get; set; }
         public decimal? PricePerKm { get; set; }
         public decimal CalculatedPrice { get; set; }
-        
+
         // Nuevos factores de cálculo
         public decimal FragileSurcharge { get; set; }
         public decimal DangerousSurcharge { get; set; }
@@ -395,5 +395,26 @@ namespace CargoApi.Application.DTOs
         public decimal CoolingSurcharge { get; set; }
         public decimal TotalSurcharges { get; set; }
         public decimal BasePrice { get; set; }
+    }
+    // DTO para actualizar dimensiones del paquete
+    public class UpdatePackageDimensionsRequestDto
+    {
+        public decimal? CargoWeight { get; set; }
+        public decimal? CargoVolume { get; set; }
+        public decimal? CargoHeight { get; set; }
+        public decimal? CargoWidth { get; set; }
+        public decimal? CargoLength { get; set; }
+        public decimal? CargoValue { get; set; }
+    }
+
+    // DTO para actualizar características del paquete
+    public class UpdatePackageCharacteristicsRequestDto
+    {
+        public bool? IsFragile { get; set; }
+        public bool? IsPerishable { get; set; }
+        public bool? IsDangerous { get; set; }
+        public bool? RequiresCooling { get; set; }
+        public bool? IshighValue { get; set; }
+        public string? SpecialInstructions { get; set; }
     }
 }

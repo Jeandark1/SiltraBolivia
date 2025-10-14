@@ -21,13 +21,6 @@ namespace CargoApi.Infrastructure.Repositories
                 .ToListAsync();
         }
 
-        public async Task<IEnumerable<PackageLoad>> GetByVehicleIdAsync(int vehicleId)
-        {
-            return await _dbSet
-                .Where(p => p.VehicleId == vehicleId)
-                .ToListAsync();
-        }
-
         public async Task<IEnumerable<PackageLoad>> GetByCargoLoadIdAsync(int cargoLoadId)
         {
             return await _dbSet
@@ -57,18 +50,6 @@ namespace CargoApi.Infrastructure.Repositories
         {
             var package = await _dbSet.FindAsync(id);
             if (package == null) return false;
-            await _context.SaveChangesAsync();
-            return true;
-        }
-        public async Task<bool> AssignVehicleAsync(int packageId, int vehicleId, int assignedById)
-        {
-            var package = await _dbSet.FindAsync(packageId);
-            if (package == null) return false;
-
-            package.VehicleId = vehicleId;
-            package.UpdatedAt = DateTime.UtcNow;
-
-            _context.Update(package);
             await _context.SaveChangesAsync();
             return true;
         }

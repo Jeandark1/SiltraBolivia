@@ -114,6 +114,12 @@ namespace CargoApi.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal>("CurrentVolume")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("CurrentWeight")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<DateTime?>("DateDeletionAt")
                         .HasColumnType("datetime2");
 
@@ -140,8 +146,23 @@ namespace CargoApi.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<decimal>("MaxHeightCapacity")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("MaxLengthCapacity")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int?>("MaxSharingVehicles")
                         .HasColumnType("int");
+
+                    b.Property<decimal>("MaxVolumeCapacity")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("MaxWeightCapacity")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("MaxWidthCapacity")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<DateTime?>("PickupDatetime")
                         .HasColumnType("datetime2");
@@ -1484,6 +1505,9 @@ namespace CargoApi.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal?>("CargoHeight")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal?>("CargoLength")
                         .HasColumnType("decimal(18,2)");
 
@@ -1606,6 +1630,10 @@ namespace CargoApi.Infrastructure.Migrations
 
                     b.Property<DateTime?>("PickupDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Pieces")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal?>("PricePerKm")
                         .HasPrecision(10, 2)

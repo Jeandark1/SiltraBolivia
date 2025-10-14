@@ -21,7 +21,20 @@ namespace CargoApi.Application.DTOs
         public decimal? PricePerKm { get; set; }
         [Required] public required ServiceType ServiceType { get; set; }
         public int? MaxSharingVehicles { get; set; }
-        [Required] public required DateTime DeliveryDate { get; set; }
+
+        // Propiedades de capacidad 
+        [Required] public required decimal MaxWeightCapacity { get; set; }
+        [Required] public required decimal MaxVolumeCapacity { get; set; }
+        [Required] public required decimal MaxHeightCapacity { get; set; }
+        [Required] public required decimal MaxWidthCapacity { get; set; }
+        [Required] public required decimal MaxLengthCapacity { get; set; }
+        
+        // Propiedades de estado inicial
+        public decimal CurrentWeight { get; set; } = 0;
+        public decimal CurrentVolume { get; set; } = 0;
+        
+        // Propiedades de fechas y estado
+        public DateTime DeliveryDate { get; set; }
         public StatusCargo Status_Cargo { get; set; } = StatusCargo.Iniciado;
         public DateTime? ReservationDate { get; set; }
         public DateTime? PickupDatetime { get; set; }
@@ -42,6 +55,18 @@ namespace CargoApi.Application.DTOs
         public decimal? PricePerKm { get; set; }
         public ServiceType? ServiceType { get; set; }
         public int? MaxSharingVehicles { get; set; }
+
+        // Propiedades de capacidad para actualización
+        public decimal? MaxWeightCapacity { get; set; }
+        public decimal? MaxVolumeCapacity { get; set; }
+        public decimal? MaxHeightCapacity { get; set; }
+        public decimal? MaxWidthCapacity { get; set; }
+        public decimal? MaxLengthCapacity { get; set; }
+
+        // Propiedades de estado actual
+        public decimal? CurrentWeight { get; set; }
+        public decimal? CurrentVolume { get; set; }
+
         public DateTime? DeliveryDate { get; set; }
         public StatusCargo? Status_Cargo { get; set; }
         public DateTime? ReservationDate { get; set; }
@@ -54,17 +79,33 @@ namespace CargoApi.Application.DTOs
         public DateTime? CompletedAt { get; set; }
         public DateTime? ConfirmedAt { get; set; }
     }
+    
     // DTO para cancelar un carga
     public class CancelCargoLoadRequestDto
     {
         [Required] public required string CancellationReason { get; set; }
         [Required] public int CancelledById { get; set; }
     }
+
     //DTO para completar una carga
     public class CompleteCargoLoadRequestDto
     {
-        [Required] public int CompleteById  { get; set; }
+        [Required] public int CompleteById { get; set; }
     }
+
+    // DTO para confirmar una carga
+    public class ConfirmCargoLoadRequestDto
+    {
+        [Required] public int ConfirmedById { get; set; }
+    }
+
+    // DTO para actualizar métricas de carga
+    public class UpdateCargoMetricsRequestDto
+    {
+        [Required] public decimal CurrentWeight { get; set; }
+        [Required] public decimal CurrentVolume { get; set; }
+    }
+
     //DTO basico de respuesta
     public class CargoLoadResponseDto
     {
@@ -79,6 +120,22 @@ namespace CargoApi.Application.DTOs
         public decimal? PricePerKm { get; set; }
         public string? ServiceType { get; set; }
         public int? MaxSharingVehicles { get; set; }
+
+        // Propiedades de capacidad
+        public decimal MaxWeightCapacity { get; set; }
+        public decimal MaxVolumeCapacity { get; set; }
+        public decimal MaxHeightCapacity { get; set; }
+        public decimal MaxWidthCapacity { get; set; }
+        public decimal MaxLengthCapacity { get; set; }
+
+        // Propiedades de estado actual
+        public decimal CurrentWeight { get; set; }
+        public decimal CurrentVolume { get; set; }
+
+        // Propiedades calculadas
+        public decimal AvailableWeight => MaxWeightCapacity - CurrentWeight;
+        public decimal AvailableVolume => MaxVolumeCapacity - CurrentVolume;
+
         public DateTime DeliveryDate { get; set; }
         public string? Status_Cargo { get; set; }
         public DateTime? ReservationDate { get; set; }
@@ -96,6 +153,7 @@ namespace CargoApi.Application.DTOs
         public DriverInfoDto? Driver { get; set; }
         public UserInformationDto? CancelledBy { get; set; }
     }
+
     // DTO detallado con todas las relaciones 
     public class CargoLoadDetailResponseDto : CargoLoadResponseDto
     {
@@ -105,6 +163,7 @@ namespace CargoApi.Application.DTOs
         public ICollection<GpsTrackingDto>? GpsTrackings { get; set; }
         public ICollection<RouteOptimizationDto>? RouteOptimizations { get; set; }
     }
+
     // DTO para listados (solo información esencial)
     public class CargoLoadListItemDto
     {
@@ -119,6 +178,8 @@ namespace CargoApi.Application.DTOs
         public string? DriverName { get; set; }
         public bool IsActive { get; set; }
     }
+
+    // DTO para estadisticas de cargas
     public class CargoLoadStatsDto
     {
         public int TotalLoads { get; set; }
@@ -128,6 +189,8 @@ namespace CargoApi.Application.DTOs
         public decimal TotalRevenue { get; set; }
         public decimal AveragePricePerLoad { get; set; }
     }
+    
+    // DTO para filtro y paginacion
     public class CargoLoadFilterDto
     {
         public int? DriverId { get; set; }
@@ -146,12 +209,10 @@ namespace CargoApi.Application.DTOs
         public string SortBy { get; set; } = "DeliveryDate";
         public bool SortDescending { get; set; } = false;
     }
-    //DTO de apoyo para relaciones
 
     // =============================
     // VEHICLE DTOs
     // =============================
-
     // DTO para vehicle
     public class VehicleInformationDto
     {
@@ -182,7 +243,6 @@ namespace CargoApi.Application.DTOs
     // =============================
     // USER DTOs
     // =============================
-
     // DTO para user
     public class UserInformationDto
     {
@@ -204,6 +264,7 @@ namespace CargoApi.Application.DTOs
         // Otras propiedades relevantes
     }
 
+    // DTO para conversaciones vinculadas a la carga
     public class ConversationDto
     {
         public int Id { get; set; }
@@ -211,6 +272,7 @@ namespace CargoApi.Application.DTOs
         // Otras propiedades relevantes
     }
 
+    // DTO para paquetes vinculados a la carga
     public class PackageLoadDto
     {
         public int Id { get; set; }
@@ -221,6 +283,7 @@ namespace CargoApi.Application.DTOs
         // Otras propiedades relevantes
     }
 
+    // DTO para seguimiento GPS
     public class GpsTrackingDto
     {
         public int Id { get; set; }
@@ -230,6 +293,7 @@ namespace CargoApi.Application.DTOs
         // Otras propiedades relevantes
     }
 
+    // DTO para optimizacion de rutas
     public class RouteOptimizationDto
     {
         public int Id { get; set; }

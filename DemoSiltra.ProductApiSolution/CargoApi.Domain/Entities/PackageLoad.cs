@@ -58,11 +58,29 @@ namespace CargoApi.Domain.Entities
 
         [Required]
         [MaxLength(500)]
+
+        // nuevo descripcion
+        public required string Title { get; set; }
+        public required string ContentType { get; set; }
+        public required string pieces { get; set; }
+
+        // caracteristicas de la carga
+        public bool IsFragile { get; set; }
+        public bool IsPerishable { get; set; } 
+        public bool IsDangerous { get; set; }
+        public bool RequiresCooling { get; set; }
+        public bool IshighValue { get; set; }
+
+        public required string Photo { get; set; }
+
         public required string CargoDescription { get; set; }
-
         public decimal? CargoWeight { get; set; }
-
         public decimal? CargoVolume { get; set; }
+        
+        // nuevo dimenciones
+        public decimal? Cargoheight { get; set; }
+        public decimal? CargoWidth { get; set; }
+        public decimal? CargoLength { get; set; }
 
         public decimal? CargoValue { get; set; }
 

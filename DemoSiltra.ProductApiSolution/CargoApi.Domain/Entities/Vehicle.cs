@@ -19,6 +19,8 @@ namespace CargoApi.Domain.Entities
 
         public VehicleType VehicleType { get; set; }
 
+        public CharacteristicsVehicle CharacteristicsVehicle { get; set; }
+
         [Required]
         [MaxLength(50)]
         public string? Brand { get; set; }

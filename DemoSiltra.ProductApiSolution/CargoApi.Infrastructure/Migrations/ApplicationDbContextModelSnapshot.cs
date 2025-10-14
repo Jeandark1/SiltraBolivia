@@ -1482,8 +1482,10 @@ namespace CargoApi.Infrastructure.Migrations
 
                     b.Property<string>("CargoDescription")
                         .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("CargoLength")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("CargoLoadId")
                         .HasColumnType("int");
@@ -1500,8 +1502,18 @@ namespace CargoApi.Infrastructure.Migrations
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 
+                    b.Property<decimal?>("CargoWidth")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("Cargoheight")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int>("ClientId")
                         .HasColumnType("int");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -1551,7 +1563,19 @@ namespace CargoApi.Infrastructure.Migrations
                     b.Property<DateTime?>("EstimatedDeliveryTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsDangerous")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsFragile")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsPaid")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsPerishable")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IshighValue")
                         .HasColumnType("bit");
 
                     b.Property<string>("OriginAddress")
@@ -1576,6 +1600,10 @@ namespace CargoApi.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<string>("Photo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime?>("PickupDate")
                         .HasColumnType("datetime2");
 
@@ -1587,6 +1615,9 @@ namespace CargoApi.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("RequiresCooling")
+                        .HasColumnType("bit");
+
                     b.Property<int?>("SharingGroupId")
                         .HasColumnType("int");
 
@@ -1596,6 +1627,11 @@ namespace CargoApi.Infrastructure.Migrations
 
                     b.Property<string>("Status")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<decimal?>("TotalPrice")
                         .HasPrecision(18, 2)
@@ -1615,6 +1651,10 @@ namespace CargoApi.Infrastructure.Migrations
 
                     b.Property<int?>("VehicleId")
                         .HasColumnType("int");
+
+                    b.Property<string>("pieces")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -1978,6 +2018,10 @@ namespace CargoApi.Infrastructure.Migrations
                     b.Property<decimal?>("CargoVolume")
                         .HasPrecision(10, 3)
                         .HasColumnType("decimal(10,3)");
+
+                    b.Property<string>("CharacteristicsVehicle")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ChassisNumber")
                         .HasMaxLength(50)

@@ -1529,9 +1529,6 @@ namespace CargoApi.Infrastructure.Migrations
                     b.Property<decimal?>("CargoWidth")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<decimal?>("Cargoheight")
-                        .HasColumnType("decimal(18,2)");
-
                     b.Property<int>("ClientId")
                         .HasColumnType("int");
 
@@ -1554,7 +1551,7 @@ namespace CargoApi.Infrastructure.Migrations
                     b.Property<DateTime?>("DeliveryDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("DestinationAddress")
+                    b.Property<string>("DestinationAddressFinal")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
@@ -1658,8 +1655,7 @@ namespace CargoApi.Infrastructure.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal?>("TotalPrice")
                         .HasPrecision(18, 2)
@@ -1679,10 +1675,6 @@ namespace CargoApi.Infrastructure.Migrations
 
                     b.Property<int?>("VehicleId")
                         .HasColumnType("int");
-
-                    b.Property<string>("pieces")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -1932,6 +1924,9 @@ namespace CargoApi.Infrastructure.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal?>("Balance")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal?>("CommissionAmount")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
@@ -1949,10 +1944,6 @@ namespace CargoApi.Infrastructure.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<string>("ImageQr")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
@@ -1991,6 +1982,10 @@ namespace CargoApi.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal?>("TheChek")
+                        .IsRequired()
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("TransactionCode")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -2011,6 +2006,10 @@ namespace CargoApi.Infrastructure.Migrations
 
                     b.Property<string>("UserRegistry")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Voucher")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.HasKey("Id");
 
@@ -2713,7 +2712,7 @@ namespace CargoApi.Infrastructure.Migrations
                         .HasForeignKey("SharingGroupId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("CargoApi.Domain.Entities.Vehicle", "Vehicle")
+                    b.HasOne("CargoApi.Domain.Entities.Vehicle", null)
                         .WithMany("PackageLoads")
                         .HasForeignKey("VehicleId")
                         .OnDelete(DeleteBehavior.Restrict);
@@ -2723,8 +2722,6 @@ namespace CargoApi.Infrastructure.Migrations
                     b.Navigation("Client");
 
                     b.Navigation("SharingGroup");
-
-                    b.Navigation("Vehicle");
                 });
 
             modelBuilder.Entity("CargoApi.Domain.Entities.Rating", b =>

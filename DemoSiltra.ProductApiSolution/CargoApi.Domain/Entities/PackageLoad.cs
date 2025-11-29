@@ -30,7 +30,6 @@ namespace CargoApi.Domain.Entities
         // Datos de destino establecido por el cliente, es necesario establecerlas como sugeridas?
         // Si ya que ese sera el posible final, pero el vehiculo puede cambiar la ruta o ir mas 
         // lejos considerando otros paquetes y a la vez un costo extra si va mas alla de lo sugerido
-
         public decimal? DestinationLatitudeSuggested { get; set; } // Latitud destino sugerida?
 
         public decimal? DestinationLongitudeSuggested { get; set; } // Longitud destino sugerida?
@@ -45,6 +44,7 @@ namespace CargoApi.Domain.Entities
         [MaxLength(500)]
         public string? DestinationAddressFinal { get; set; } // Direccion de destino final
 
+        
         public decimal? Distance { get; set; } // Distancia en km
 
         public decimal? DistanceFinal { get; set; } // Distancia final en km
@@ -56,29 +56,29 @@ namespace CargoApi.Domain.Entities
         // Carga compartida entre otros vehículos
         public int? SharingGroupId { get; set; } // Grupo de comparticion (si requiere)
 
-        // Detalles del paquete
-        [Required,MaxLength(500)]
+        // Detalles del paquete    --------------------------------------
         public required string Title { get; set; } // Titulo del paquete
         public required string ContentType { get; set; }
         public required string Pieces { get; set; }
 
-        // Caracteristicas de la carga
+        //public bool Isquimical { get; set; } // Indica si la carga es quimica
+        
         public bool IsFragile { get; set; } // Indica si la carga es fragil
         public bool IsPerishable { get; set; } // Indica si la carga es perecedera
         public bool IsDangerous { get; set; } // Indica si la carga es peligrosa
         public bool RequiresCooling { get; set; } // Indica si la carga requiere refrigeracion
         public bool IshighValue { get; set; } // Indica si la carga es de alto valor
         public required string Photo { get; set; } // Foto del paquete
+
         public required string CargoDescription { get; set; } // Descripcion del paquete
-        
-        // Dimensiones y peso del paquete
+        // Dimensiones y peso del paquete 
         public decimal? CargoWeight { get; set; } // Peso del paquete en kg
         public decimal? CargoVolume { get; set; } // Volumen del paquete en m3
         public decimal? CargoHeight { get; set; } // Altura del paquete en metros
         public decimal? CargoWidth { get; set; } // Ancho del paquete en metros
         public decimal? CargoLength { get; set; } // Longitud del paquete en metros
         public decimal? CargoValue { get; set; } // Valor declarado del paquete
-
+      
         // Fechas importante del proceso
         public DateTime? PickupDate { get; set; } // Fecha de recogida solicitada
         public DateTime? DateInit { get; set; } // Fecha de inicio de proceso
@@ -98,12 +98,8 @@ namespace CargoApi.Domain.Entities
         [ForeignKey("ClientId")]
         public virtual DataUser? Client { get; set; }
 
-        [ForeignKey("VehicleId")]
-        public virtual Vehicle? Vehicle { get; set; }
-
         [ForeignKey("SharingGroupId")]
         public virtual CargoSharingGroup? SharingGroup { get; set; }
-
         public virtual ICollection<Transaction>? Transactions { get; set; }
         public virtual ICollection<Invoice>? Invoices { get; set; }
     }

@@ -40,7 +40,6 @@ namespace CargoApi.Infrastructure.Repositories
             return await _dbSet
                 .Include(p => p.CargoLoad)
                 .Include(p => p.Client)
-                .Include(p => p.Vehicle)
                 .Include(p => p.Transactions)
                 .Include(p => p.Invoices)
                 .FirstOrDefaultAsync(p => p.Id == id);

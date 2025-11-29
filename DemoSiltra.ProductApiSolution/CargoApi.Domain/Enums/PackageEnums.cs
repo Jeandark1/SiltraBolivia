@@ -7,7 +7,7 @@ namespace CargoApi.Domain.Enums
         // Domain/Enums/PackageEnums.cs
         public enum PackStatusProcess
         {
-            Pendiente, Asignado, Recogido, En_Ruta, Entregado, Finalizado ,Cancelado
+            Pendiente, Asignado, Recogido, En_Ruta, Entregado, Finalizado ,Cancelada
         }
     }
 }

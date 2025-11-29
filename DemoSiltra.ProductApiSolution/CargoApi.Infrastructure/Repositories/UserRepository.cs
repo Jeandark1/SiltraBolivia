@@ -3,6 +3,7 @@ using CargoApi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using static CargoApi.Domain.Enums.UserEnums;
 using CargoApi.Application.Interfaces.Repositories;
+using System.Linq.Expressions;
 
 namespace CargoApi.Infrastructure.Repositories
 {
@@ -60,6 +61,54 @@ namespace CargoApi.Infrastructure.Repositories
 
             return user;
         }
+        
+
+        // PAGINATION
+        public async Task<(IEnumerable<DataUser> Items, int TotalCount)> GetPagedUsersWithDetailsAsync(
+        int pageNumber,
+        int pageSize,
+        Expression<Func<DataUser, bool>> predicate = null,
+        Func<IQueryable<DataUser>, IOrderedQueryable<DataUser>> orderBy = null)
+            {
+            var query = _context.DataUsers
+                .Include(u => u.DataClient)
+                .Include(u => u.DataCompany)
+                .Include(u => u.Driver)
+                .AsQueryable();
+
+            // Aplicar predicado de filtrado
+            if (predicate != null)
+            {
+                query = query.Where(predicate);
+            }
+
+            // Obtener el total de registros antes de la paginación
+            var totalCount = await query.CountAsync();
+
+            // Aplicar ordenamiento
+            if (orderBy != null)
+            {
+                query = orderBy(query);
+            }
+
+            // Aplicar paginación
+            var items = await query
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return (items, totalCount);
+        }
+
+
+
+
+
+
+
+
+
+
 
         public async Task<bool> SoftDeleteAsync(int id)
         {

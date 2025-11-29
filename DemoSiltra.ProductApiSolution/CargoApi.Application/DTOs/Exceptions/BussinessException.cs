@@ -1,0 +1,15 @@
+using System;
+
+namespace CargoApi.Application.DTOs.Exceptions;
+
+public class BussinessException : Exception
+{
+    public BussinessException()
+    {}
+    public BussinessException(string message) : base(message) {}
+
+    public BussinessException(
+        string message, 
+        Exception innerException) 
+        : base(message, innerException) {}
+}

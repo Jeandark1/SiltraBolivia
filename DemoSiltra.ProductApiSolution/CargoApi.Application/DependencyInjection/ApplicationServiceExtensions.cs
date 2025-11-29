@@ -57,8 +57,6 @@ namespace CargoApi.Application.DependencyInjection
             services.AddAutoMapper(typeof(BankAccountMappingProfile));
 
 
-
-
             //linea
 
             /* services.AddScoped<IDriverService, DriverService>();

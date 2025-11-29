@@ -7,7 +7,12 @@ using CargoApi.Domain.Interfaces.Services;
 using static CargoApi.Domain.Enums.UserEnums;
 using static CargoApi.Domain.Enums.GeneralEnums;
 using CargoApi.Application.Common.Utils;
-  
+
+using CargoApi.Application.Common;
+using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
+using CargoApi.Application.DTOs.Templates;
+
 namespace CargoApi.Application.Services
 {
     public class UserService : IUserService
@@ -81,11 +86,88 @@ namespace CargoApi.Application.Services
         }
 
         // Obtener todos los usuarios con detalles
-        public async Task<IEnumerable<UserResponseDto>> GetAllUsersWithDetailsAsync()
+        // SIN PAGINACION
+       //public async Task<PagedResultDto<UserResponseDto>> GetAllUsersWithDetailsAsync(PaginationQueryDto query)
+         /*public async Task<IEnumerable<UserResponseDto>> GetAllUsersWithDetailsAsync()
         {
+            
             var users = await _userRepository.GetAllUsersWithDetailsAsync();
-            return _mapper.Map<IEnumerable<UserResponseDto>>(users);
+            return _mapper.Map<IEnumerable<UserResponseDto>>(users);  
+        } */
+
+        // CON PAGINACION
+        public async Task<PagedResultDto<UserResponseDto>> GetAllUsersWithDetailsAsync(PaginationQueryDto query)
+        {
+            
+                // Puedes usar los métodos helpers:
+                var page = query.GetPageValue(); // → 1
+                var pageSize = query.GetPageSizeValue(); // → 10
+                var isPaged = query.GetIsPagedValue(); // → true
+                // Definir el predicado de filtrado
+                Expression<Func<DataUser, bool>> predicate = null;
+                
+                if (!string.IsNullOrWhiteSpace(query.Filter))
+                {
+                    var filter = query.Filter.ToLower();
+                    predicate = u => 
+                        u.Name.ToLower().Contains(filter) ||
+                        u.FSurname.ToLower().Contains(filter) ||
+                        u.MSurname.ToLower().Contains(filter) ||
+                        (u.Email != null && u.Email.ToLower().Contains(filter)) ||
+                        (u.Phone != null && u.Phone.Contains(filter)) ||
+                        (u.IdentityNumber != null && u.IdentityNumber.Contains(filter)) ||
+                        (u.Nationality != null && u.Nationality.ToLower().Contains(filter)) ||
+                        (u.Position != null && u.Position.ToLower().Contains(filter)) ||
+                        u.UserType.ToString().ToLower().Contains(filter) ||
+                        u.GeneralStatus.ToString().ToLower().Contains(filter);
+                }  
+
+                // Definir el ordenamiento
+                Func<IQueryable<DataUser>, IOrderedQueryable<DataUser>> orderBy = (query.SortBy?.ToLower(), query.SortDirection?.ToLower()) switch
+                {
+                    ("name", "asc") => q => q.OrderBy(u => u.Name),
+                    ("name", "desc") => q => q.OrderByDescending(u => u.Name),
+                    ("fsurname", "asc") => q => q.OrderBy(u => u.FSurname),
+                    ("fsurname", "desc") => q => q.OrderByDescending(u => u.FSurname),
+                    ("msurname", "asc") => q => q.OrderBy(u => u.MSurname),
+                    ("msurname", "desc") => q => q.OrderByDescending(u => u.MSurname),
+                    ("email", "asc") => q => q.OrderBy(u => u.Email),
+                    ("email", "desc") => q => q.OrderByDescending(u => u.Email),
+                    ("createdat", "asc") => q => q.OrderBy(u => u.CreatedAt),
+                    ("createdat", "desc") => q => q.OrderByDescending(u => u.CreatedAt),
+                    ("usertype", "asc") => q => q.OrderBy(u => u.UserType),
+                    ("usertype", "desc") => q => q.OrderByDescending(u => u.UserType),
+                    ("generalstatus", "asc") => q => q.OrderBy(u => u.GeneralStatus),
+                    ("generalstatus", "desc") => q => q.OrderByDescending(u => u.GeneralStatus),
+                    ("externaluserid", "asc") => q => q.OrderBy(u => u.ExternalUserId),
+                    ("externaluserid", "desc") => q => q.OrderByDescending(u => u.ExternalUserId),
+                    (_, "asc") => q => q.OrderBy(u => u.Id),
+                    (_, "desc") => q => q.OrderByDescending(u => u.Id),
+                    _ => q => q.OrderByDescending(u => u.Id)
+                };
+
+            // Usar el método de paginación del Repository General
+            var (users, totalCount) = await _userRepository.GetPagedAsync(
+                page,
+                pageSize,
+                predicate,
+                orderBy,
+                u => u.DataClient,
+                u => u.DataCompany,
+                u => u.Driver
+            );
+
+            var userDtos = _mapper.Map<IEnumerable<UserResponseDto>>(users);
+
+            return new PagedResultDto<UserResponseDto>
+            {
+                Items = userDtos,
+                TotalCount = totalCount,
+                Page = page,
+                PageSize = pageSize
+            };
         }
+
 
         // Obtener usuarios por estado con detalles
         public async Task<IEnumerable<UserResponseDto>> GetUsersByStatusWithDetailsAsync(UserStatus status)

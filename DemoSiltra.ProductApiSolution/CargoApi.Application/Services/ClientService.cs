@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using AutoMapper;
 using CargoApi.Application.DTOs;
 using CargoApi.Application.Interfaces.Repositories;
@@ -66,25 +67,38 @@ namespace CargoApi.Application.Services
 
         public async Task<ClientResponseDto> CreateClientAsync(CreateClientRequestDto clientDto)
         {
-            // Verificar si el usuario existe
+            // Validar datos de entrada
+            if (clientDto == null)
+                    throw new ArgumentNullException(nameof(clientDto)); 
+
+            if (!clientDto.TermsAccepted && !clientDto.PoliticsAccepted)
+                    throw new ValidationException("Debe aceptar los términos y condiciones y politicas de privacidad");
+
+
+            // Verificar si el usuario existe usando el repositorio general
             var user = await _userRepository.GetByIdAsync(clientDto.UserId);
             if (user == null)
                 throw new KeyNotFoundException($"Usuario con ID {clientDto.UserId} no encontrado");
 
             // Verificar si ya existe un cliente para este usuario
-            var existingClient = await _clientRepository.GetByUserIdAsync(clientDto.UserId);
+            var existingClient = await _clientRepository.FirstOrDefaultAsync(
+                c => c.UserId == clientDto.UserId
+             ); 
+           // var existingClient = await _clientRepository.GetByUserIdAsync(clientDto.UserId);
+            
             if (existingClient != null)
-                throw new InvalidOperationException("Ya existe un cliente para este usuario");
+                throw new InvalidOperationException("Ya existe un cliente registrado para este usuario");
 
             var currentUserId = _currentUserService.GetCurrentUserId(); // usuario que realiza la acción
-
+            
             var client = _mapper.Map<DataClient>(clientDto);
             client.TermsAcceptedDate = DateTime.UtcNow;
             client.IsActive = true;
             client.Status = "CREADO Y ACTIVO";
             client.UserRegistry = currentUserId ?? "system";
-            client.CreatedAt = DateTime.UtcNow;
+            client.CreatedAt = DateTime.UtcNow;  
 
+            // usar  addasync del repositorio
             var createdClient = await _clientRepository.AddAsync(client);
             
             // Cargar detalles del usuario para la respuesta

@@ -118,8 +118,7 @@ namespace CargoApi.Application.Services
         private decimal CalculateVolumeCost(PackageLoad package)
         {
             decimal volume = 0;
-
-            // Calcular volumen si hay dimensiones
+            
             if (package.CargoHeight.HasValue && package.CargoWidth.HasValue && package.CargoLength.HasValue)
             {
                 volume = package.CargoHeight.Value * package.CargoWidth.Value * package.CargoLength.Value;
@@ -145,7 +144,8 @@ namespace CargoApi.Application.Services
         private decimal CalculateSpecialCharacteristicsCost(PackageLoad package)
         {
             decimal surcharge = 0;
-
+            
+            //TODO: Implementar caracteristicas especiales en PackageLoad
             if (package.IsFragile)
                 surcharge += _config.FragileSurcharge;
             
@@ -159,7 +159,7 @@ namespace CargoApi.Application.Services
                 surcharge += _config.CoolingSurcharge;
             
             if (package.IshighValue)
-                surcharge += _config.HighValueSurcharge;
+                surcharge += _config.HighValueSurcharge; 
 
             return surcharge;
         }

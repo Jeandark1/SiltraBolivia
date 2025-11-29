@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace CargoApi.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20251006182612_Update_Company_Driver_Vehicle_Entity_VerificationStatus")]
-    partial class Update_Company_Driver_Vehicle_Entity_VerificationStatus
+    [Migration("20251016144723_add-packagecolumnas")]
+    partial class addpackagecolumnas
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -117,6 +117,12 @@ namespace CargoApi.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal>("CurrentVolume")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("CurrentWeight")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<DateTime?>("DateDeletionAt")
                         .HasColumnType("datetime2");
 
@@ -143,8 +149,23 @@ namespace CargoApi.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<decimal>("MaxHeightCapacity")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("MaxLengthCapacity")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int?>("MaxSharingVehicles")
                         .HasColumnType("int");
+
+                    b.Property<decimal>("MaxVolumeCapacity")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("MaxWeightCapacity")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("MaxWidthCapacity")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<DateTime?>("PickupDatetime")
                         .HasColumnType("datetime2");
@@ -1485,8 +1506,13 @@ namespace CargoApi.Infrastructure.Migrations
 
                     b.Property<string>("CargoDescription")
                         .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("CargoHeight")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("CargoLength")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("CargoLoadId")
                         .HasColumnType("int");
@@ -1503,8 +1529,15 @@ namespace CargoApi.Infrastructure.Migrations
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 
+                    b.Property<decimal?>("CargoWidth")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int>("ClientId")
                         .HasColumnType("int");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -1521,7 +1554,7 @@ namespace CargoApi.Infrastructure.Migrations
                     b.Property<DateTime?>("DeliveryDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("DestinationAddress")
+                    b.Property<string>("DestinationAddressFinal")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
@@ -1554,7 +1587,19 @@ namespace CargoApi.Infrastructure.Migrations
                     b.Property<DateTime?>("EstimatedDeliveryTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsDangerous")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsFragile")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsPaid")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsPerishable")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IshighValue")
                         .HasColumnType("bit");
 
                     b.Property<string>("OriginAddress")
@@ -1579,8 +1624,16 @@ namespace CargoApi.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<string>("Photo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime?>("PickupDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Pieces")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal?>("PricePerKm")
                         .HasPrecision(10, 2)
@@ -1590,6 +1643,9 @@ namespace CargoApi.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("RequiresCooling")
+                        .HasColumnType("bit");
+
                     b.Property<int?>("SharingGroupId")
                         .HasColumnType("int");
 
@@ -1598,6 +1654,10 @@ namespace CargoApi.Infrastructure.Migrations
                         .HasColumnType("nvarchar(1000)");
 
                     b.Property<string>("Status")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal?>("TotalPrice")
@@ -1981,6 +2041,10 @@ namespace CargoApi.Infrastructure.Migrations
                     b.Property<decimal?>("CargoVolume")
                         .HasPrecision(10, 3)
                         .HasColumnType("decimal(10,3)");
+
+                    b.Property<string>("CharacteristicsVehicle")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ChassisNumber")
                         .HasMaxLength(50)
@@ -2644,7 +2708,7 @@ namespace CargoApi.Infrastructure.Migrations
                         .HasForeignKey("SharingGroupId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("CargoApi.Domain.Entities.Vehicle", "Vehicle")
+                    b.HasOne("CargoApi.Domain.Entities.Vehicle", null)
                         .WithMany("PackageLoads")
                         .HasForeignKey("VehicleId")
                         .OnDelete(DeleteBehavior.Restrict);
@@ -2654,8 +2718,6 @@ namespace CargoApi.Infrastructure.Migrations
                     b.Navigation("Client");
 
                     b.Navigation("SharingGroup");
-
-                    b.Navigation("Vehicle");
                 });
 
             modelBuilder.Entity("CargoApi.Domain.Entities.Rating", b =>

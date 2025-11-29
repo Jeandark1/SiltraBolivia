@@ -1,4 +1,5 @@
 ﻿using CargoApi.Application.DTOs;
+using CargoApi.Application.DTOs.Templates;
 using static CargoApi.Domain.Enums.UserEnums;
 
 
@@ -19,8 +20,16 @@ namespace CargoApi.Application.Interfaces.Services
         Task ChangeUserStatusAsync(int id, UserStatus status);
         Task CompleteRegistrationAsync(int userId, string userType, CompleteRegistrationRequestDto registrationDto);
         // Nuevos métodos para obtener usuarios con relaciones
+
+        // obtener un usuario con sus detalles por Id externo
         Task<UserResponseDto> GetUserByExternalWithDetailsIdAsync(int id);
-        Task<IEnumerable<UserResponseDto>> GetAllUsersWithDetailsAsync();
+
+        // obtener los usuarios con sus detalles paginado
+        //Task<IEnumerable<UserResponseDto>> GetAllUsersWithDetailsAsync();
+        //Task<PagedResultDto<UserResponseDto>> GetAllUsersWithDetailsAsync(PaginationQueryDto query);
+
+        Task<PagedResultDto<UserResponseDto>> GetAllUsersWithDetailsAsync(PaginationQueryDto query); // Con paginación
+
         Task<IEnumerable<UserResponseDto>> GetUsersByStatusWithDetailsAsync(UserStatus status);
        // Nuevos métodos para actualizar el tipo de usuario
         Task<bool> UpdateUserType(int id, UserType userType);

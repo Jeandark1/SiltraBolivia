@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using CargoApi.Domain.Entities;
 using static CargoApi.Domain.Enums.UserEnums;
 using static CargoApi.Domain.Enums.GeneralEnums;
+using CargoApi.Application.DTOs.Templates;
 
 namespace CargoApi.Application.DTOs
 {
@@ -39,6 +40,13 @@ namespace CargoApi.Application.DTOs
         
     }
 
+    public class PaginationQueryDto  : GenericPaginationQueryDto
+    {
+        // Puedes agregar propiedades adicionales específicas para esta consulta si es necesario
+        
+    }
+
+
     public class UpdateUserRequestDto
     {
         public string? Name { get; set; }
@@ -71,7 +79,7 @@ namespace CargoApi.Application.DTOs
         public DateTime? DateBirth { get; set; }
         public string? Nationality { get; set; }
         public string? Position { get; set; }
-        public UserStatus Status { get; set; }
+        public UserStatus GeneralStatus { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
 

@@ -15,7 +15,7 @@ namespace CargoApi.Infrastructure.Repositories
         {
             if (userId <= 0)
                 throw new ArgumentException("El ID de usuario debe ser mayor que cero.", nameof(userId));
-
+           
             var client = await _context.DataClients
                 .FirstOrDefaultAsync(c => c.UserId == userId);
 
@@ -60,6 +60,12 @@ namespace CargoApi.Infrastructure.Repositories
 
             await UpdateAsync(client);
             return true;
+        }
+
+        public async Task<bool> ExistsByUserIdAsync(int userId)
+        {
+            return await _context.DataClients
+                .AnyAsync(c => c.UserId == userId);
         }
 
     }

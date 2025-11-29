@@ -52,6 +52,7 @@ namespace CargoApi.Infrastructure.DependencyInjection
             services.AddScoped<IDriverRepository, DriverRepository>();
 
             services.AddScoped<ICompanyRepository, CompanyRepository>();
+            // cliente
             services.AddScoped<IClientRepository, ClientRepository>();
 
             services.AddScoped<IDriverDocumentRepository, DriverDocumentRepository>();

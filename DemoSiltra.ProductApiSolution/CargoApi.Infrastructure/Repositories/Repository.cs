@@ -244,10 +244,6 @@ namespace CargoApi.Infrastructure.Repositories
             return (items, totalCount);
         }
 
-
-
-
-
         /*
         // Obtener por ID con includes
         public virtual async Task<T> GetByIdAsync(int id, params Expression<Func<T, object>>[] includes)

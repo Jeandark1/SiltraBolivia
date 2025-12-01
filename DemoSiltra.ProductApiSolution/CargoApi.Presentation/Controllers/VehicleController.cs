@@ -724,7 +724,6 @@ namespace CargoApi.Presentation.Controllers
         /// Elimina lógicamente un vehiculo (soft delete).
         /// </summary>
         /// <param name="id">ID del vehiculo a eliminar lógicamente</param>
-        /// <remarks>
         /// <returns>Resultado de la operación</returns>
         /// <remarks>
         /// Este endpoint marca un vehículo como eliminado sin borrar sus datos de la base de datos.

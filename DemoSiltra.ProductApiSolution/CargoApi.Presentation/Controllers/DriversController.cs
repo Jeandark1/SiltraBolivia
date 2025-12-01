@@ -262,7 +262,7 @@ namespace CargoApi.Presentation.Controllers
         }
 
         /// <summary>
-        /// Crea un nuevo conductor
+        /// Crea un nuevo conductor (completar registro paso 2)
         /// </summary>
         /// <param name="driverDto">Datos del conductor a crear</param>
         /// <returns>Conductor creado</returns>
@@ -277,8 +277,25 @@ namespace CargoApi.Presentation.Controllers
         /// - No debe existir otro conductor asociado al mismo usuario
         /// - La categoría de licencia debe ser válida
         /// - Driver type debe ser válido
+        /// - Los términos y políticas deben ser aceptados
         /// **Nota**: El conductor se crea con estado "Pendiente" y debe ser verificado por un administrador antes de estar activo.
         /// 
+        /// **Ejemplo de solicitud:**
+        /// ```json
+        /// {
+        ///   "userId": 123,
+        ///   "licenseNumber": "LIC123456",
+        ///   "licenseCategory": "C",
+        ///   "driverType": 0, (enum: 0 Independiente, 1 EmpleadoSiltra, 2 Otro)
+        ///   "termsAccepted": true,
+        ///   "politicsAccepted": true,
+        ///   "licenseExpiry": "2025-12-31T23:59:59.999Z",
+        ///   "emergencyContactName": "María Pérez",
+        ///   "emergencyContactPhone": "+59176543210",
+        ///   "salaryPerKm": 2.5,
+        ///   "isAvailableForSharing": true
+        /// }
+        /// ```
         /// **Campos requeridos:**
         /// - UserId
         /// - LicenseNumber
@@ -286,6 +303,7 @@ namespace CargoApi.Presentation.Controllers
         /// - DriverType (enum: 0 Independiente, 1 EmpleadoSiltra, 2 Otro)
         /// - TermsAccepted
         /// - PoliticsAccepted
+        /// - IsAvailableForSharing
         /// **Campos opcionales:**
         /// - LicenseExpiry
         /// - EmergencyContactName
@@ -547,7 +565,7 @@ namespace CargoApi.Presentation.Controllers
         }
 
         /// <summary>
-        /// Elimina un conductor de forma lógica (soft delete)
+        /// Elimina un conductor de forma lógica (soft delete) con eliminación en cascada
         /// </summary>
         /// <param name="id">ID del conductor</param>
         /// <returns>Resultado de la operación</returns>
@@ -555,6 +573,14 @@ namespace CargoApi.Presentation.Controllers
         /// Este endpoint marca un conductor como eliminado sin borrar sus datos de la base de datos.
         /// El conductor queda en estado "Eliminado" pero puede ser reactivado posteriormente.
         /// Los datos permanecen en el sistema para propósitos de auditoría y cumplimiento legal.
+        /// - Documentos del conductor (licencias, identificaciones, etc.)
+        /// - Vehículos asociados
+        /// - Actualiza el estado del usuario a Inactivo
+        /// Este endpoint elimina lógicamente un conductor y todas sus relaciones:
+        ///**Relaciones afectadas:**
+        /// - DriverDocuments → Eliminados lógicamente
+        /// - Vehicles → Eliminados lógicamente 
+        /// - User → Estado actualizado a Inactivo
         /// </remarks>
         /// <response code="200">Conductor eliminado lógicamente</response>
         /// <response code="404">Conductor no encontrado</response>
@@ -568,18 +594,23 @@ namespace CargoApi.Presentation.Controllers
             try
             {
                 await _driverService.SoftDeleteDriverAsync(id);
-                return Ok(ApiResponse.SuccessResponse("Conductor eliminado lógicamente correctamente"));
+                return Ok(ApiResponse.SuccessResponse("Conductor eliminado lógicamente correctamente en cascada vehiculos y documentos"));
             }
             catch (KeyNotFoundException ex)
             {
                 _logger.LogWarning(ex, "Conductor con ID {DriverId} no encontrado para eliminación lógica", id);
                 return NotFound(ApiResponse.ErrorResponse(ex.Message));
             }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning(ex, "Conductor con ID {DriverId} ya está eliminado", id);
+                return BadRequest(ApiResponse.ErrorResponse(ex.Message));
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al eliminar lógicamente conductor con ID {DriverId}", id);
                 return StatusCode(StatusCodes.Status500InternalServerError, 
-                    ApiResponse.ErrorResponse("Error interno del servidor"));
+                    ApiResponse.ErrorResponse("Error interno del servidor durante la eliminación en cascada"));
             }
         }
     }

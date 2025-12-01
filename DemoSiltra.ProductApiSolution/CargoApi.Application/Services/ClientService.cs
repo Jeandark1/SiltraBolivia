@@ -5,6 +5,7 @@ using CargoApi.Application.Interfaces.Repositories;
 using CargoApi.Application.Interfaces.Services;
 using CargoApi.Domain.Entities;
 using CargoApi.Domain.Interfaces.Services;
+using Microsoft.Extensions.Logging;
 
 
 namespace CargoApi.Application.Services
@@ -13,15 +14,23 @@ namespace CargoApi.Application.Services
     {
         private readonly IClientRepository _clientRepository;
         private readonly IUserRepository _userRepository;
+
+        private readonly IUserService _userService;
         private readonly IMapper _mapper;
         private readonly ICurrentUserService _currentUserService;
 
-        public ClientService(IClientRepository clientRepository, IUserRepository userRepository, IMapper mapper, ICurrentUserService currentUserService)
+        private readonly ILogger<ClientService> _logger;
+
+        public ClientService(IClientRepository clientRepository, IUserRepository userRepository,
+         IMapper mapper, ICurrentUserService currentUserService,
+          ILogger<ClientService> logger, IUserService userService)
         {
             _clientRepository = clientRepository;
             _userRepository = userRepository;
-            _mapper = mapper;
             _currentUserService = currentUserService;
+            _mapper = mapper;
+            _logger = logger;
+            _userService = userService;
         }
 
         public async Task<ClientResponseDto> GetClientByIdAsync(int id)
@@ -136,6 +145,7 @@ namespace CargoApi.Application.Services
         // Eliminar cliente de forma lógica (soft delete)
         public async Task SoftDeleteClientAsync(int id)
         {
+            /*
             var client = await _clientRepository.GetByIdAsync(id);
             if (client == null)
                 throw new KeyNotFoundException($"cliente con ID {id} no encontrado");
@@ -151,6 +161,72 @@ namespace CargoApi.Application.Services
 
             if (!success)
                 throw new KeyNotFoundException($"Cliente con ID {id} no encontrado");
+                */
+            try
+                {
+                    _logger.LogInformation("Iniciando eliminación lógica en cascada del cliente {ClientId}", id);
+
+                    // 1. Obtener y validar cliente
+                    var client = await _clientRepository.GetByIdAsync(id);
+                    if (client == null)
+                    {
+                        _logger.LogWarning("Cliente con ID {ClientId} no encontrado para eliminación lógica", id);
+                        throw new KeyNotFoundException($"Cliente con ID {id} no encontrado");
+                    }
+
+                    if (!client.IsActive)
+                    {
+                        _logger.LogWarning("Cliente con ID {ClientId} ya está eliminado lógicamente", id);
+                        throw new InvalidOperationException($"El cliente con ID {id} ya está eliminado");
+                    }
+
+                    var currentUserId = _currentUserService.GetCurrentUserId();
+
+                    // 2. Eliminar lógicamente el cliente
+                    client.DateDeletionAt = DateTime.UtcNow;
+                    client.UserDeletion = currentUserId ?? "system";
+                    client.Status = "CLIENTE ELIMINADO LOGICAMENTE";
+                    client.IsActive = false;
+
+                    await _clientRepository.UpdateAsync(client);
+                    _logger.LogInformation("Cliente {ClientId} marcado como eliminado lógicamente", id);
+
+                    // 3. Eliminación en cascada de relaciones del cliente
+                    
+                    /*
+                    // a) CargoLoads asociados al cliente
+                    await SoftDeleteClientCargoLoadsAsync(id, currentUserId);
+                    
+                    // b) Invoices asociados al cliente  
+                    await SoftDeleteClientInvoicesAsync(id, currentUserId);
+                    
+                    // c) PackageLoads asociados al cliente
+                    await SoftDeleteClientPackageLoadsAsync(id, currentUserId);  */
+
+                    // d) Actualizar estado del usuario asociado
+                    await _userService.SoftDeleteUserAsync(client.UserId);
+
+                    _logger.LogInformation("Eliminación en cascada completada para el cliente {ClientId}", id);
+
+                }
+                catch (KeyNotFoundException ex)
+                {
+                    _logger.LogWarning(ex, "Cliente no encontrado durante eliminación: {ClientId}", id);
+                    throw;
+                }
+                catch (InvalidOperationException ex)
+                {
+                    _logger.LogWarning(ex, "Operación inválida durante eliminación del cliente {ClientId}", id);
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, 
+                        "Error inesperado durante la eliminación en cascada del cliente {ClientId}", 
+                        id);
+                    throw new Exception($"Error durante la eliminación del cliente {id}: {ex.Message}", ex);
+                }
+
         }
 
 

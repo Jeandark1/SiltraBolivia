@@ -129,6 +129,10 @@ namespace CargoApi.Presentation.Controllers
                     return BadRequest(ApiResponse<PagedResultDto<UserResponseDto>>.ErrorResponse("Parámetros de consulta inválidos", errors));
                 }
                 
+            // Validar parámetros usando métodos helpers
+                var page = query.GetPageValue();
+                var pageSize = query.GetPageSizeValue();
+
             // Validar parámetros de paginación
             if (query.Page < 1)
                 return BadRequest(ApiResponse<PagedResultDto<UserResponseDto>>.ErrorResponse("El número de página debe ser mayor a 0"));
@@ -138,57 +142,22 @@ namespace CargoApi.Presentation.Controllers
 
             var pagedUsers = await _userService.GetAllUsersWithDetailsAsync(query);
             
-            if (pagedUsers == null || !pagedUsers.Items.Any())
-            {
-                return Ok(ApiResponse<PagedResultDto<UserResponseDto>>.SuccessResponse(
-                    "No se encontraron usuarios", 
-                    new PagedResultDto<UserResponseDto> 
-                    { 
-                        Items = Enumerable.Empty<UserResponseDto>(),
-                        TotalCount = 0,
-                        Page = query.Page.GetValueOrDefault(1),
-                        PageSize = query.PageSize.GetValueOrDefault(10)
-                    })
-                );
-            }
+            var message = pagedUsers.Items.Any() 
+                ? "Usuarios obtenidos correctamente" 
+                : "No se encontraron usuarios";
 
-        return Ok(ApiResponse<PagedResultDto<UserResponseDto>>.SuccessResponse(
-            "Usuarios obtenidos correctamente", 
-            pagedUsers)
-        );}
+            return Ok(ApiResponse<PagedResultDto<UserResponseDto>>.SuccessResponse(
+                message, 
+                pagedUsers)
+            );
+        }
         catch (Exception ex)
         {
-        _logger.LogError(ex, "Error al obtener todos los usuarios");
-        return StatusCode(StatusCodes.Status500InternalServerError, 
-            ApiResponse<PagedResultDto<UserResponseDto>>.ErrorResponse("Error interno del servidor"));
+            _logger.LogError(ex, "Error al obtener todos los usuarios");
+            return StatusCode(StatusCodes.Status500InternalServerError, 
+                ApiResponse<PagedResultDto<UserResponseDto>>.ErrorResponse("Error interno del servidor"));
         }
     }
-
-        
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-     
-
 
 
         /// <summary>

@@ -22,6 +22,7 @@ namespace CargoApi.Application.DTOs
         public string LicenseCategory
         { get; set; }
 
+        required
         public DateTime? LicenseExpiry { get; set; }
 
         public bool TermsAccepted { get; set; }
@@ -74,6 +75,7 @@ namespace CargoApi.Application.DTOs
         public string? UserName { get; set; }
         public string? UserEmail { get; set; }
         public string? UserPhone { get; set; }
+        public string? UserType { get; set; }
     }
 
     // DTO para el estado de verificacion del conductor 

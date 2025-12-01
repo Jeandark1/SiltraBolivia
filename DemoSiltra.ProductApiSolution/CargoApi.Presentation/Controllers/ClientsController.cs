@@ -167,7 +167,7 @@ namespace CargoApi.Presentation.Controllers
             }
         }
 
-         /// <summary>
+        /// <summary>
         /// Crea un nuevo cliente completar registro paso 2
         /// </summary>
         /// <param name="clientDto">Datos del cliente a crear</param>
@@ -329,21 +329,26 @@ namespace CargoApi.Presentation.Controllers
         }
 
        /// <summary>
-        /// Elimina un cliente de forma lógica (soft delete)
+        /// Elimina un cliente de forma lógica (soft delete) y en cascada su usuario asociado
         /// </summary>
         /// <param name="id">ID del cliente</param>
         /// <returns>Resultado de la operación</returns>
+        /// 
+        /// - Actualiza el estado del usuario a Inactivo
         /// <remarks>
         /// Este endpoint marca un cliente como eliminado sin borrar sus datos de la base de datos.
         /// El cliente queda en estado "Eliminado" pero puede ser reactivado posteriormente.
         /// Los datos permanecen en el sistema para propósitos de auditoría.
+        /// La eliminación es reversible y mantiene los datos para auditoría.
         /// </remarks>
         /// <response code="200">Cliente eliminado lógicamente</response>
         /// <response code="404">Cliente no encontrado</response>
+        /// <response code="400">El cliente ya esta eliminado</response>
         /// <response code="500">Error interno del servidor</response>
         [HttpPatch("{id:int}/soft-delete")]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status409Conflict)]
         [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<ApiResponse>> SoftDeleteClient(int id)
         {
@@ -357,11 +362,17 @@ namespace CargoApi.Presentation.Controllers
                 _logger.LogWarning(ex, "Cliente con ID {ClientId} no encontrado para eliminación lógica", id);
                 return NotFound(ApiResponse.ErrorResponse(ex.Message));
             }
+            
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning(ex, "Cliente con ID {ClientId} ya está eliminado", id);
+                return BadRequest(ApiResponse.ErrorResponse(ex.Message));
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al eliminar lógicamente cliente con ID {ClientId}", id);
                 return StatusCode(StatusCodes.Status500InternalServerError, 
-                    ApiResponse.ErrorResponse("Error interno del servidor"));
+                    ApiResponse.ErrorResponse("Error interno del servidor durante la eliminación en cascada"));
             }
         }
 

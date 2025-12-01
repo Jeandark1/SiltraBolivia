@@ -94,15 +94,18 @@ namespace CargoApi.Application.Services
             var users = await _userRepository.GetAllUsersWithDetailsAsync();
             return _mapper.Map<IEnumerable<UserResponseDto>>(users);  
         } */
-
-        // CON PAGINACION
+        
+        // PAGINACION VERSION OPTIMIZADA CON AUTOMAPPER
+        // VERSION OPTIMINZADA CON PAGINACION
         public async Task<PagedResultDto<UserResponseDto>> GetAllUsersWithDetailsAsync(PaginationQueryDto query)
         {
             
                 // Puedes usar los métodos helpers:
                 var page = query.GetPageValue(); // → 1
                 var pageSize = query.GetPageSizeValue(); // → 10
-                var isPaged = query.GetIsPagedValue(); // → true
+                //var isPaged = query.GetIsPagedValue(); // → true
+
+
                 // Definir el predicado de filtrado
                 Expression<Func<DataUser, bool>> predicate = null;
                 
@@ -157,6 +160,7 @@ namespace CargoApi.Application.Services
                 u => u.Driver
             );
 
+            // Mapear directamente con AutoMapper
             var userDtos = _mapper.Map<IEnumerable<UserResponseDto>>(users);
 
             return new PagedResultDto<UserResponseDto>

@@ -101,15 +101,6 @@ namespace CargoApi.Infrastructure.Repositories
         }
 
 
-
-
-
-
-
-
-
-
-
         public async Task<bool> SoftDeleteAsync(int id)
         {
             var user = await GetByIdAsync(id);

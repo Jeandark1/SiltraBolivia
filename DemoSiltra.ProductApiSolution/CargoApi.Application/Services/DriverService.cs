@@ -18,6 +18,7 @@ namespace CargoApi.Application.Services
         private readonly IDriverRepository _driverRepository;
         private readonly IUserService _userService;
         private readonly IVehicleRepository _vehicleRepository;
+        private readonly IVehicleService _vehicleService;
          private readonly IDriverDocumentRepository _driverDocumentRepository;
         private readonly IMapper _mapper;
         private readonly ICurrentUserService _currentUserService;
@@ -26,6 +27,8 @@ namespace CargoApi.Application.Services
         public DriverService(
          IUserRepository userRepository, 
          IDriverRepository driverRepository,
+         IUserService userService,
+         IVehicleService vehicleService,
          IVehicleRepository vehicleRepository,
          IDriverDocumentRepository driverDocumentRepository,
          IMapper mapper, 
@@ -321,14 +324,16 @@ namespace CargoApi.Application.Services
                 {
                     try
                     {
-                        await _vehicleRepository.SoftDeleteAsync(vehicle.Id);
+                        await _vehicleService.SoftDeleteAsync(vehicle.Id);
 
-                        vehicle.DateDeletionAt = DateTime.UtcNow;
+                        /*vehicle.DateDeletionAt = DateTime.UtcNow;
                         vehicle.UserDeletion = "system";
                         vehicle.Status = "VEHICULO ELIMINADO POR ELIMINACION DE DRIVER";
-                        vehicle.IsActive = false;
+                        vehicle.IsActive = false;  
 
-                        await _vehicleRepository.UpdateAsync(vehicle);
+                        await _vehicleRepository.UpdateAsync(vehicle); */
+
+
                         vehiclesProcessed++;
                         _logger.LogDebug("Vehiculo {vehicleId} del driver {driverId} eliminado lógicamente", 
                             vehicle.Id, id);

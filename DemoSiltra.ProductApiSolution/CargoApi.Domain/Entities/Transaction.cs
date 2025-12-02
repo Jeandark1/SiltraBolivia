@@ -22,15 +22,17 @@ namespace CargoApi.Domain.Entities
         public int PayeeId { get; set; }
 
         [MaxLength(500)]
-        public string? ImageQr { get; set; }
+        public string? ImageQrvoucher { get; set; }
 
         [Required]
         [MaxLength(50)]
         public string TransactionCode { get; set; }
 
         // Tipo de Transacción (carga compartida, carga completa)
-        public int TransactionType { get; set; }
+        public string TransactionType { get; set; }
 
+        // Monto de la transacción
+        [Required]
         public decimal Amount { get; set; }
 
         // Moneda o divisa
@@ -59,6 +61,19 @@ namespace CargoApi.Domain.Entities
 
         [MaxLength(2000)]
         public string? Metadata { get; set; }
+        
+        // datos extra para transaccion  
+
+        // Acuenta
+        [Required]
+        public decimal? TheChek { get; set; }
+
+        // Saldo 
+        public decimal? Balance { get; set; }
+
+        
+
+         
 
         // Relaciones
         [ForeignKey("PackageLoadId")]
@@ -72,6 +87,6 @@ namespace CargoApi.Domain.Entities
 
         public virtual ICollection<Invoice> Invoices { get; set; } = new List<Invoice>();
 
-         
+        
     }
 }

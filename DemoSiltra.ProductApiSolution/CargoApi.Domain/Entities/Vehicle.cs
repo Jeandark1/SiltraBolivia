@@ -19,35 +19,38 @@ namespace CargoApi.Domain.Entities
 
         public VehicleType VehicleType { get; set; }
 
-        [Required]
-        [MaxLength(50)]
-        public string Brand { get; set; }
+        public CharacteristicsVehicle CharacteristicsVehicle { get; set; }
 
         [Required]
         [MaxLength(50)]
-        public string Model { get; set; }
+        public string? Brand { get; set; }
 
         [Required]
-        public int Year { get; set; }
+        [MaxLength(50)]
+        public string? Model { get; set; }
+
+        [Required]
+        public int? Year { get; set; }
 
         [Required]
         [MaxLength(30)]
-        public string Color { get; set; }
+        public string? Color { get; set; }
 
-        [Required]
+        
         [MaxLength(20)]
-        public string LicensePlate { get; set; }
+        public string? LicensePlate { get; set; }
 
         [MaxLength(50)]
         public string? ChassisNumber { get; set; }
 
-        public int PassengerCapacity { get; set; }
+        public int? PassengerCapacity { get; set; }
 
         public decimal? CargoCapacity { get; set; }
 
         public decimal? CargoVolume { get; set; }
 
         public OperationalStatus OperationalStatus { get; set; }
+        public VerificationStatus VerificationStatus { get; set; }
 
         // Ubicación actual
         public decimal? CurrentLatitude { get; set; }
@@ -81,18 +84,21 @@ namespace CargoApi.Domain.Entities
         // Tipo de Dueño
         public OwnerType OwnerType { get; set; }
 
+        // Asignacion de chofer temporal
+        public int? DriverAssingnment { get; set; }
+
         // Es Activo
         public bool IsActive { get; set; } = true;
 
         // Relaciones
-        public virtual ICollection<VehicleDocument> Documents { get; set; }
-        public virtual ICollection<CargoLoad> CargoLoads { get; set; }
-        public virtual ICollection<PackageLoad> PackageLoads { get; set; }
-        public virtual ICollection<GpsTracking> GpsTrackings { get; set; }
-        public virtual ICollection<RouteOptimization> RouteOptimizations { get; set; }
-        public virtual ICollection<VehicleRental> VehicleRentals { get; set; }
+        public required virtual ICollection<VehicleDocument> Documents { get; set; }
+        public required virtual ICollection<CargoLoad> CargoLoads { get; set; }
+        public required virtual ICollection<PackageLoad> PackageLoads { get; set; }
+        public required virtual ICollection<GpsTracking> GpsTrackings { get; set; }
+        public required virtual ICollection<RouteOptimization> RouteOptimizations { get; set; }
+        public required virtual ICollection<VehicleRental> VehicleRentals { get; set; }
 
         [ForeignKey("DriverId")]
-        public virtual Driver Driver { get; set; }
+        public required virtual Driver Driver { get; set; }
     }
 }

@@ -6,10 +6,10 @@ namespace CargoApi.Domain.Enums
     {
         // Domain/Enums/UserEnums.cs
         public enum UserStatus 
-        { Activo, Pendiente, Inactivo, Suspendido, Rechazado }
+        {  Pendiente, Activo, Inactivo, Suspendido, Rechazado, Eliminado }
         public enum VerificationStatus 
-        { Pendiente, Aprobado, Rechazado, RequiereInformación }
+        { Pendiente, Aprobado, Rechazado,RequiereCompletaroActulizar, suspendido  }
         public enum UserType
-        { Indefinido, Cliente, Chofer, Empresa }
+        { Indefinido,Cliente,Chofer,Empresa }
     }
 }

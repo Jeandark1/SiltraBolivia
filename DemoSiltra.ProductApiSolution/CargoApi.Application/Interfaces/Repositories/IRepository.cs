@@ -49,7 +49,10 @@ namespace CargoApi.Application.Interfaces.Repositories
         Task RollbackTransactionAsync();
 
         // Métodos de paginación
-        Task<(IEnumerable<T> Items, int TotalCount)> GetPagedAsync(int pageNumber, int pageSize,
+        Task<(IEnumerable<T> Items, int TotalCount)> GetPagedAsync
+        (
+            int pageNumber, 
+            int pageSize,
             Expression<Func<T, bool>> predicate = null,
             Func<IQueryable<T>, IOrderedQueryable<T>> orderBy = null,
             params Expression<Func<T, object>>[] includes);

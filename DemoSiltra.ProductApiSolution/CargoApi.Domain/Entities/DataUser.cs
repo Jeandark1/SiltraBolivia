@@ -12,8 +12,7 @@ namespace CargoApi.Domain.Entities
     public class DataUser : BaseEntity
     {
         [Required]
-        [MaxLength(255)]
-        public string ExternalUserId { get; set; }
+        public int ExternalUserId { get; set; }
 
         [Required]
         [MaxLength(100)]
@@ -33,12 +32,19 @@ namespace CargoApi.Domain.Entities
 
         [Required]
         [MaxLength(20)]
-        public string Phone { get; set; }
+        public string? Phone { get; set; }
 
         [MaxLength(500)]
         public string? Address { get; set; }
-        public UserStatus GeneralStatus { get; set; } = UserStatus.Pendiente;
-        public UserType UserType { get; set; }
+
+        [Required]
+        [MaxLength(50)]
+        public string? IdentityNumber { get; set; }
+        public DateTime? DateBirth { get; set; }
+         public string? Nationality { get; set; }
+         public string? Position { get; set; }   
+         public UserType UserType { get; set; } // Chofer, Cliente, Empresa
+        public UserStatus GeneralStatus { get; set; } = UserStatus.Pendiente; // Nuevo, Activo, Inactivo, Suspendido, eliminado
 
         // Relaciones
         public virtual DataClient DataClient { get; set; }
